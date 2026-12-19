@@ -1553,7 +1553,7 @@
       ]}
     ];
 
-    const TODAY_KEY = new Date().toISOString().slice(0, 10);
+    const TODAY_KEY = new Date().toLocaleDateString('en-CA');
     const STORAGE_KEY = 'mizan_live_state_v5';
 
     const state = {
@@ -1600,15 +1600,22 @@
         if (p.wakeAlarm) state.wakeAlarm = p.wakeAlarm;
         if (p.bedAlarm) state.bedAlarm = p.bedAlarm;
         if (p.profile) { const prevCycle = state.profile.cycle; state.profile = { ...state.profile, ...p.profile }; state.profile.cycle = { ...prevCycle, ...(p.profile.cycle || {}) }; }
+        // Always keep earned Hasanat logs across app opens and new days (only reset daily checklists on a new day)
+        if (Array.isArray(p.logs) && p.logs.length) {
+          state.logs = p.logs;
+          state.nextId = p.nextId || (Math.max(...p.logs.map((x) => Number(x.id) || 0), 0) + 1);
+        }
         if (p.savedDate === TODAY_KEY) {
           state.prayerStatus = p.prayerStatus || {};
           state.sunnahStatus = p.sunnahStatus || {};
           state.dhikrCounts = p.dhikrCounts || {};
           state.dhikrTotalTaps = p.dhikrTotalTaps || 0;
-          state.logs = p.logs || [];
-          state.nextId = p.nextId || 1;
         }
-        if (p.room) state.room = { ...state.room, ...p.room };
+        if (p.room) {
+          const prevGroups = Array.isArray(state.room && state.room.groups) ? state.room.groups : [];
+          const savedGroups = Array.isArray(p.room.groups) ? p.room.groups : [];
+          state.room = { ...state.room, ...p.room, groups: savedGroups.length ? savedGroups : prevGroups };
+        }
       } catch (e) {}
     }
 
@@ -3273,12 +3280,15 @@
           sfList.innerHTML = '<div class="rounded-xl border border-dashed border-stone-300 bg-stone-50 p-4 text-center text-xs text-stone-500">No friends connected yet — share your permanent invite link above. When they open it, they appear here automatically!</div>';
         } else {
           connected.forEach((f) => {
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'w-full flex items-center justify-between gap-2 rounded-2xl border border-emerald-900/15 bg-emerald-50/40 px-3.5 py-3 text-left hover:bg-emerald-50 transition';
-            btn.innerHTML = `<div class="flex items-center gap-2.5 min-w-0"><div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-extrabold text-white shadow-sm" style="background:${getAvatarColor(f.uid || f.name)}">${escapeHtmlSafe(getInitials(f.name || 'Friend'))}</div><div class="min-w-0"><div class="text-xs font-bold text-emerald-950 truncate">${escapeHtmlSafe(f.name || 'Friend')}</div><div class="text-[10px] text-stone-500">Tap to open 1-hour auto-clearing chat →</div></div></div><span class="shrink-0 rounded-full bg-emerald-900 px-2.5 py-1 font-mono text-[11px] font-bold text-amber-200">+${Number(f.pts) || 0}</span>`;
-            btn.addEventListener('click', () => openFullScreenChat('direct', f.uid, f.name || 'Friend', f.pts || 0));
-            sfList.appendChild(btn);
+            const row = document.createElement('div');
+            row.className = 'w-full flex items-center justify-between gap-2 rounded-2xl border border-emerald-900/15 bg-emerald-50/40 px-3 py-2.5 hover:bg-emerald-50 transition';
+            row.innerHTML = `<button type="button" data-open="1" class="flex-1 flex items-center justify-between gap-2 text-left min-w-0"><div class="flex items-center gap-2.5 min-w-0"><div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-extrabold text-white shadow-sm" style="background:${getAvatarColor(f.uid || f.name)}">${escapeHtmlSafe(getInitials(f.name || 'Friend'))}</div><div class="min-w-0"><div class="text-xs font-bold text-emerald-950 truncate">${escapeHtmlSafe(f.name || 'Friend')}</div><div class="text-[10px] text-stone-500">Tap to open 1-hour auto-clearing chat →</div></div></div><span class="shrink-0 rounded-full bg-emerald-900 px-2.5 py-1 font-mono text-[11px] font-bold text-amber-200">+${Number(f.pts) || 0}</span></button><button type="button" data-rmf="1" title="Remove old/duplicate friend" class="shrink-0 rounded-full border border-stone-300 bg-white h-7 w-7 flex items-center justify-center text-[11px] font-bold text-stone-500 hover:text-rose-700 hover:border-rose-300">✕</button>`;
+            row.querySelector('[data-open]').addEventListener('click', () => openFullScreenChat('direct', f.uid, f.name || 'Friend', f.pts || 0));
+            row.querySelector('[data-rmf]').addEventListener('click', (ev) => {
+              ev.stopPropagation();
+              if (typeof window._removeSingleFriend === 'function') window._removeSingleFriend(f.uid, f.name || 'Friend', f.invCode);
+            });
+            sfList.appendChild(row);
           });
         }
       }
@@ -4500,13 +4510,48 @@
           const doc = await db.collection('users').doc(user.uid).collection('private').doc('state').get();
           if (doc.exists) {
             const d = doc.data() || {};
-            if (d.profile) state.profile = { ...state.profile, ...d.profile };
-            if (d.room) state.room = { ...state.room, ...d.room };
+            if (d.profile) {
+              const localName = (state.profile && state.profile.name) ? String(state.profile.name).trim() : '';
+              const cloudName = (d.profile.name) ? String(d.profile.name).trim() : '';
+              const prevCycle = state.profile.cycle;
+              state.profile = { ...state.profile, ...d.profile, name: (cloudName && cloudName.toLowerCase() !== 'friend') ? cloudName : localName };
+              state.profile.cycle = { ...prevCycle, ...(d.profile.cycle || {}) };
+            }
+            if (d.room) {
+              const localGroups = Array.isArray(state.room && state.room.groups) ? state.room.groups : [];
+              const cloudGroups = Array.isArray(d.room.groups) ? d.room.groups : [];
+              const mergedMap = new Map();
+              [...localGroups, ...cloudGroups].forEach((g) => {
+                if (!g || !g.code) return;
+                const c = String(g.code).toUpperCase();
+                const prev = mergedMap.get(c);
+                mergedMap.set(c, {
+                  code: c,
+                  name: g.name || (prev && prev.name) || c,
+                  isAdmin: Boolean((prev && prev.isAdmin) || g.isAdmin),
+                  joinedAt: (prev && prev.joinedAt) || g.joinedAt || TODAY_KEY
+                });
+              });
+              const localJoined = Array.isArray(state.room && state.room.joinedInvites) ? state.room.joinedInvites : [];
+              const cloudJoined = Array.isArray(d.room.joinedInvites) ? d.room.joinedInvites : [];
+              const mergedJoined = Array.from(new Set([...localJoined, ...cloudJoined].map((x) => String(x || '').toUpperCase()).filter(Boolean)));
+              state.room = { ...state.room, ...d.room, groups: Array.from(mergedMap.values()), joinedInvites: mergedJoined };
+            }
             if (d.wakeAlarm) state.wakeAlarm = { ...state.wakeAlarm, ...d.wakeAlarm };
             if (d.bedAlarm) state.bedAlarm = { ...state.bedAlarm, ...d.bedAlarm };
             if (d.lang) state.lang = d.lang;
             if (d.azanStyle) state.azanStyle = d.azanStyle;
-            if (Array.isArray(d.logs) && d.logs.length) state.logs = d.logs;
+            if (Array.isArray(d.logs) && d.logs.length) {
+              const mergedLogs = [...(state.logs || [])];
+              const seenKeys = new Set(mergedLogs.map((l) => `${l.time || ''}|${l.title || ''}|${l.verdict || ''}|${l.points || 0}`));
+              d.logs.forEach((l) => {
+                if (!l) return;
+                const k = `${l.time || ''}|${l.title || ''}|${l.verdict || ''}|${l.points || 0}`;
+                if (!seenKeys.has(k)) { seenKeys.add(k); mergedLogs.push(l); }
+              });
+              state.logs = mergedLogs;
+              state.nextId = Math.max(...mergedLogs.map((x) => Number(x.id) || 0), 0) + 1;
+            }
             if (d.prayerStatus) state.prayerStatus = d.prayerStatus;
             if (d.sunnahStatus) state.sunnahStatus = d.sunnahStatus;
             try { localStorage.setItem('mirzan_profile_onboarded', '1'); } catch (e) {}
@@ -4519,7 +4564,7 @@
             renderSunnahGrid();
             renderLedger();
             updateHUD();
-            if (typeof showToast === 'function') showToast('Account data loaded across devices!');
+            window._mirzanCloudLoaded = true; if (window._syncHasanatToFirebase) window._syncHasanatToFirebase(0, ''); if (typeof showToast === 'function') showToast('Account data loaded across devices!');
           } else {
             window._savePrivateAccountState();
           }
@@ -4555,7 +4600,10 @@
           const pass = (document.getElementById('authPassInput')?.value || '').trim();
           if (!email || !pass) { showToast('Enter your email and password.'); return; }
           try {
+            const prevUser = firebase.auth().currentUser;
+            const prevAnonUid = (prevUser && prevUser.isAnonymous) ? prevUser.uid : '';
             const cred = await firebase.auth().signInWithEmailAndPassword(email, pass);
+            if (prevAnonUid && prevAnonUid !== cred.user.uid) { try { localStorage.setItem('mirzan_cleanup_anon_uid', prevAnonUid); } catch (e) {} }
             uid = cred.user.uid;
             resolveBestDisplayName(cred.user);
             updateAccountUI(cred.user);
@@ -4584,7 +4632,10 @@
         elGoogle.addEventListener('click', async () => {
           const provider = new firebase.auth.GoogleAuthProvider();
           try {
+            const prevUser = firebase.auth().currentUser;
+            const prevAnonUid = (prevUser && prevUser.isAnonymous) ? prevUser.uid : '';
             const cred = await firebase.auth().signInWithPopup(provider);
+            if (prevAnonUid && prevAnonUid !== cred.user.uid) { try { localStorage.setItem('mirzan_cleanup_anon_uid', prevAnonUid); } catch (e) {} }
             uid = cred.user.uid;
             resolveBestDisplayName(cred.user);
             updateAccountUI(cred.user);
@@ -4654,29 +4705,32 @@
       window._syncHasanatToFirebase = function (deltaPts, deedTitle) {
         if (!db || !uid) return;
         const myName = resolveBestDisplayName();
+        const hasRealName = Boolean(myName && myName.trim() && myName.trim().toLowerCase() !== 'friend');
         const myHasanat = getTotals().good; // ONLY Hasanat! Never Sayyi'at!
+        // Prevent startup 0-score from ever overwriting a real saved Hasanat score in Firestore
+        if (deltaPts === 0 && myHasanat === 0 && !window._mirzanCloudLoaded) return;
+
         const roomCode = (state.room && state.room.code) ? state.room.code.toUpperCase() : '';
-        const pairCode = (state.room && state.room.single && state.room.single.code) ? state.room.single.code.toUpperCase() : '';
+        const basePayload = { hasanat: myHasanat, updatedAt: firebase.firestore.FieldValue.serverTimestamp() };
+        if (hasRealName) basePayload.name = myName;
 
         // Update active Group Circle member (only when user has joined/created a group)
         if (roomCode) {
           const statusToWrite = (state.room.adminUid === uid) ? 'approved' : (state.room.myStatus || 'pending');
           db.collection('rooms').doc(roomCode).collection('members').doc(uid).set({
-            name: myName, hasanat: myHasanat, status: statusToWrite, updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            ...basePayload, status: statusToWrite
           }, { merge: true }).catch(() => {});
         }
 
-        // Keep own permanent invite doc & joined invite docs synced with live Hasanat
+        // Keep own permanent invite doc & joined invite docs synced (NEVER overwrite a real name with "Friend"!)
         const myInvNow = getPersonalInviteCode();
-        db.collection('invites').doc(myInvNow).set({
-          ownerUid: uid, ownerName: myName, ownerHasanat: myHasanat, updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-        }, { merge: true }).catch(() => {});
+        const invPayload = { ownerUid: uid, ownerHasanat: myHasanat, updatedAt: firebase.firestore.FieldValue.serverTimestamp() };
+        if (hasRealName) invPayload.ownerName = myName;
+        db.collection('invites').doc(myInvNow).set(invPayload, { merge: true }).catch(() => {});
         if (Array.isArray(state.room && state.room.joinedInvites)) {
           state.room.joinedInvites.forEach((ic) => {
             if (ic && ic !== myInvNow) {
-              db.collection('invites').doc(ic).collection('friends').doc(uid).set({
-                name: myName, hasanat: myHasanat, updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-              }, { merge: true }).catch(() => {});
+              db.collection('invites').doc(ic).collection('friends').doc(uid).set(basePayload, { merge: true }).catch(() => {});
             }
           });
         }
@@ -4873,25 +4927,77 @@
         // Sync permanent invite profile & listen to everyone who joined via ?invite=MYCODE
         const myName = resolveBestDisplayName();
         const myHasanat = getTotals().good;
-        window._connectedSingleFriends = window._connectedSingleFriends || [];
+        window._connectedSingleFriends = [];
         const friendMap = new Map();
-        const pushFriend = (fUid, fName, fPts) => {
-          if (!fUid || fUid === uid) return;
-          friendMap.set(fUid, { uid: fUid, name: fName || 'Friend', pts: Number(fPts) || 0 });
-          window._connectedSingleFriends = Array.from(friendMap.values());
+        const rebuildSingleFriends = () => {
+          const all = Array.from(friendMap.values());
+          // Deduplicate same real name (keep highest Hasanat) & hide stale unnamed "Friend" if same person signed in later
+          const byName = new Map();
+          const result = [];
+          all.forEach((f) => {
+            const cleanN = String(f.name || '').trim().toLowerCase();
+            if (!cleanN || cleanN === 'friend') {
+              result.push(f);
+              return;
+            }
+            const prev = byName.get(cleanN);
+            if (!prev || (Number(f.pts) || 0) >= (Number(prev.pts) || 0)) {
+              byName.set(cleanN, f);
+            }
+          });
+          window._connectedSingleFriends = [...Array.from(byName.values()), ...result];
           renderFriendsRoom();
         };
+        const pushFriend = (fUid, fName, fPts, sourceInv) => {
+          if (!fUid || fUid === uid) return;
+          const prev = friendMap.get(fUid);
+          const cleanName = (fName && String(fName).trim().toLowerCase() !== 'friend') ? fName : ((prev && prev.name) || 'Friend');
+          friendMap.set(fUid, { uid: fUid, name: cleanName, pts: Number(fPts) || 0, invCode: sourceInv || (prev && prev.invCode) || '' });
+          rebuildSingleFriends();
+        };
 
-        db.collection('invites').doc(myInvRef).set({
-          ownerUid: uid, ownerName: myName, ownerHasanat: myHasanat, updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-        }, { merge: true }).catch(() => {});
+        window._removeSingleFriend = async function (targetUid, targetName, invCode) {
+          if (!targetUid) return;
+          const codeToUse = invCode || getPersonalInviteCode();
+          if (db && codeToUse) {
+            try { await db.collection('invites').doc(codeToUse).collection('friends').doc(targetUid).delete(); } catch (e) {}
+          }
+          friendMap.delete(targetUid);
+          rebuildSingleFriends();
+          if (typeof showToast === 'function') showToast(`Removed ${targetName || 'friend'} from your list.`);
+        };
+
+        // Auto-remove old anonymous UID doc after upgrading to Google/Email sign-in
+        let cleanupAnonUid = '';
+        try { cleanupAnonUid = localStorage.getItem('mirzan_cleanup_anon_uid') || ''; } catch (e) {}
+        if (cleanupAnonUid && cleanupAnonUid !== uid) {
+          const allJoined = Array.isArray(state.room && state.room.joinedInvites) ? state.room.joinedInvites : [];
+          allJoined.forEach((ic) => {
+            if (ic && ic !== myInvRef) {
+              db.collection('invites').doc(ic).collection('friends').doc(cleanupAnonUid).delete().catch(() => {});
+            }
+          });
+          if (roomCode) {
+            db.collection('rooms').doc(roomCode).collection('members').doc(cleanupAnonUid).delete().catch(() => {});
+          }
+          try { localStorage.removeItem('mirzan_cleanup_anon_uid'); } catch (e) {}
+        }
+
+        const _invInit = { ownerUid: uid, updatedAt: firebase.firestore.FieldValue.serverTimestamp() };
+        if (myName && myName.toLowerCase() !== 'friend') _invInit.ownerName = myName;
+        if (myHasanat > 0 || window._mirzanCloudLoaded) _invInit.ownerHasanat = myHasanat;
+        db.collection('invites').doc(myInvRef).set(_invInit, { merge: true }).catch(() => {});
 
         if (window._unsubMyInviteFriends) { window._unsubMyInviteFriends(); window._unsubMyInviteFriends = null; }
         window._unsubMyInviteFriends = db.collection('invites').doc(myInvRef).collection('friends').onSnapshot((snap) => {
+          snap.docChanges().forEach((chg) => {
+            if (chg.type === 'removed') friendMap.delete(chg.doc.id);
+          });
           snap.forEach((doc) => {
             const d = doc.data() || {};
-            pushFriend(doc.id, d.name || 'Friend', d.hasanat || 0);
+            pushFriend(doc.id, d.name || 'Friend', d.hasanat || 0, myInvRef);
           });
+          rebuildSingleFriends();
         }, () => {});
 
         // Register myself under every invite code I joined & listen to its owner
@@ -4902,13 +5008,14 @@
         window._unsubJoinedInvites = [];
         joinedInvites.forEach((invCode) => {
           if (!invCode || invCode === myInvRef) return;
-          db.collection('invites').doc(invCode).collection('friends').doc(uid).set({
-            name: myName, hasanat: myHasanat, updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-          }, { merge: true }).catch(() => {});
+          const _jInit = { updatedAt: firebase.firestore.FieldValue.serverTimestamp() };
+          if (myName && myName.toLowerCase() !== 'friend') _jInit.name = myName;
+          if (myHasanat > 0 || window._mirzanCloudLoaded) _jInit.hasanat = myHasanat;
+          db.collection('invites').doc(invCode).collection('friends').doc(uid).set(_jInit, { merge: true }).catch(() => {});
           const unsubOwner = db.collection('invites').doc(invCode).onSnapshot((doc) => {
             if (!doc.exists) return;
             const d = doc.data() || {};
-            if (d.ownerUid) pushFriend(d.ownerUid, d.ownerName || 'Friend', d.ownerHasanat || 0);
+            if (d.ownerUid) pushFriend(d.ownerUid, d.ownerName || 'Friend', d.ownerHasanat || 0, invCode);
           }, () => {});
           window._unsubJoinedInvites.push(unsubOwner);
         });
