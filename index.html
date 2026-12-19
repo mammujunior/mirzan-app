@@ -616,14 +616,19 @@
                 </select>
               </div>
             </div>
-            <div class="rounded-2xl border border-amber-500/35 bg-amber-50/80 p-3 space-y-2">
-              <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="rounded-2xl border border-amber-500/35 bg-amber-50/80 p-3 space-y-2.5">
+              <div>
+                <div class="text-xs font-bold text-emerald-950">One-Tap Google Calendar Alarms (No File Needed)</div>
+                <div class="text-[10px] text-stone-600">Opens Google Calendar directly on Android &amp; iPhone with repeating alarms pre-filled — just tap <strong>Save</strong>.</div>
+                <div id="gcalQuickAddRow" class="mt-2 flex flex-wrap gap-1.5"></div>
+              </div>
+              <div class="border-t border-amber-500/20 pt-2 flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <div class="text-xs font-bold text-emerald-950">Locked-Screen Phone Alerts (30-Day Exact Schedule)</div>
-                  <div class="text-[10px] text-stone-600">Re-download once every month for exact Namaz shifts, or anytime you travel to another city.</div>
+                  <div class="text-[11px] font-bold text-emerald-950">30-Day Bulk Export (iPhone / Laptop / Outlook)</div>
+                  <div class="text-[10px] text-stone-600">Downloads <code>.ics</code> file with all 30 days of exact shifts.</div>
                 </div>
-                <button id="exportIcsBtn" type="button" class="rounded-xl bg-amber-600 px-3 py-2 text-[11px] font-bold text-white hover:bg-amber-700 transition">
-                  📅 Download 30-Day Alarms
+                <button id="exportIcsBtn" type="button" class="rounded-xl bg-amber-600 px-3 py-1.5 text-[11px] font-bold text-white hover:bg-amber-700 transition">
+                  📅 Download .ics
                 </button>
               </div>
               <div id="icsCountdownNote" class="rounded-lg bg-white/85 px-2.5 py-1.5 text-[10px] font-semibold text-emerald-950 border border-amber-500/25">
@@ -2252,6 +2257,7 @@
         }
         g.appendChild(c);
       });
+      if (typeof window.renderGcalQuickAdd === 'function') window.renderGcalQuickAdd();
     }
 
     function addMinutesToHHMM(hhmm, mins) {
@@ -3531,6 +3537,75 @@
         }
       });
 
+      function fmtGcalDt(dt) {
+        const p2 = (n) => String(n).padStart(2, '0');
+        return `${dt.getFullYear()}${p2(dt.getMonth()+1)}${p2(dt.getDate())}T${p2(dt.getHours())}${p2(dt.getMinutes())}00`;
+      }
+      function openGcalEvent(title, details, startDt, rrule) {
+        const endDt = new Date(startDt.getTime() + 15 * 60000);
+        const params = new URLSearchParams({
+          action: 'TEMPLATE',
+          text: title,
+          details,
+          dates: `${fmtGcalDt(startDt)}/${fmtGcalDt(endDt)}`
+        });
+        if (rrule) params.set('recur', rrule);
+        window.open(`https://calendar.google.com/calendar/render?${params.toString()}`, '_blank', 'noopener');
+      }
+      window.renderGcalQuickAdd = function () {
+        const row = document.getElementById('gcalQuickAddRow');
+        if (!row) return;
+        row.innerHTML = '';
+        const now = new Date();
+        const pt = state.prayerTimes || { Fajr: '05:37', Dhuhr: '12:18', Asr: '15:24', Maghrib: '17:38', Isha: '18:56' };
+        const loc = (state.location && state.location.label) || 'Your City';
+        const mkBtn = (label, cls, fn) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = label;
+          b.className = `rounded-lg px-2.5 py-1 text-[10px] font-bold transition ${cls}`;
+          b.addEventListener('click', fn);
+          row.appendChild(b);
+        };
+        ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'].forEach((p) => {
+          const [hh, mm] = (pt[p] || '12:00').split(':').map(Number);
+          const dt = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hh, mm, 0);
+          if (dt < now) dt.setDate(dt.getDate() + 1);
+          mkBtn(`+ ${p}`, 'bg-emerald-900 text-amber-200 hover:bg-emerald-800', () =>
+            openGcalEvent(`🕌 ${p} Namaz`, `Daily ${p} prayer for ${loc} (Mizan App).`, dt, 'RRULE:FREQ=DAILY')
+          );
+        });
+        // Thursday Night (Laylatul Jumu'ah) Istighfar
+        const nextThu = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 20, 0, 0);
+        const daysToThu = (4 - nextThu.getDay() + 7) % 7;
+        nextThu.setDate(nextThu.getDate() + daysToThu);
+        if (nextThu < now) nextThu.setDate(nextThu.getDate() + 7);
+        mkBtn('+ Fri Night Istighfar', 'border border-emerald-900/25 bg-white text-emerald-950 hover:bg-emerald-50', () =>
+          openGcalEvent('✨ Friday Night (Laylatul Jumu’ah) — Istighfar & Salawat', 'After Thursday Maghrib: increase Istighfar, Salawat, Duas & Surah Al-Kahf.', nextThu, 'RRULE:FREQ=WEEKLY;BYDAY=TH')
+        );
+        // Friday Jumu'ah
+        const nextFri = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 9, 0, 0);
+        const daysToFri = (5 - nextFri.getDay() + 7) % 7;
+        nextFri.setDate(nextFri.getDate() + daysToFri);
+        if (nextFri < now) nextFri.setDate(nextFri.getDate() + 7);
+        mkBtn('+ Jumu’ah', 'border border-emerald-900/25 bg-white text-emerald-950 hover:bg-emerald-50', () =>
+          openGcalEvent('🕌 Jumu’ah — Al-Kahf & Salawat', 'Read/listen to Surah Al-Kahf, send abundant Salawat & make Duas.', nextFri, 'RRULE:FREQ=WEEKLY;BYDAY=FR')
+        );
+        // Private Female Next Hayd Reminder (if applicable & saved)
+        if (typeof isCycleApplicable === 'function' && isCycleApplicable()) {
+          const cyc = (state.profile && state.profile.cycle) || {};
+          if (cyc.lastHaydStart && typeof getNextCycleInfo === 'function') {
+            const ni = getNextCycleInfo();
+            if (ni) {
+              const exp = new Date(now.getFullYear(), now.getMonth(), now.getDate() + ni.daysUntil, 8, 30, 0);
+              mkBtn('+ Next Hayd', 'border border-amber-400 bg-amber-100 text-amber-950 hover:bg-amber-200', () =>
+                openGcalEvent('🤍 Private Mizan Reminder — Expected Hayd', 'Check your cycle in Mizan App → Today & Azan.', exp, '')
+              );
+            }
+          }
+        }
+      };
+      window.renderGcalQuickAdd();
       renderCountdown();
       setInterval(renderCountdown, 60000);
     })();
