@@ -607,6 +607,27 @@
         <h2 class="serif-display text-2xl font-bold text-emerald-950">Update Your Profile</h2>
         <p class="mt-1 text-xs text-stone-600">Your relationship status and daily routine personalize Islamic guidance, reminders, and hourly tips right inside the app.</p>
 
+        <!-- My Account (Sync Across All Phones) -->
+        <div class="mt-4 rounded-2xl border border-emerald-700/25 bg-emerald-50/70 p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-emerald-950">My Account — Access on Any Phone</h3>
+              <p id="accountStatusText" class="text-[11px] text-stone-600">Sign in or create a free account to keep your profile, logs &amp; circles synced privately across all your devices.</p>
+            </div>
+            <button id="authSignOutBtn" type="button" class="hidden rounded-xl border border-rose-300 bg-white px-3 py-1.5 text-[11px] font-bold text-rose-800 hover:bg-rose-50 transition">Sign Out</button>
+          </div>
+          <div id="authFormsWrap" class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-12">
+            <input id="authEmailInput" type="email" placeholder="Email address" class="sm:col-span-5 rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs text-stone-900" />
+            <input id="authPassInput" type="password" placeholder="Password (6+ chars)" class="sm:col-span-3 rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs text-stone-900" />
+            <button id="authSignInBtn" type="button" class="sm:col-span-2 rounded-xl bg-emerald-900 px-3 py-2 text-xs font-bold text-amber-200 hover:bg-emerald-800 transition">Sign In</button>
+            <button id="authCreateBtn" type="button" class="sm:col-span-2 rounded-xl bg-amber-600 px-3 py-2 text-xs font-bold text-white hover:bg-amber-700 transition">Create</button>
+          </div>
+          <div id="authBackupRow" class="hidden mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-emerald-900">
+            <span id="authSignedInEmail" class="font-semibold"></span>
+            <button id="authSyncNowBtn" type="button" class="rounded-lg bg-emerald-900 px-2.5 py-1 text-[10px] font-bold text-amber-200 hover:bg-emerald-800">Sync Now</button>
+          </div>
+        </div>
+
         <form id="profileForm" class="mt-4 space-y-4">
           <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div>
@@ -720,7 +741,7 @@
               <span id="fbSyncBadge" class="inline-block rounded-full bg-stone-200 px-2.5 py-0.5 text-[10px] font-bold text-stone-700">Connecting Sync…</span>
             </div>
             <h2 class="serif-display mt-1 text-2xl font-bold text-emerald-950">Friends &amp; Group — Path to Jannah</h2>
-            <p class="mt-0.5 text-xs text-stone-600">Switch between a private 1-on-1 accountability friend or a multi-member group circle to encourage each other in good deeds.</p>
+            <p class="mt-0.5 text-xs text-stone-600"><strong>1-on-1 Friend</strong> = private pair with 1 person (Pair Code). <strong>Group Circle</strong> = shared room for 3+ people (Room Code).</p>
           </div>
           <div class="mt-3 w-full grid grid-cols-2 gap-2 rounded-2xl border border-emerald-700/20 bg-emerald-50/70 p-2.5 text-center sm:max-w-sm">
             <div class="rounded-xl bg-white/90 px-2 py-1.5 border border-emerald-900/10">
@@ -747,7 +768,7 @@
                 <h3 class="text-sm font-bold text-emerald-950">1-on-1 Accountability Friend</h3>
                 <p class="text-[11px] text-stone-500">Pair up privately with a friend, spouse, sibling, or parent.</p>
               </div>
-              <button id="copySingleInviteBtn" type="button" class="rounded-xl bg-emerald-900 px-3.5 py-2 text-xs font-bold text-amber-200 hover:bg-emerald-800 transition">Copy 1-on-1 Invite</button>
+              <button id="copySingleInviteBtn" type="button" class="rounded-xl bg-emerald-900 px-3.5 py-2 text-xs font-bold text-amber-200 hover:bg-emerald-800 transition">Invite 1-on-1 Friend</button>
             </div>
             <div class="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-12">
               <div class="sm:col-span-4">
@@ -819,7 +840,7 @@
               <h3 class="text-sm font-bold text-emerald-950">Group Suhbah Circle</h3>
               <p class="text-[11px] text-stone-500">Create a group room for family, masjid friends, or study circles.</p>
             </div>
-            <button id="copyRoomInviteBtn" type="button" class="rounded-xl bg-emerald-900 px-4 py-2 text-xs font-bold text-amber-200 hover:bg-emerald-800 transition">Copy Room Invite</button>
+            <button id="copyRoomInviteBtn" type="button" class="rounded-xl bg-emerald-900 px-4 py-2 text-xs font-bold text-amber-200 hover:bg-emerald-800 transition">Invite to Group</button>
           </div>
 
           <!-- Room Setup -->
@@ -2167,7 +2188,7 @@
         };
         state.wakeAlarm.time = state.profile.wake; state.bedAlarm.time = state.profile.sleep;
         $('wakeAlarmTime').value = state.profile.wake; $('bedAlarmTime').value = state.profile.sleep;
-        saveState(); renderPersonalGuidance(); renderBadHabits(); updateClock(); showToast('Profile & personalized guidance updated!');
+        saveState(); try { localStorage.setItem('mirzan_profile_onboarded', '1'); } catch(e){} if (typeof window._syncProfileFieldsToUI === 'function') window._syncProfileFieldsToUI(); if (typeof window._savePrivateAccountState === 'function') window._savePrivateAccountState(); renderPersonalGuidance(); renderBadHabits(); renderFriendsRoom(); updateClock(); showToast('Profile & routine updated! updated!');
       });
 
       $('geoBtn').addEventListener('click', () => {
@@ -2339,6 +2360,7 @@
 
       function closeWelcomeProfilePopup() {
         if (!wpModal) return;
+        try { localStorage.setItem('mirzan_profile_onboarded', '1'); } catch (e) {}
         wpModal.classList.add('hidden');
         wpModal.classList.remove('flex');
       }
@@ -2349,7 +2371,9 @@
         splash.classList.add('opacity-0', 'pointer-events-none');
         setTimeout(() => {
           splash.classList.add('hidden');
-          openWelcomeProfilePopup();
+          if (!localStorage.getItem('mirzan_profile_onboarded')) {
+            openWelcomeProfilePopup();
+          }
         }, 420);
       }
 
@@ -2382,6 +2406,8 @@
           if ($('wakeAlarmTime')) $('wakeAlarmTime').value = state.profile.wake;
           if ($('bedAlarmTime')) $('bedAlarmTime').value = state.profile.sleep;
           saveState();
+          if (typeof window._syncProfileFieldsToUI === 'function') window._syncProfileFieldsToUI();
+          if (typeof window._savePrivateAccountState === 'function') window._savePrivateAccountState();
           renderPersonalGuidance();
           renderBadHabits();
           renderFriendsRoom();
@@ -2775,7 +2801,7 @@
       try {
         const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(firebaseConfig);
         db = firebase.firestore();
-        firebase.auth().signInAnonymously().then((cred) => {
+        const curU = firebase.auth().currentUser; (curU ? Promise.resolve({ user: curU }) : firebase.auth().signInAnonymously()).then((cred) => {
           uid = cred.user.uid;
           setBadge('Live Sync: On (Hasanat Only)', true);
 
@@ -2812,6 +2838,165 @@
       } catch (e) {
         setBadge('Offline Mode', false);
         return;
+      }
+
+      // Single source of truth: populate Profile & Routine AND welcome popup from state.profile
+      window._syncProfileFieldsToUI = function () {
+        const pr = state.profile || {};
+        const setVal = (id, v) => { const el = document.getElementById(id); if (el && v !== undefined && v !== null) el.value = v; };
+        setVal('profName', pr.name || '');
+        setVal('profRole', pr.role || 'Working Professional');
+        setVal('profRelation', pr.relation || 'single');
+        setVal('profWake', pr.wake || '05:15');
+        setVal('profWorkStart', pr.workStart || '09:00');
+        setVal('profWorkEnd', pr.workEnd || '18:00');
+        setVal('profSleep', pr.sleep || '22:30');
+        setVal('wpName', pr.name || '');
+        setVal('wpRole', pr.role || 'Working Professional');
+        setVal('wpRelation', pr.relation || 'single');
+        setVal('wpWake', pr.wake || '05:15');
+        setVal('wpSleep', pr.sleep || '22:30');
+        document.querySelectorAll('.routine-cb').forEach((cb) => {
+          cb.checked = Array.isArray(pr.activities) && pr.activities.includes(cb.value);
+        });
+      };
+      window._syncProfileFieldsToUI();
+
+      // Private Account Cloud Sync (only accessible by request.auth.uid == uid)
+      function isSignedInEmailUser(u) { return Boolean(u && !u.isAnonymous && u.email); }
+
+      function updateAccountUI(user) {
+        const signedIn = isSignedInEmailUser(user);
+        const fWrap = document.getElementById('authFormsWrap');
+        const bRow = document.getElementById('authBackupRow');
+        const outBtn = document.getElementById('authSignOutBtn');
+        const status = document.getElementById('accountStatusText');
+        const emailLbl = document.getElementById('authSignedInEmail');
+        if (fWrap) fWrap.classList.toggle('hidden', signedIn);
+        if (bRow) bRow.classList.toggle('hidden', !signedIn);
+        if (outBtn) outBtn.classList.toggle('hidden', !signedIn);
+        if (emailLbl) emailLbl.textContent = signedIn ? `Signed in: ${user.email}` : '';
+        if (status) {
+          status.textContent = signedIn
+            ? 'Your profile, routine, logs & circles sync privately across every phone you sign into.'
+            : 'Sign in or create a free account to keep your profile, logs & circles synced privately across all your devices.';
+        }
+      }
+
+      window._savePrivateAccountState = function () {
+        if (!db) return;
+        const user = firebase.auth().currentUser;
+        if (!isSignedInEmailUser(user)) return;
+        const payload = {
+          profile: state.profile,
+          room: state.room,
+          wakeAlarm: state.wakeAlarm,
+          bedAlarm: state.bedAlarm,
+          lang: state.lang,
+          azanStyle: state.azanStyle,
+          logs: (state.logs || []).slice(-120),
+          prayerStatus: state.prayerStatus || {},
+          sunnahStatus: state.sunnahStatus || {},
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        };
+        db.collection('users').doc(user.uid).collection('private').doc('state').set(payload, { merge: true }).catch(() => {});
+      };
+
+      async function loadPrivateAccountState(user) {
+        if (!db || !isSignedInEmailUser(user)) return;
+        try {
+          const doc = await db.collection('users').doc(user.uid).collection('private').doc('state').get();
+          if (doc.exists) {
+            const d = doc.data() || {};
+            if (d.profile) state.profile = { ...state.profile, ...d.profile };
+            if (d.room) state.room = { ...state.room, ...d.room };
+            if (d.wakeAlarm) state.wakeAlarm = { ...state.wakeAlarm, ...d.wakeAlarm };
+            if (d.bedAlarm) state.bedAlarm = { ...state.bedAlarm, ...d.bedAlarm };
+            if (d.lang) state.lang = d.lang;
+            if (d.azanStyle) state.azanStyle = d.azanStyle;
+            if (Array.isArray(d.logs) && d.logs.length) state.logs = d.logs;
+            if (d.prayerStatus) state.prayerStatus = d.prayerStatus;
+            if (d.sunnahStatus) state.sunnahStatus = d.sunnahStatus;
+            try { localStorage.setItem('mirzan_profile_onboarded', '1'); } catch (e) {}
+            saveState();
+            window._syncProfileFieldsToUI();
+            renderPersonalGuidance();
+            renderBadHabits();
+            renderFriendsRoom();
+            renderPrayerCards();
+            renderSunnahGrid();
+            renderLedger();
+            updateHUD();
+            if (typeof showToast === 'function') showToast('Account data loaded across devices!');
+          } else {
+            window._savePrivateAccountState();
+          }
+        } catch (e) {}
+      }
+
+      try {
+        firebase.auth().onAuthStateChanged((user) => {
+          updateAccountUI(user);
+          if (user) {
+            uid = user.uid;
+            if (isSignedInEmailUser(user)) loadPrivateAccountState(user);
+          }
+        });
+      } catch (e) {}
+
+      const elCreate = document.getElementById('authCreateBtn');
+      const elSignIn = document.getElementById('authSignInBtn');
+      const elSignOut = document.getElementById('authSignOutBtn');
+      const elSyncNow = document.getElementById('authSyncNowBtn');
+
+      if (elCreate) {
+        elCreate.addEventListener('click', async () => {
+          const email = (document.getElementById('authEmailInput')?.value || '').trim();
+          const pass = (document.getElementById('authPassInput')?.value || '').trim();
+          if (!email || pass.length < 6) { showToast('Enter a valid email and 6+ character password.'); return; }
+          try {
+            const cred = await firebase.auth().createUserWithEmailAndPassword(email, pass);
+            uid = cred.user.uid;
+            updateAccountUI(cred.user);
+            window._savePrivateAccountState();
+            showToast('Account created! Synced to your email.');
+          } catch (err) {
+            showToast((err && err.message) ? err.message.replace('Firebase: ', '') : 'Could not create account.');
+          }
+        });
+      }
+      if (elSignIn) {
+        elSignIn.addEventListener('click', async () => {
+          const email = (document.getElementById('authEmailInput')?.value || '').trim();
+          const pass = (document.getElementById('authPassInput')?.value || '').trim();
+          if (!email || !pass) { showToast('Enter your email and password.'); return; }
+          try {
+            const cred = await firebase.auth().signInWithEmailAndPassword(email, pass);
+            uid = cred.user.uid;
+            updateAccountUI(cred.user);
+            await loadPrivateAccountState(cred.user);
+            if (window._attachFirebaseListeners) window._attachFirebaseListeners();
+          } catch (err) {
+            showToast((err && err.message) ? err.message.replace('Firebase: ', '') : 'Sign-in failed.');
+          }
+        });
+      }
+      if (elSignOut) {
+        elSignOut.addEventListener('click', async () => {
+          try {
+            await firebase.auth().signOut();
+            const anon = await firebase.auth().signInAnonymously();
+            uid = anon.user.uid;
+            updateAccountUI(anon.user);
+            showToast('Signed out.');
+          } catch (e) {}
+        });
+      }
+      if (elSyncNow) {
+        elSyncNow.addEventListener('click', () => {
+          window._savePrivateAccountState();
+          showToast('Account synced across devices!');
+        });
       }
 
       window._syncHasanatToFirebase = function (deltaPts, deedTitle) {
