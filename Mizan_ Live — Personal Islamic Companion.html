@@ -1,0 +1,2246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mizan: Live — Personal Islamic Companion</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Devanagari", "Noto Sans Malayalam", "Noto Sans Tamil", "Noto Sans Telugu", "Noto Sans Bengali", sans-serif;
+      background:
+        radial-gradient(circle at 8% 0%, rgba(216, 178, 92, 0.16), transparent 34%),
+        radial-gradient(circle at 92% 95%, rgba(19, 108, 82, 0.34), transparent 42%),
+        linear-gradient(170deg, #061d17 0%, #0b3227 52%, #051813 100%);
+      color: #f8f4ea;
+      min-height: 100vh;
+    }
+
+    .islamic-pattern {
+      background-image: url("data:image/svg+xml,%3Csvg width='72' height='72' viewBox='0 0 72 72' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23d8b25c' stroke-opacity='0.065' stroke-width='1'%3E%3Cpath d='M36 6 L44 28 L66 36 L44 44 L36 66 L28 44 L6 36 L28 28 Z'/%3E%3Crect x='19' y='19' width='34' height='34' transform='rotate(45 36 36)'/%3E%3Ccircle cx='36' cy='36' r='5'/%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    .serif-display { font-family: Georgia, "Palatino Linotype", "Book Antiqua", Palatino, serif; }
+    .arabic-text { font-family: "Amiri", "Traditional Arabic", "Scheherazade New", "Geeza Pro", "Arial", serif; direction: rtl; line-height: 2.15; }
+
+    .glass-panel {
+      background: rgba(8, 36, 28, 0.88);
+      border: 1px solid rgba(216, 178, 92, 0.25);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.32);
+      backdrop-filter: blur(12px);
+    }
+
+    .card-light {
+      background: linear-gradient(180deg, #fffdf9 0%, #f6f0e3 100%);
+      color: #162420;
+      border: 1px solid rgba(216, 178, 92, 0.38);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
+    }
+
+    .scale-beam { transform-origin: center center; transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1); }
+    .fade-in { animation: fadeUp 0.24s ease both; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    @keyframes pulseRing {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(242, 200, 92, 0.55), 0 20px 44px rgba(0,0,0,0.45); }
+      50% { box-shadow: 0 0 0 10px rgba(242, 200, 92, 0), 0 20px 44px rgba(0,0,0,0.45); }
+    }
+    .alarm-pulsing { animation: pulseRing 1.7s infinite; }
+
+    .nav-btn.active {
+      background: linear-gradient(135deg, rgba(216, 178, 92, 0.32), rgba(216, 178, 92, 0.14));
+      border-color: #ecd183;
+      color: #fff3ca;
+    }
+
+    .ayah-num {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 1.75rem; height: 1.75rem; padding: 0 0.35rem;
+      border-radius: 9999px; border: 1.5px solid rgba(180, 138, 42, 0.5);
+      background: #fdf6e3; color: #7c5b14; font-size: 0.72rem; font-weight: 700;
+    }
+
+    .glow-jannah { background: radial-gradient(circle at 50% 0%, rgba(235, 208, 130, 0.28), transparent 60%), linear-gradient(180deg, #0f4736 0%, #092b21 100%); border: 1.5px solid #d8b25c; }
+    .glow-edge { background: radial-gradient(circle at 50% 0%, rgba(216, 178, 92, 0.22), transparent 60%), linear-gradient(180deg, #2d382c 0%, #1b221c 100%); border: 1.5px solid #d8b25c; }
+    .glow-hell { background: radial-gradient(circle at 50% 0%, rgba(196, 70, 58, 0.3), transparent 60%), linear-gradient(180deg, #3c1715 0%, #1e0b0a 100%); border: 1.5px solid #c25147; }
+
+    .toast-enter { animation: toastUp 0.24s ease both; }
+    @keyframes toastUp { from { opacity: 0; transform: translate(-50%, 14px); } to { opacity: 1; transform: translate(-50%, 0); } }
+    .tasbih-btn:active { transform: scale(0.95); }
+  </style>
+</head>
+<body class="islamic-pattern antialiased">
+
+  <!-- Opening Splash Screen: Mirzan App designed by Mammu Jr -->
+  <div id="appSplashOverlay" class="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#061d17] islamic-pattern px-6 text-center transition-opacity duration-500">
+    <div class="max-w-sm w-full flex flex-col items-center">
+      <!-- Custom SVG Logo Emblem -->
+      <div class="flex h-24 w-24 items-center justify-center rounded-3xl border-2 border-amber-300/60 bg-gradient-to-br from-emerald-900 to-[#0a2f25] shadow-2xl shadow-amber-900/30">
+        <svg class="h-14 w-14 text-amber-300" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-label="Mirzan App Logo">
+          <!-- Crescent moon top accent -->
+          <path d="M40 10a7 7 0 1 1-7 10 8.5 8.5 0 0 0 7-10z" fill="currentColor" stroke="none" opacity="0.9"/>
+          <!-- Central Mizan Scales -->
+          <path d="M32 18v34"/>
+          <path d="M14 26h36"/>
+          <path d="M16 26l-6 14h12l-6-14z"/>
+          <path d="M48 26l-6 14h12l-6-14z"/>
+          <path d="M22 52h20"/>
+          <circle cx="32" cy="18" r="2.2" fill="currentColor" stroke="none"/>
+        </svg>
+      </div>
+
+      <h1 class="serif-display mt-5 text-3xl font-bold tracking-wide text-amber-200 sm:text-4xl">Mirzan App</h1>
+      <p class="mt-1.5 text-xs font-semibold uppercase tracking-[0.22em] text-emerald-200/90">designed by Mammu Jr</p>
+      <p class="mt-3 text-xs text-emerald-100/70">100% Free Islamic Daily Companion · Path to Jannah</p>
+
+      <div class="mt-6 h-1.5 w-48 overflow-hidden rounded-full bg-emerald-950/90 border border-amber-300/20">
+        <div id="splashProgressBar" class="h-full w-1/3 rounded-full bg-gradient-to-r from-amber-500 to-amber-200 transition-all duration-[2000ms] ease-out"></div>
+      </div>
+
+      <button id="splashContinueBtn" type="button" class="mt-6 rounded-xl border border-amber-300/40 bg-emerald-900/90 px-5 py-2 text-xs font-bold text-amber-200 hover:bg-emerald-800 transition">
+        Continue
+      </button>
+    </div>
+  </div>
+
+  <!-- Welcome "Update Your Profile" Popup Modal -->
+  <div id="welcomeProfileModal" class="fixed inset-0 z-[90] hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4">
+    <div class="card-light w-full max-w-md rounded-3xl p-5 sm:p-6 shadow-2xl border border-amber-400/35">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <span class="inline-block rounded-full bg-emerald-100 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-900">Mirzan App · Welcome</span>
+          <h2 class="serif-display mt-1 text-xl font-bold text-emerald-950">Update Your Profile</h2>
+          <p class="mt-0.5 text-xs text-stone-600">Personalize your daily Islamic guidance, alarms, and bad-habit accountability.</p>
+        </div>
+        <button id="closeWelcomeProfileBtn" type="button" aria-label="Close" class="rounded-lg px-2 py-1 text-sm font-bold text-stone-500 hover:bg-stone-200/70">✕</button>
+      </div>
+
+      <form id="welcomeProfileForm" class="mt-4 space-y-3">
+        <div>
+          <label for="wpName" class="block text-[11px] font-semibold text-stone-700 mb-1">Your Name</label>
+          <input id="wpName" type="text" placeholder="e.g., Abdullah" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs text-stone-900" />
+        </div>
+        <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+          <div>
+            <label for="wpRole" class="block text-[11px] font-semibold text-stone-700 mb-1">Your Role</label>
+            <select id="wpRole" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs text-stone-900">
+              <option value="Working Professional">Working Professional</option>
+              <option value="Student">Student</option>
+              <option value="Business Owner">Business Owner / Trader</option>
+              <option value="Homemaker">Homemaker / Caregiver</option>
+              <option value="Job Seeker">Job Seeker</option>
+              <option value="Retired">Retired</option>
+            </select>
+          </div>
+          <div>
+            <label for="wpRelation" class="block text-[11px] font-semibold text-stone-700 mb-1">Relationship Status</label>
+            <select id="wpRelation" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs text-stone-900">
+              <option value="single">Single (Unmarried)</option>
+              <option value="engaged">Engaged</option>
+              <option value="married">Married (Living Together)</option>
+              <option value="married_ldr">Married (Long Distance)</option>
+              <option value="separated">Separated</option>
+              <option value="divorced">Divorced</option>
+              <option value="widowed">Widowed</option>
+              <option value="private">Prefer Not to Say</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="wpWake" class="block text-[11px] font-semibold text-stone-700 mb-1">Wake-Up Time</label>
+            <input id="wpWake" type="time" value="05:15" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 font-mono text-xs text-stone-900" />
+          </div>
+          <div>
+            <label for="wpSleep" class="block text-[11px] font-semibold text-stone-700 mb-1">Bedtime</label>
+            <input id="wpSleep" type="time" value="22:30" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 font-mono text-xs text-stone-900" />
+          </div>
+        </div>
+
+        <div class="pt-1 flex items-center justify-end gap-2">
+          <button id="skipWelcomeProfileBtn" type="button" class="rounded-xl border border-stone-300 bg-white px-4 py-2 text-xs font-semibold text-stone-700 hover:bg-stone-100 transition">Skip for Now</button>
+          <button type="submit" class="rounded-xl bg-emerald-900 px-4 py-2 text-xs font-bold text-amber-200 hover:bg-emerald-800 transition">Save &amp; Continue</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Clean Minimal Header -->
+  <header class="sticky top-0 z-30 border-b border-amber-300/20 bg-[#061d17]/95 backdrop-blur-md">
+    <div class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2.5">
+      <!-- Prominent App Brand (Always Visible) -->
+      <div class="flex items-center gap-2.5 shrink-0">
+        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-amber-300/40 bg-emerald-900 text-amber-300">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v18M5 7h14M6 7l-2.5 6h5L6 7zm12 0l-2.5 6h5L18 7zM8 21h8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div>
+          <h1 id="appTitle" class="serif-display whitespace-nowrap text-lg font-bold text-amber-200 leading-tight">Mizan: Live</h1>
+          <p id="headerLiveClock" class="whitespace-nowrap text-[11px] text-emerald-200/80">--:--:--</p>
+        </div>
+      </div>
+
+      <!-- Compact More Options Menu -->
+      <div class="relative shrink-0">
+        <button id="headerMoreBtn" type="button" aria-expanded="false" aria-controls="headerMoreMenu" class="inline-flex items-center gap-1.5 rounded-xl border border-amber-300/40 bg-emerald-900/90 px-3 py-1.5 text-xs font-bold text-amber-100 hover:bg-emerald-800 transition">
+          <span>More</span>
+          <span class="text-[10px]">▾</span>
+        </button>
+
+        <div id="headerMoreMenu" class="hidden absolute right-0 mt-2 w-60 rounded-2xl border border-amber-300/30 bg-[#08241d] p-3 shadow-2xl space-y-2.5 z-50">
+          <div>
+            <label for="langSelect" class="block text-[10px] font-bold uppercase tracking-wider text-amber-200/80 mb-1">Language</label>
+            <select id="langSelect" aria-label="Language" class="w-full rounded-xl border border-amber-300/30 bg-emerald-950 px-2.5 py-2 text-xs font-semibold text-amber-100">
+              <option value="en">English (EN)</option>
+              <option value="hi">हिन्दी (Hindi)</option>
+              <option value="ur">اردو (Urdu)</option>
+              <option value="ml">മലയാളം (Malayalam)</option>
+              <option value="ta">தமிழ் (Tamil)</option>
+              <option value="te">తెలుగు (Telugu)</option>
+              <option value="bn">বাংলা (Bengali)</option>
+            </select>
+          </div>
+          <button id="enableAudioBtn" type="button" class="w-full rounded-xl border border-amber-300/45 bg-amber-400/20 px-3 py-2 text-left text-xs font-bold text-amber-100 hover:bg-amber-400/30 transition">
+            🔔 Enable Alerts &amp; Azan
+          </button>
+          <button id="shareAppBtn" type="button" class="w-full rounded-xl border border-emerald-400/35 bg-emerald-800/80 px-3 py-2 text-left text-xs font-semibold text-emerald-100 hover:bg-emerald-700 transition">
+            Share App (+10 Hasanat)
+          </button>
+          <button id="muteBtn" type="button" class="w-full rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-left text-xs font-medium text-emerald-100 hover:bg-white/10 transition">
+            Sound: On
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Live Pulsing Alarm Overlay -->
+  <div id="alarmBanner" class="alarm-pulsing fixed top-16 left-1/2 z-50 hidden w-[94%] max-w-lg -translate-x-1/2 rounded-3xl border-2 border-amber-300 bg-[#0a3629] p-5 text-white">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+      <div>
+        <p id="alarmBannerEyebrow" class="text-[10px] font-bold uppercase tracking-[0.22em] text-amber-300">Allahu Akbar</p>
+        <h3 id="alarmBannerTitle" class="serif-display text-xl font-bold">Alarm</h3>
+        <p id="alarmBannerSub" class="mt-1 text-xs text-emerald-100/90"></p>
+        <p id="alarmBannerArabic" class="arabic-text mt-2 hidden text-right text-lg text-amber-200"></p>
+      </div>
+      <div class="flex flex-wrap sm:flex-col gap-2 shrink-0">
+        <button id="alarmActionBtn" type="button" class="rounded-xl bg-amber-300 px-4 py-2 text-xs font-bold text-emerald-950">Done</button>
+        <button id="alarmReplayBtn" type="button" class="rounded-xl border border-amber-300/40 bg-emerald-800 px-3 py-1.5 text-[11px] font-semibold">Replay</button>
+        <button id="alarmDismissBtn" type="button" class="rounded-xl border border-white/30 bg-white/10 px-3 py-1.5 text-[11px] font-semibold">Stop</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="mx-auto max-w-6xl px-4 py-4 pb-20 space-y-4">
+
+    <!-- Compact Top Dashboard Strip -->
+    <section class="glass-panel rounded-3xl p-4">
+      <div class="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-center">
+        <!-- Animated Mizan Scale -->
+        <div class="flex flex-col items-center lg:col-span-3">
+          <svg viewBox="0 0 220 88" class="h-[74px] w-44" aria-label="Mizan Scale">
+            <defs>
+              <linearGradient id="goldGrad" x1="0" x2="1">
+                <stop offset="0%" stop-color="#b88d35"/><stop offset="50%" stop-color="#f3db94"/><stop offset="100%" stop-color="#b88d35"/>
+              </linearGradient>
+            </defs>
+            <rect x="82" y="76" width="56" height="6" rx="3" fill="url(#goldGrad)"/>
+            <rect x="107" y="14" width="6" height="64" rx="3" fill="url(#goldGrad)"/>
+            <circle cx="110" cy="14" r="5" fill="#f3db94"/>
+            <g id="scaleBeam" class="scale-beam" style="transform: rotate(0deg);">
+              <rect x="26" y="12" width="168" height="4" rx="2" fill="url(#goldGrad)"/>
+              <line x1="36" y1="16" x2="22" y2="44" stroke="#6ee7b7" stroke-width="1.5"/>
+              <line x1="36" y1="16" x2="50" y2="44" stroke="#6ee7b7" stroke-width="1.5"/>
+              <path d="M18 44 Q36 56 54 44 Z" fill="#10b981" stroke="#d1fae5" stroke-width="1"/>
+              <text id="scaleGoodText" x="36" y="66" text-anchor="middle" fill="#a7f3d0" font-size="11" font-weight="700">0</text>
+              <line x1="184" y1="16" x2="170" y2="44" stroke="#fca5a5" stroke-width="1.5"/>
+              <line x1="184" y1="16" x2="198" y2="44" stroke="#fca5a5" stroke-width="1.5"/>
+              <path d="M166 44 Q184 56 202 44 Z" fill="#c94642" stroke="#fee2e2" stroke-width="1"/>
+              <text id="scaleBadText" x="184" y="66" text-anchor="middle" fill="#fecaca" font-size="11" font-weight="700">0</text>
+            </g>
+          </svg>
+          <span id="scaleStatusLabel" class="text-[11px] font-semibold text-amber-200">Mizan Balanced</span>
+        </div>
+
+        <!-- Score Stats -->
+        <div class="grid grid-cols-3 gap-2.5 lg:col-span-4">
+          <div class="rounded-2xl border border-emerald-400/20 bg-emerald-950/65 p-2.5 text-center">
+            <div id="lblHasanat" class="text-[10px] uppercase tracking-wider text-emerald-300/80">Hasanat</div>
+            <div id="statGood" class="text-2xl font-bold text-emerald-300">0</div>
+          </div>
+          <div class="rounded-2xl border border-red-400/20 bg-red-950/40 p-2.5 text-center">
+            <div id="lblSayyiat" class="text-[10px] uppercase tracking-wider text-red-200/80">Sayyi'at</div>
+            <div id="statBad" class="text-2xl font-bold text-red-300">0</div>
+          </div>
+          <div class="rounded-2xl border border-amber-300/25 bg-amber-950/40 p-2.5 text-center">
+            <div id="lblTawbah" class="text-[10px] uppercase tracking-wider text-amber-200/80">Tawbah</div>
+            <div id="statTawbah" class="text-2xl font-bold text-amber-300">0</div>
+          </div>
+        </div>
+
+        <!-- Next Prayer & Greeting -->
+        <div class="flex flex-col gap-1.5 rounded-2xl border border-amber-300/20 bg-emerald-950/60 p-3.5 lg:col-span-5">
+          <div class="flex items-center justify-between gap-2 text-xs">
+            <span id="hudGreeting" class="truncate font-semibold text-amber-200">Assalamu Alaikum</span>
+            <span id="hudLocationLabel" class="truncate text-[11px] text-emerald-200/80">Dubai, UAE</span>
+          </div>
+          <div class="flex items-baseline justify-between gap-2">
+            <span id="hudNextPrayerName" class="text-sm font-bold text-white">Next: --</span>
+            <span id="hudNextPrayerCountdown" class="font-mono text-base font-bold text-amber-300">--:--:--</span>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-[11px]">
+            <span id="hudHourlyShort" class="truncate text-emerald-100/85">Hourly tip loading…</span>
+            <button id="hudOpenFinalBtn" type="button" class="shrink-0 font-bold text-amber-300 hover:underline">Final Mizan →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Clean Single Navigation Row -->
+      <nav class="mt-3.5 flex gap-1.5 overflow-x-auto border-t border-amber-300/15 pt-3 pb-0.5" aria-label="Main sections">
+        <button type="button" data-nav="prayer" class="nav-btn active shrink-0 rounded-xl border border-amber-300/20 px-3.5 py-2 text-xs font-semibold text-emerald-100 transition">Today &amp; Azan</button>
+        <button type="button" data-nav="quran" class="nav-btn shrink-0 rounded-xl border border-amber-300/20 px-3.5 py-2 text-xs font-semibold text-emerald-100 transition">Quran (114)</button>
+        <button type="button" data-nav="dhikr" class="nav-btn shrink-0 rounded-xl border border-amber-300/20 px-3.5 py-2 text-xs font-semibold text-emerald-100 transition">Dhikr</button>
+        <button type="button" data-nav="duas" class="nav-btn shrink-0 rounded-xl border border-amber-300/20 px-3.5 py-2 text-xs font-semibold text-emerald-100 transition">Tawbah &amp; Duas</button>
+        <button type="button" data-nav="journey" class="nav-btn shrink-0 rounded-xl border border-amber-300/20 px-3.5 py-2 text-xs font-semibold text-emerald-100 transition">Journey</button>
+        <button type="button" data-nav="profile" class="nav-btn shrink-0 rounded-xl border border-amber-300/20 px-3.5 py-2 text-xs font-semibold text-emerald-100 transition">Profile &amp; Routine</button>
+        <button type="button" data-nav="friends" class="nav-btn shrink-0 rounded-xl border border-amber-300/20 px-3.5 py-2 text-xs font-semibold text-emerald-100 transition">Friends Room</button>
+        <button type="button" data-nav="ledger" class="nav-btn shrink-0 rounded-xl border border-amber-300/20 px-3.5 py-2 text-xs font-semibold text-emerald-100 transition">
+          Log <span id="pendingTawbahDot" class="ml-1 hidden inline-flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white">0</span>
+        </button>
+      </nav>
+    </section>
+
+    <!-- VIEW 1: Today & Azan -->
+    <section id="view-prayer" class="fade-in space-y-4">
+      <!-- Personalized Islamic Guidance Card -->
+      <div class="card-light rounded-3xl p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-amber-800">Personal Islamic Guidance</p>
+            <h2 id="personalGuideTitle" class="serif-display text-xl font-bold text-emerald-950">Guidance Tailored to Your Life</h2>
+          </div>
+          <button id="editProfileQuickBtn" type="button" class="rounded-xl border border-emerald-900/20 bg-white px-3 py-1.5 text-xs font-semibold text-emerald-900 hover:bg-emerald-50">Update Profile</button>
+        </div>
+        <div id="personalGuideCards" class="mt-3 grid grid-cols-1 gap-2.5 md:grid-cols-3"></div>
+      </div>
+
+      <!-- Prayer Schedule & Azan Picker -->
+      <div class="card-light rounded-3xl p-5 sm:p-6">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-emerald-800">Live Namaz &amp; Azan</p>
+            <h2 class="serif-display text-2xl font-bold text-emerald-950">Fard &amp; Sunnah Prayers</h2>
+            <p id="prayerSourceNote" class="mt-0.5 text-xs text-stone-600">Loading times…</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="geoBtn" type="button" class="rounded-xl border border-emerald-900/25 bg-emerald-900 px-3 py-1.5 text-xs font-semibold text-amber-200 hover:bg-emerald-800">Use GPS</button>
+            <label class="flex cursor-pointer items-center gap-1.5 rounded-xl border border-stone-300 bg-white px-3 py-1.5 text-xs font-semibold text-stone-800">
+              <input id="autoAzanToggle" type="checkbox" checked class="h-3.5 w-3.5 accent-emerald-800" />
+              <span>Auto Azan</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Location + Azan Choice Row -->
+        <div class="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+          <div>
+            <label class="block text-[11px] font-semibold text-stone-600 mb-1" for="citySelect">City</label>
+            <select id="citySelect" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs text-stone-900">
+              <option value="25.2532,55.2972|Dubai, UAE">Dubai, UAE</option>
+              <option value="24.4539,54.3773|Abu Dhabi, UAE">Abu Dhabi, UAE</option>
+              <option value="11.2588,75.7804|Kozhikode, India">Kozhikode, India</option>
+              <option value="9.9312,76.2673|Kochi, India">Kochi, India</option>
+              <option value="11.0510,76.0711|Malappuram, India">Malappuram, India</option>
+              <option value="19.0760,72.8777|Mumbai, India">Mumbai, India</option>
+              <option value="28.6139,77.2090|New Delhi, India">New Delhi, India</option>
+              <option value="17.3850,78.4867|Hyderabad, India">Hyderabad, India</option>
+              <option value="13.0827,80.2707|Chennai, India">Chennai, India</option>
+              <option value="12.9716,77.5946|Bengaluru, India">Bengaluru, India</option>
+              <option value="22.5726,88.3639|Kolkata, India">Kolkata, India</option>
+              <option value="21.4225,39.8262|Makkah, Saudi Arabia">Makkah, KSA</option>
+              <option value="24.4672,39.6112|Madinah, Saudi Arabia">Madinah, KSA</option>
+              <option value="51.5072,-0.1276|London, UK">London, UK</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-stone-600 mb-1" for="customCityInput">Custom City</label>
+            <div class="flex gap-1">
+              <input id="customCityInput" type="text" placeholder="e.g. Thrissur, India" class="w-full rounded-xl border border-stone-300 bg-white px-2.5 py-2 text-xs text-stone-900" />
+              <button id="customCityBtn" type="button" class="shrink-0 rounded-xl bg-emerald-900 px-3 py-2 text-xs font-bold text-amber-200">Go</button>
+            </div>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-stone-600 mb-1" for="azanVoiceSelect">Choose Azan Style</label>
+            <div class="flex gap-1">
+              <select id="azanVoiceSelect" class="w-full rounded-xl border border-stone-300 bg-white px-2.5 py-2 text-xs font-semibold text-emerald-950">
+                <option value="makkah">Makkah (Warm)</option>
+                <option value="madinah">Madinah (Soft)</option>
+                <option value="aqsa">Al-Aqsa (Deep)</option>
+                <option value="egypt">Egypt (Melodic)</option>
+                <option value="takbir">Short Takbir</option>
+              </select>
+              <button id="previewAzanBtn" type="button" class="shrink-0 rounded-xl border border-amber-500 bg-amber-100 px-2.5 py-2 text-xs font-bold text-amber-950 hover:bg-amber-200">▶</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <div>
+              <label class="block text-[11px] font-semibold text-stone-600 mb-1" for="methodSelect">Method</label>
+              <select id="methodSelect" class="w-full rounded-xl border border-stone-300 bg-white px-2 py-2 text-xs text-stone-900">
+                <option value="16">Dubai</option>
+                <option value="1">India/PK</option>
+                <option value="8">Gulf</option>
+                <option value="4">Makkah</option>
+                <option value="3">MWL</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-stone-600 mb-1" for="schoolSelect">Asr</label>
+              <select id="schoolSelect" class="w-full rounded-xl border border-stone-300 bg-white px-2 py-2 text-xs text-stone-900">
+                <option value="0">Shafi</option>
+                <option value="1">Hanafi</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <p class="mt-2.5 rounded-xl bg-amber-50 border border-amber-200/80 px-3 py-2 text-[11px] text-amber-950">
+          <strong>Sound tip:</strong> Click <strong>🔔 Alerts</strong> in the top bar once to unlock audio &amp; notifications. Inside embedded preview frames, some browsers block background OS notifications until opened in a standalone tab or installed on Android.
+        </p>
+
+        <h3 class="mt-4 text-xs font-bold uppercase tracking-wider text-emerald-900">Fard Prayers</h3>
+        <div id="prayerTimesGrid" class="mt-2 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5"></div>
+
+        <div class="mt-5 flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-amber-800">Sunnah &amp; Nafl Prayers (Before &amp; After Logged Separately)</h3>
+          <span id="sunnahCountBadge" class="rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-bold text-amber-900">0 / 13 logged</span>
+        </div>
+        <div id="sunnahGrid" class="mt-2.5 space-y-3"></div>
+      </div>
+
+      <!-- Wake & Bedtime Alarms + Quick Deed Logger -->
+      <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <div class="card-light rounded-3xl p-5">
+          <h3 class="serif-display text-lg font-bold text-emerald-950">Wake-Up &amp; Bedtime Alarms</h3>
+          <div class="mt-3 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-stone-200 bg-white p-3">
+              <div>
+                <div class="text-xs font-bold text-emerald-950">Wake-Up Alarm</div>
+                <input id="wakeAlarmTime" type="time" value="05:15" class="mt-1 rounded-lg border border-stone-300 px-2 py-1 font-mono text-xs font-bold" />
+              </div>
+              <div class="flex items-center gap-1.5">
+                <input id="wakeAlarmEnabled" type="checkbox" checked class="h-4 w-4 accent-emerald-800" />
+                <button id="testWakeAlarmBtn" type="button" class="rounded-lg bg-emerald-900 px-2.5 py-1.5 text-[11px] font-bold text-amber-200">Test</button>
+                <button id="logWakeBtn" type="button" class="rounded-lg border border-emerald-700/30 bg-emerald-50 px-2.5 py-1.5 text-[11px] font-semibold text-emerald-900">+10</button>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-stone-200 bg-white p-3">
+              <div>
+                <div class="text-xs font-bold text-emerald-950">Bedtime Alarm (Sunnah)</div>
+                <input id="bedAlarmTime" type="time" value="22:30" class="mt-1 rounded-lg border border-stone-300 px-2 py-1 font-mono text-xs font-bold" />
+              </div>
+              <div class="flex items-center gap-1.5">
+                <input id="bedAlarmEnabled" type="checkbox" checked class="h-4 w-4 accent-amber-700" />
+                <button id="testBedAlarmBtn" type="button" class="rounded-lg bg-amber-700 px-2.5 py-1.5 text-[11px] font-bold text-amber-50">Test</button>
+                <button id="logBedBtn" type="button" class="rounded-lg border border-amber-700/30 bg-amber-50 px-2.5 py-1.5 text-[11px] font-semibold text-amber-900">+12</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-light rounded-3xl p-5">
+          <h3 class="serif-display text-lg font-bold text-emerald-950">Log What You Did Today</h3>
+          <form id="customDeedForm" class="mt-3 space-y-2.5">
+            <input id="customDeedText" type="text" required placeholder="e.g., Helped family, spoke kindly, missed promise…" class="w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-xs text-stone-900" />
+            <div class="grid grid-cols-2 gap-2">
+              <select id="customDeedVerdict" class="rounded-xl border border-stone-300 bg-white px-2.5 py-2 text-xs font-semibold">
+                <option value="good">Good (+Hasanat)</option>
+                <option value="bad">Bad (-Sayyi'at)</option>
+              </select>
+              <select id="customDeedRuling" class="rounded-xl border border-stone-300 bg-white px-2.5 py-2 text-xs">
+                <option value="Fard (Obligatory)">Fard</option>
+                <option value="Sunnah">Sunnah</option>
+                <option value="Mustahabb">Good Deed</option>
+                <option value="Makruh">Makruh</option>
+                <option value="Haram">Haram</option>
+              </select>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <label class="inline-flex items-center gap-1.5 text-[11px] text-stone-600">
+                <input id="customDeedHaqq" type="checkbox" class="h-3.5 w-3.5 accent-amber-700" />
+                <span>Involves others (Haqqul Ibad)</span>
+              </label>
+              <button type="submit" class="rounded-xl bg-emerald-900 px-4 py-2 text-xs font-bold text-amber-200 hover:bg-emerald-800">Log Now</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Bad Habits & Sayyi'at Logger (Profile-Aware with Islamic Severity) -->
+      <div class="card-light rounded-3xl p-5 sm:p-6">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <span class="inline-block rounded-full bg-rose-100 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-rose-900">Accountability · Tawbah Flow</span>
+            <h3 class="serif-display mt-1 text-xl font-bold text-emerald-950">Common Bad Habits &amp; Sayyi'at Logger</h3>
+            <p class="mt-0.5 text-xs text-stone-600">Tailored to your profile &amp; routine. Log honestly with Islamic severity (Makruh, Minor/Saghira, Major/Kabira, or Haqqul Ibad) to open Tawbah.</p>
+          </div>
+          <div class="flex items-center gap-2 rounded-2xl border border-rose-200 bg-rose-50 px-3 py-2">
+            <label for="habitIntensitySelect" class="text-[11px] font-bold text-rose-900">Context:</label>
+            <select id="habitIntensitySelect" class="rounded-lg border border-rose-300 bg-white px-2 py-1 text-[11px] font-semibold text-stone-900">
+              <option value="first">First Slip (1 act)</option>
+              <option value="repeat">Repeated (Urgent Tawbah)</option>
+              <option value="public">Public (Conceal &amp; Repent)</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="badHabitFilters" class="mt-3 flex flex-wrap gap-1.5"></div>
+        <div id="badHabitsGrid" class="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3"></div>
+        <p class="mt-3 text-[11px] text-stone-600"><strong>Authentic Rule (Quran 6:160):</strong> There is <strong>no fixed point table</strong> in Islam—only Allah weighs deeds on the <em>Mizan</em>. Each bad deed is recorded as <strong>1 single sin</strong> (never multiplied, unlike good deeds which multiply 10×–700×). The numbers shown here are <strong>symbolic reflection weights</strong> to highlight severity (<em>Makruh &lt; Saghira &lt; Kabira &lt; Haqqul Ibad</em>), and repeating or publicizing a sin raises Tawbah urgency without multiplying a single act.</p>
+      </div>
+    </section>
+
+    <!-- VIEW 2: Profile, Relationship Status & Daily Routine -->
+    <section id="view-profile" class="hidden fade-in space-y-4">
+      <div class="card-light rounded-3xl p-5 sm:p-6">
+        <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-emerald-800">Who I Am &amp; My Routine</p>
+        <h2 class="serif-display text-2xl font-bold text-emerald-950">Update Your Profile</h2>
+        <p class="mt-1 text-xs text-stone-600">Your relationship status and daily routine personalize Islamic guidance, reminders, and hourly tips right inside the app.</p>
+
+        <form id="profileForm" class="mt-4 space-y-4">
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div>
+              <label class="block text-[11px] font-semibold text-stone-600 mb-1" for="profName">Your Name</label>
+              <input id="profName" type="text" placeholder="e.g., Ameen / Ayesha" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs text-stone-900" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-stone-600 mb-1" for="profRole">Daily Role / Stage</label>
+              <select id="profRole" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs text-stone-900">
+                <option value="Working Professional">Working Professional</option>
+                <option value="Student">Student</option>
+                <option value="Business Owner">Business Owner / Trader</option>
+                <option value="Homemaker">Homemaker / Caregiver</option>
+                <option value="Job Seeker">Job Seeker</option>
+                <option value="Retired">Retired</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-stone-600 mb-1" for="profRelation">Relationship Status</label>
+              <select id="profRelation" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-semibold text-emerald-950">
+                <option value="single">Single (Unmarried)</option>
+                <option value="engaged">Engaged (Pre-Nikah)</option>
+                <option value="married">Married (Living Together)</option>
+                <option value="married_ldr">Married (Long Distance)</option>
+                <option value="separated">Separated</option>
+                <option value="divorced">Divorced</option>
+                <option value="widowed">Widowed</option>
+                <option value="private">Prefer Not to Say</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div>
+              <label class="block text-[11px] font-semibold text-stone-600 mb-1" for="profWake">Wake Time</label>
+              <input id="profWake" type="time" value="05:15" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-mono" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-stone-600 mb-1" for="profWorkStart">Work/Study Start</label>
+              <input id="profWorkStart" type="time" value="09:00" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-mono" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-stone-600 mb-1" for="profWorkEnd">Work/Study End</label>
+              <input id="profWorkEnd" type="time" value="18:00" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-mono" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-stone-600 mb-1" for="profSleep">Sleep Time</label>
+              <input id="profSleep" type="time" value="22:30" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-mono" />
+            </div>
+          </div>
+
+          <div>
+            <p class="text-[11px] font-semibold text-stone-600 mb-2">What All Things I Do Daily</p>
+            <div id="routineChips" class="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4"></div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-end gap-2">
+            <button type="submit" class="rounded-xl bg-emerald-900 px-6 py-2.5 text-xs font-bold text-amber-200 hover:bg-emerald-800 transition">Save Profile &amp; Update Guidance</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Personalized Islamic Rules Summary for Relationship Status -->
+      <div class="card-light rounded-3xl p-5 sm:p-6">
+        <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-amber-800">Islamic Guidance For You</p>
+        <h3 id="relationGuideHeading" class="serif-display text-xl font-bold text-emerald-950">Relationship &amp; Daily Ethics</h3>
+        <div id="profileGuidanceDetail" class="mt-3 space-y-2 text-xs leading-relaxed text-stone-700"></div>
+      </div>
+
+      <!-- Be a Good Partner to Jannah Card -->
+      <div class="card-light rounded-3xl p-5 sm:p-6">
+        <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-emerald-800">Mercy &amp; Sakina</p>
+        <h3 class="serif-display text-xl font-bold text-emerald-950">Be a Good Partner on the Path to Jannah</h3>
+        <div class="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2 text-xs leading-relaxed text-stone-700">
+          <div class="rounded-2xl border border-emerald-900/10 bg-white p-3.5"><strong>1. Gentle Speech &amp; Mercy:</strong> Never raise your voice to humiliate, mock, or expose private faults. Speak with calm respect even when upset.</div>
+          <div class="rounded-2xl border border-emerald-900/10 bg-white p-3.5"><strong>2. Pray &amp; Read Together:</strong> Remind each other kindly for Fajr, share a short Surah or Du’a, and encourage honest halal livelihood.</div>
+          <div class="rounded-2xl border border-emerald-900/10 bg-white p-3.5"><strong>3. Forgive Quickly:</strong> Do not hold grudges overnight. Say sorry sincerely when wrong and accept apologies with warmth.</div>
+          <div class="rounded-2xl border border-emerald-900/10 bg-white p-3.5"><strong>4. Trust &amp; Modesty:</strong> Guard loyalty (especially long distance or engaged), maintain boundaries before Nikah, and keep family secrets private.</div>
+        </div>
+      </div>
+
+      <!-- Free Forever & Share Card -->
+      <div class="card-light rounded-3xl p-5 sm:p-6 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="inline-block rounded-full bg-emerald-100 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-900">100% Free Forever · No Costs</span>
+          <h3 class="serif-display mt-1 text-lg font-bold text-emerald-950">Share Mizan With Friends &amp; Family</h3>
+          <p class="text-xs text-stone-600">No subscriptions, no hidden fees — invite friends into a positive circle of good deeds.</p>
+        </div>
+        <button id="shareProfileBtn" type="button" class="rounded-xl bg-emerald-900 px-5 py-2.5 text-xs font-bold text-amber-200 hover:bg-emerald-800 transition">Share App &amp; Invite</button>
+      </div>
+
+      <!-- Android APK Info Card -->
+      <div class="card-light rounded-3xl p-5 sm:p-6">
+        <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-emerald-800">Android App (.APK) Guide</p>
+        <h3 class="serif-display text-lg font-bold text-emerald-950">How to Package This as an Installable APK</h3>
+        <p class="mt-1 text-xs leading-relaxed text-stone-700">
+          This preview cannot compile or sign a native Android <code>.apk</code> file directly. To turn this exact app into a downloadable APK on your own computer:
+        </p>
+        <ol class="mt-2.5 list-decimal pl-5 space-y-1 text-xs text-stone-700">
+          <li>Download this HTML file (<code>index.html</code>) and host it on any free HTTPS page (e.g., GitHub Pages or Netlify) with a simple <code>manifest.json</code>.</li>
+          <li>Paste the HTTPS URL into <strong>PWABuilder</strong> to generate a ready-to-install signed Android package, <em>or</em> wrap it locally using <strong>Capacitor</strong> (<code>npx cap add android</code> → build in Android Studio).</li>
+          <li>On Android Chrome, you can also tap <strong>Menu → Add to Home screen</strong> for an instant app-like icon with zero setup.</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- VIEW: Room of Friends (Good Deeds Circle) -->
+    <section id="view-friends" class="hidden fade-in space-y-4">
+      <div class="card-light rounded-3xl p-5 sm:p-6">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <span class="inline-block rounded-full bg-emerald-100 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-900">100% Free · Suhbah Circle</span>
+            <h2 class="serif-display mt-1 text-2xl font-bold text-emerald-950">Friends &amp; Group — Path to Jannah</h2>
+            <p class="mt-0.5 text-xs text-stone-600">Switch between a private 1-on-1 accountability friend or a multi-member group circle to encourage each other in good deeds.</p>
+          </div>
+          <!-- Separate Mode Switcher -->
+          <div class="inline-flex rounded-2xl border border-emerald-900/15 bg-emerald-950/5 p-1">
+            <button id="friendsTabSingleBtn" type="button" class="rounded-xl bg-emerald-900 px-3.5 py-1.5 text-xs font-bold text-amber-200 transition">Single Friend (1-on-1)</button>
+            <button id="friendsTabGroupBtn" type="button" class="rounded-xl px-3.5 py-1.5 text-xs font-bold text-emerald-950 hover:bg-white/70 transition">Group Circle</button>
+          </div>
+        </div>
+
+        <!-- PANEL 1: SINGLE FRIEND (1-on-1) -->
+        <div id="friendsSinglePane" class="mt-5 space-y-4">
+          <div class="rounded-2xl border border-emerald-900/15 bg-white p-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold text-emerald-950">1-on-1 Accountability Friend</h3>
+                <p class="text-[11px] text-stone-500">Pair up privately with a friend, spouse, sibling, or parent.</p>
+              </div>
+              <button id="copySingleInviteBtn" type="button" class="rounded-xl bg-emerald-900 px-3.5 py-2 text-xs font-bold text-amber-200 hover:bg-emerald-800 transition">Copy 1-on-1 Invite</button>
+            </div>
+            <div class="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-12">
+              <div class="sm:col-span-4">
+                <label class="block text-[11px] font-semibold text-stone-600 mb-1" for="singleFriendNameInput">Friend's Name</label>
+                <input id="singleFriendNameInput" type="text" placeholder="e.g., Ameen" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs text-stone-900" />
+              </div>
+              <div class="sm:col-span-3">
+                <label class="block text-[11px] font-semibold text-stone-600 mb-1" for="singleFriendRelationSelect">Relationship</label>
+                <select id="singleFriendRelationSelect" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs text-stone-900">
+                  <option value="Best Friend">Best Friend</option>
+                  <option value="Spouse / Partner">Spouse / Partner</option>
+                  <option value="Brother / Sister">Brother / Sister</option>
+                  <option value="Parent / Family">Parent / Family</option>
+                  <option value="Colleague">Colleague</option>
+                </select>
+              </div>
+              <div class="sm:col-span-3">
+                <label class="block text-[11px] font-semibold text-stone-600 mb-1" for="singleFriendCodeInput">1-on-1 Code</label>
+                <input id="singleFriendCodeInput" type="text" maxlength="10" placeholder="e.g., BUDDY7" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-mono font-bold uppercase text-emerald-950" />
+              </div>
+              <div class="flex items-end sm:col-span-2">
+                <button id="saveSingleFriendBtn" type="button" class="w-full rounded-xl bg-amber-600 px-3 py-2 text-xs font-bold text-white hover:bg-amber-700 transition">Save Pair</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Side-by-side comparison -->
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div class="rounded-2xl border border-emerald-700/35 bg-emerald-50 p-4">
+              <p class="text-[10px] font-bold uppercase tracking-wider text-emerald-800">You</p>
+              <p id="singleYouName" class="mt-0.5 text-sm font-bold text-emerald-950">You</p>
+              <p id="singleYouPts" class="mt-1 font-mono text-2xl font-bold text-emerald-800">+0</p>
+              <p class="text-[11px] text-emerald-900/70">Hasanat recorded today</p>
+            </div>
+            <div class="rounded-2xl border border-amber-500/35 bg-amber-50 p-4 flex items-start justify-between gap-2">
+              <div>
+                <p id="singlePartnerRelBadge" class="text-[10px] font-bold uppercase tracking-wider text-amber-800">Best Friend</p>
+                <p id="singlePartnerName" class="mt-0.5 text-sm font-bold text-emerald-950">Ameen</p>
+                <p id="singlePartnerPts" class="mt-1 font-mono text-2xl font-bold text-amber-800">+0</p>
+                <p class="text-[11px] text-amber-900/70">Updated today (local preview)</p>
+              </div>
+              <button id="logPartnerCheckinBtn" type="button" class="rounded-xl bg-amber-600 px-2.5 py-1.5 text-[11px] font-bold text-white hover:bg-amber-700 transition">+10 Check-in</button>
+            </div>
+          </div>
+
+          <!-- 1-on-1 Mutual Good Deeds -->
+          <div class="rounded-2xl border border-emerald-900/15 bg-white p-4">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-sm font-bold text-emerald-950">Daily 1-on-1 Mutual Deeds</h3>
+              <span id="singleCodeBadge" class="rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-mono font-bold text-amber-900">Code: BUDDY1</span>
+            </div>
+            <div id="singleDeedsList" class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2"></div>
+          </div>
+
+          <!-- Send a Dua / Reminder -->
+          <div class="rounded-2xl border border-amber-500/30 bg-white p-4">
+            <h3 class="text-sm font-bold text-emerald-950">Send a Dua or Kind Reminder</h3>
+            <div class="mt-2.5 flex flex-col gap-2 sm:flex-row">
+              <input id="singleMessageInput" type="text" placeholder="e.g., Assalamu Alaikum! Did you pray Fajr and read a page of Quran?" class="flex-1 rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs text-stone-900" />
+              <button id="copySingleMessageBtn" type="button" class="rounded-xl bg-emerald-900 px-4 py-2 text-xs font-bold text-amber-200 hover:bg-emerald-800 transition">Copy Message</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- PANEL 2: GROUP CIRCLE -->
+        <div id="friendsGroupPane" class="hidden mt-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-emerald-900/15 bg-white p-4">
+            <div>
+              <h3 class="text-sm font-bold text-emerald-950">Group Suhbah Circle</h3>
+              <p class="text-[11px] text-stone-500">Create a group room for family, masjid friends, or study circles.</p>
+            </div>
+            <button id="copyRoomInviteBtn" type="button" class="rounded-xl bg-emerald-900 px-4 py-2 text-xs font-bold text-amber-200 hover:bg-emerald-800 transition">Copy Room Invite</button>
+          </div>
+
+          <!-- Room Setup -->
+          <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-12">
+            <div class="sm:col-span-5">
+              <label class="block text-[11px] font-semibold text-stone-600 mb-1" for="roomNameInput">Room Name</label>
+              <input id="roomNameInput" type="text" placeholder="e.g., Brothers Fajr Circle" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs text-stone-900" />
+            </div>
+            <div class="sm:col-span-4">
+              <label class="block text-[11px] font-semibold text-stone-600 mb-1" for="roomCodeInput">Room Code</label>
+              <input id="roomCodeInput" type="text" maxlength="10" placeholder="e.g., JANNAH7" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-mono font-bold uppercase text-emerald-950" />
+            </div>
+            <div class="flex items-end sm:col-span-3">
+              <button id="saveRoomBtn" type="button" class="w-full rounded-xl bg-amber-600 px-3 py-2 text-xs font-bold text-white hover:bg-amber-700 transition">Create / Join</button>
+            </div>
+          </div>
+
+          <!-- Shared Daily Good-Deeds Challenge -->
+          <div class="rounded-2xl border border-emerald-900/15 bg-white p-4">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-sm font-bold text-emerald-950">Shared Daily Challenge</h3>
+              <span id="roomCodeBadge" class="rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-mono font-bold text-amber-900">Code: JANNAH1</span>
+            </div>
+            <div id="roomChallengesList" class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2"></div>
+          </div>
+
+          <!-- Circle Members Board -->
+          <div class="rounded-2xl border border-amber-500/30 bg-white p-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm font-bold text-emerald-950">Circle Leaderboard (Local Preview)</h3>
+              <form id="addFriendForm" class="flex gap-1.5">
+                <input id="addFriendName" type="text" placeholder="Add friend's name…" class="rounded-lg border border-stone-300 px-2.5 py-1 text-xs text-stone-900" />
+                <button type="submit" class="rounded-lg bg-emerald-900 px-3 py-1 text-xs font-bold text-amber-200">+ Add</button>
+              </form>
+            </div>
+            <div id="friendsBoardList" class="mt-3 space-y-2"></div>
+          </div>
+        </div>
+
+        <!-- Sadaqah Jariyah & Ad-Dall 'ala al-Khayr Impact Tracker (Firebase-Ready) -->
+        <div class="mt-4 rounded-2xl border border-amber-500/35 bg-gradient-to-br from-amber-50 to-emerald-50 p-4">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <span class="inline-block rounded-full bg-amber-200/80 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-950">Sadaqah Jariyah · Ad-Dall 'ala al-Khayr</span>
+              <h3 class="mt-1 text-sm font-bold text-emerald-950">Good Deeds Inspired Through You</h3>
+              <p class="text-[11px] text-stone-600">When a friend you invited does a good deed inside the app, only their positive <strong>Hasanat</strong> echo updates here—never their Sayyi'at.</p>
+            </div>
+            <button id="simRippleBtn" type="button" class="rounded-xl bg-amber-600 px-3 py-1.5 text-[11px] font-bold text-white hover:bg-amber-700 transition">Preview Friend Deed (+15)</button>
+          </div>
+          <div class="mt-3 grid grid-cols-3 gap-2 text-center">
+            <div class="rounded-xl border border-emerald-900/10 bg-white/90 p-2.5">
+              <div id="impactInvitedCount" class="font-mono text-lg font-bold text-emerald-900">0</div>
+              <div class="text-[10px] font-semibold text-stone-500">Friends Invited</div>
+            </div>
+            <div class="rounded-xl border border-emerald-900/10 bg-white/90 p-2.5">
+              <div id="impactActsCount" class="font-mono text-lg font-bold text-amber-800">0</div>
+              <div class="text-[10px] font-semibold text-stone-500">Deeds Inspired</div>
+            </div>
+            <div class="rounded-xl border border-emerald-900/10 bg-white/90 p-2.5">
+              <div id="impactHasanatTotal" class="font-mono text-lg font-bold text-emerald-800">+0</div>
+              <div class="text-[10px] font-semibold text-stone-500">Echo Hasanat</div>
+            </div>
+          </div>
+          <p id="impactLastNote" class="mt-2 text-[11px] text-emerald-900/80">Ready for Firebase: each invite uses your code (<code>?ref=CODE</code>) to sync <em>Hasanat-only</em> updates in real time.</p>
+        </div>
+
+        <div class="mt-3 rounded-2xl border border-emerald-700/25 bg-emerald-50/80 px-3.5 py-2.5 text-[11px] text-emerald-950">
+          <strong>Privacy (Satr) Guarantee:</strong> Only your <strong>Hasanat</strong> (good deeds) are ever shown to others in Single Friend, Group Circle, or Share invites. Your <strong>Sayyi'at</strong> (bad deeds), bad-habit logs, and Tawbah stay strictly private on your device between you and Allah.
+        </div>
+        <p class="mt-2 text-[11px] text-stone-500">Note: Both Single Friend and Group Circle modes save locally on this device so the app stays 100% free with zero server cost. Live syncing across different phones requires connecting a free backend (like Firebase) when hosting the app.</p>
+      </div>
+    </section>
+
+    <!-- VIEW 3: Complete Quran (All 114 Surahs) -->
+    <section id="view-quran" class="hidden fade-in">
+      <div class="card-light rounded-3xl p-5 sm:p-6">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-emerald-800">Complete Holy Quran · 114 Surahs</p>
+            <h2 class="serif-display text-2xl font-bold text-emerald-950">All Surahs &amp; All Ayahs</h2>
+            <p id="quranStatusNote" class="mt-0.5 text-xs text-stone-600">Select any Surah (1–114) to load every ayah.</p>
+          </div>
+          <span id="quranReadCountBadge" class="rounded-full bg-emerald-900 px-3 py-1 text-xs font-semibold text-amber-200">0 Logged</span>
+        </div>
+
+        <div class="mt-4 grid grid-cols-1 gap-2 md:grid-cols-12">
+          <input id="surahSearchInput" type="text" placeholder="Search Surah or #…" class="md:col-span-3 rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs text-stone-900" />
+          <select id="surahSelect" class="md:col-span-5 rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-semibold text-emerald-950"></select>
+          <select id="quranLangSelect" class="md:col-span-2 rounded-xl border border-stone-300 bg-white px-2 py-2 text-xs text-stone-800">
+            <option value="en.sahih">English</option>
+            <option value="hi.hindi">हिन्दी</option>
+            <option value="ur.jalandhry">اردو</option>
+            <option value="ml.abdulhameed">മലയാളം</option>
+            <option value="ta.tamil">தமிழ்</option>
+            <option value="bn.bengali">বাংলা</option>
+          </select>
+          <div class="flex gap-1.5 md:col-span-2">
+            <button id="prevSurahBtn" type="button" class="flex-1 rounded-xl border border-stone-300 bg-white py-2 text-xs font-semibold">←</button>
+            <button id="nextSurahBtn" type="button" class="flex-1 rounded-xl border border-stone-300 bg-white py-2 text-xs font-semibold">→</button>
+          </div>
+        </div>
+
+        <div class="mt-4 rounded-2xl bg-gradient-to-r from-[#0b382b] to-[#134e3e] p-4 text-center text-amber-100">
+          <div id="surahMetaPill" class="text-[11px] font-semibold uppercase tracking-[0.2em] text-amber-300">Surah 1</div>
+          <h3 id="surahTitleArabic" class="arabic-text mt-1 text-3xl font-bold text-amber-200">سُورَةُ ٱلْفَاتِحَةِ</h3>
+          <p id="surahTitleEnglish" class="serif-display text-lg font-bold text-white">Al-Faatiha</p>
+          <div class="mt-3 flex flex-wrap justify-center gap-2">
+            <button id="logQuranBtn" type="button" class="rounded-xl bg-amber-300 px-4 py-2 text-xs font-bold text-emerald-950">Mark Read (+25)</button>
+            <button id="playSurahAudioBtn" type="button" class="rounded-xl border border-amber-300/40 bg-white/10 px-4 py-2 text-xs font-semibold text-amber-100">▶ Audio (Alafasy)</button>
+          </div>
+          <audio id="surahAudioPlayer" controls class="mx-auto mt-3 hidden w-full max-w-md h-9"></audio>
+        </div>
+
+        <div id="ayahsContainer" class="mt-4 space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: Dhikr -->
+    <section id="view-dhikr" class="hidden fade-in">
+      <div class="card-light rounded-3xl p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="serif-display text-2xl font-bold text-emerald-950">Live Tasbih &amp; Dhikr</h2>
+          <span id="dhikrTotalBadge" class="rounded-full bg-emerald-900 px-3 py-1 text-xs font-semibold text-amber-200">0 Total</span>
+        </div>
+        <div id="dhikrSelector" class="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5"></div>
+        <div class="mt-5 flex flex-col items-center rounded-3xl border border-stone-200 bg-white p-6 text-center shadow-sm">
+          <p id="dhikrArabic" class="arabic-text text-3xl font-bold text-emerald-950"></p>
+          <p id="dhikrTranslit" class="mt-1 text-sm font-semibold text-amber-800"></p>
+          <p id="dhikrMeaning" class="text-xs text-stone-600"></p>
+          <button id="tasbihTapBtn" type="button" class="tasbih-btn mt-5 flex h-36 w-36 flex-col items-center justify-center rounded-full border-4 border-amber-400 bg-gradient-to-b from-emerald-800 to-emerald-950 text-amber-100 shadow-2xl">
+            <span id="tasbihCountNum" class="text-4xl font-bold">0</span>
+            <span id="tasbihTargetText" class="text-[11px] uppercase tracking-wider text-emerald-200/90">of 33</span>
+          </button>
+          <button id="tasbihResetBtn" type="button" class="mt-4 rounded-xl border border-stone-300 bg-white px-4 py-1.5 text-xs font-semibold text-stone-700">Reset</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 5: Duas -->
+    <section id="view-duas" class="hidden fade-in">
+      <div class="card-light rounded-3xl p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="serif-display text-2xl font-bold text-emerald-950">Tawbah Dua &amp; Daily Duas</h2>
+          <div id="duaCategoryFilters" class="flex flex-wrap gap-1.5"></div>
+        </div>
+        <div id="duasList" class="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 6: Journey -->
+    <section id="view-journey" class="hidden fade-in">
+      <div id="journeyWelcomeCard" class="card-light rounded-3xl p-6 text-center sm:p-8">
+        <h2 class="serif-display text-2xl font-bold text-emerald-950">Daily Choices Journey</h2>
+        <p class="mx-auto mt-2 max-w-xl text-sm text-stone-700">Practice everyday Islamic decisions — each choice shows its exact ruling and updates your live Mizan.</p>
+        <button id="startJourneyBtn" type="button" class="mt-5 rounded-xl bg-emerald-900 px-7 py-3 text-sm font-semibold text-amber-200">Start / Resume</button>
+      </div>
+      <div id="journeyPlayCard" class="hidden card-light rounded-3xl p-5 sm:p-7">
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <span id="scenarioDayBadge" class="rounded-full bg-emerald-900 px-3 py-1 text-xs font-semibold text-amber-200">Day 1</span>
+          <span id="scenarioStepText" class="text-xs text-stone-500">1 of 4</span>
+        </div>
+        <h2 id="scenarioTitle" class="serif-display text-2xl font-bold text-emerald-950">Title</h2>
+        <p id="scenarioDesc" class="mt-2 text-sm text-stone-700"></p>
+        <div id="choicesContainer" class="mt-4 grid grid-cols-1 gap-2.5"></div>
+        <div id="feedbackPanel" class="mt-4 hidden rounded-2xl border p-4 fade-in">
+          <div class="flex flex-wrap justify-between gap-2">
+            <span id="feedbackVerdictBadge" class="rounded-full px-3 py-1 text-xs font-bold uppercase"></span>
+            <span id="feedbackPoints" class="text-sm font-bold"></span>
+          </div>
+          <p id="feedbackReason" class="mt-2 text-sm"></p>
+          <div class="mt-3 flex justify-end gap-2">
+            <button id="tawbahNowBtn" type="button" class="hidden rounded-xl border border-amber-600 bg-amber-100 px-3.5 py-2 text-xs font-bold text-amber-950">Make Tawbah</button>
+            <button id="nextMomentBtn" type="button" class="rounded-xl bg-emerald-900 px-4 py-2 text-xs font-semibold text-amber-100">Continue →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 7: Deed Log -->
+    <section id="view-ledger" class="hidden fade-in">
+      <div class="card-light rounded-3xl p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="serif-display text-2xl font-bold text-emerald-950">Live Deed Log</h2>
+          <button id="restartTopBtn" type="button" class="rounded-xl border border-stone-300 bg-white px-3 py-1.5 text-xs font-semibold text-stone-700">Reset Today</button>
+        </div>
+        <div class="mt-3 flex flex-wrap gap-1.5">
+          <button type="button" data-filter="all" class="ledger-filter rounded-full border border-emerald-900 bg-emerald-900 px-3 py-1 text-xs font-semibold text-amber-100">All</button>
+          <button type="button" data-filter="good" class="ledger-filter rounded-full border border-stone-300 bg-white px-3 py-1 text-xs font-semibold text-emerald-900">Good</button>
+          <button type="button" data-filter="unrepented" class="ledger-filter rounded-full border border-stone-300 bg-white px-3 py-1 text-xs font-semibold text-red-900">Unrepented</button>
+          <button type="button" data-filter="repented" class="ledger-filter rounded-full border border-stone-300 bg-white px-3 py-1 text-xs font-semibold text-amber-900">Repented</button>
+        </div>
+        <div id="ledgerList" class="mt-4 space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 8: Final Mizan -->
+    <section id="view-final" class="hidden fade-in">
+      <div id="finalBannerCard" class="rounded-3xl p-6 sm:p-9 text-center shadow-2xl">
+        <p id="finalEyebrow" class="text-xs font-semibold uppercase tracking-[0.24em]"></p>
+        <h2 id="finalTitle" class="serif-display mt-1 text-3xl font-bold sm:text-4xl"></h2>
+        <p id="finalSubtitle" class="mx-auto mt-3 max-w-xl text-sm sm:text-base"></p>
+        <div class="mx-auto mt-6 grid max-w-xl grid-cols-2 gap-3 sm:grid-cols-4">
+          <div class="rounded-2xl bg-black/25 p-3"><div class="text-[10px] uppercase opacity-80">Good</div><div id="finalGoodPts" class="text-2xl font-bold text-emerald-300">0</div></div>
+          <div class="rounded-2xl bg-black/25 p-3"><div class="text-[10px] uppercase opacity-80">Unrepented</div><div id="finalBadPts" class="text-2xl font-bold text-red-300">0</div></div>
+          <div class="rounded-2xl bg-black/25 p-3"><div class="text-[10px] uppercase opacity-80">Tawbah</div><div id="finalTawbahCount" class="text-2xl font-bold text-amber-300">0</div></div>
+          <div class="rounded-2xl bg-black/25 p-3"><div class="text-[10px] uppercase opacity-80">Net</div><div id="finalNetPts" class="text-2xl font-bold">0</div></div>
+        </div>
+        <div class="mt-6 flex flex-wrap justify-center gap-2">
+          <button id="finalBackToLiveBtn" type="button" class="rounded-xl bg-amber-300 px-5 py-2.5 text-xs font-bold text-emerald-950">Back to Today</button>
+          <button id="finalOpenLogBtn" type="button" class="rounded-xl border border-white/35 bg-white/10 px-5 py-2.5 text-xs font-semibold text-white">Open Log &amp; Tawbah</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Sincere Tawbah Modal -->
+  <div id="tawbahModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 p-4 backdrop-blur-sm">
+    <div class="card-light w-full max-w-md rounded-3xl p-6 shadow-2xl fade-in">
+      <div class="flex items-start justify-between gap-2">
+        <h3 class="serif-display text-2xl font-bold text-emerald-950">Sincere Tawbah</h3>
+        <button id="closeTawbahModalBtn" type="button" class="rounded-lg border border-stone-300 px-2 py-1 text-xs">Close</button>
+      </div>
+      <div id="tawbahDeedPreview" class="mt-3 rounded-xl bg-red-50 border border-red-200 p-3 text-xs text-red-950"></div>
+      <p class="arabic-text mt-3 text-center text-lg font-bold text-emerald-950">أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْهِ</p>
+      <div class="mt-3 space-y-2">
+        <label class="flex gap-2 rounded-xl border bg-white p-2.5 text-xs"><input type="checkbox" class="tawbah-step accent-emerald-800" /> 1. Stop &amp; admit this was wrong.</label>
+        <label class="flex gap-2 rounded-xl border bg-white p-2.5 text-xs"><input type="checkbox" class="tawbah-step accent-emerald-800" /> 2. Sincere regret (<em>Nadam</em>).</label>
+        <label class="flex gap-2 rounded-xl border bg-white p-2.5 text-xs"><input type="checkbox" class="tawbah-step accent-emerald-800" /> 3. Firm resolve not to return.</label>
+        <label id="tawbahHaqqRow" class="hidden flex gap-2 rounded-xl border border-amber-400 bg-amber-50 p-2.5 text-xs"><input type="checkbox" id="tawbahHaqqCheckbox" class="accent-amber-700" /> 4. Commit to restoring the other person's right.</label>
+      </div>
+      <div class="mt-4 flex justify-end gap-2">
+        <button id="cancelTawbahBtn" type="button" class="rounded-xl border border-stone-300 px-4 py-2 text-xs">Later</button>
+        <button id="confirmTawbahBtn" type="button" disabled class="rounded-xl bg-emerald-900 px-5 py-2 text-xs font-bold text-amber-200 opacity-50 cursor-not-allowed">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="fixed bottom-5 left-1/2 z-50 hidden -translate-x-1/2 rounded-full border border-amber-300/40 bg-emerald-950 px-5 py-2.5 text-xs font-semibold text-amber-100 shadow-2xl"></div>
+
+  <script>
+    // ---- Audio Engine with 5 Selectable Azan Styles ----
+    let audioCtx = null;
+    let isMuted = false;
+    let alarmLoopTimer = null;
+
+    function unlockAudio() {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) {
+          if (!audioCtx) audioCtx = new AC();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+        }
+      } catch (e) {}
+      if ('Notification' in window) {
+        try {
+          Notification.requestPermission().then((p) => {
+            showToast(p === 'granted' ? 'Sound & Notifications Enabled!' : 'Sound Enabled!');
+          }).catch(() => {});
+        } catch (e) {}
+      } else {
+        showToast('Sound Enabled!');
+      }
+      playAzanStyle(state.azanStyle);
+    }
+
+    function ensureAudio() {
+      if (isMuted) return null;
+      try {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      } catch (e) {}
+      return audioCtx;
+    }
+
+    function tone(ctx, freq, start, dur, vol = 0.24, type = 'triangle') {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type; osc.frequency.setValueAtTime(freq, start);
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(vol, start + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(start); osc.stop(start + dur + 0.04);
+    }
+
+    function playAzanStyle(style) {
+      const ctx = ensureAudio(); if (!ctx) return;
+      const now = ctx.currentTime;
+      const patterns = {
+        makkah:  [[293.66,0,0.6],[349.23,0.55,0.65],[369.99,1.15,0.5],[440,1.6,0.9],[392,2.55,0.45],[349.23,3.0,0.55],[293.66,3.5,1.1]],
+        madinah: [[261.63,0,0.7],[329.63,0.65,0.7],[392,1.3,0.9],[349.23,2.2,0.55],[329.63,2.75,0.6],[261.63,3.35,1.2]],
+        aqsa:    [[220,0,0.75],[261.63,0.7,0.7],[293.66,1.35,0.8],[329.63,2.1,0.95],[293.66,3.05,0.6],[220,3.6,1.2]],
+        egypt:   [[329.63,0,0.55],[392,0.5,0.55],[440,1.0,0.7],[392,1.7,0.5],[349.23,2.2,0.55],[329.63,2.7,1.0]],
+        takbir:  [[392,0,0.35],[440,0.35,0.45],[392,0.9,0.55]]
+      };
+      (patterns[style] || patterns.makkah).forEach(([f, s, d]) => tone(ctx, f, now + s, d, 0.25, style === 'madinah' ? 'sine' : 'triangle'));
+    }
+
+    function playSound(kind) {
+      const ctx = ensureAudio(); if (!ctx) return;
+      const now = ctx.currentTime;
+      if (kind === 'good') { tone(ctx, 523.25, now, 0.2, 0.16); tone(ctx, 659.25, now + 0.08, 0.26, 0.16); }
+      else if (kind === 'bad') { tone(ctx, 220, now, 0.25, 0.17, 'sawtooth'); tone(ctx, 185, now + 0.12, 0.3, 0.15); }
+      else if (kind === 'tawbah') { tone(ctx, 392, now, 0.25, 0.15, 'sine'); tone(ctx, 493.88, now + 0.1, 0.28, 0.15, 'sine'); tone(ctx, 587.33, now + 0.2, 0.4, 0.17); }
+      else if (kind === 'tap') { tone(ctx, 740, now, 0.06, 0.08, 'sine'); }
+      else if (kind === 'wake') { [[523.25,0,0.22],[659.25,0.24,0.22],[783.99,0.48,0.35]].forEach(([f,s,d]) => tone(ctx,f,now+s,d,0.24)); }
+      else if (kind === 'bed') { [[392,0,0.5],[329.63,0.48,0.55],[261.63,1.0,0.8]].forEach(([f,s,d]) => tone(ctx,f,now+s,d,0.2,'sine')); }
+      else if (kind === 'azan') { playAzanStyle(state.azanStyle); }
+    }
+
+    function stopAlarmLoop() { if (alarmLoopTimer) { clearInterval(alarmLoopTimer); alarmLoopTimer = null; } }
+
+    // ---- Relationship Status & Routine Guidance Engine ----
+    const RELATION_GUIDES = {
+      single: {
+        title: 'Single (Unmarried) — Modesty & Purpose',
+        tips: [
+          'Guard your gaze and modesty online and offline (Surah An-Nur 24:30).',
+          'Avoid unlawful pre-marriage relationships; seek a righteous spouse with pure intention and family involvement.',
+          'Use your free time for Quran, learning, service to parents, and building halal livelihood.'
+        ],
+        short: 'Guard modesty, honor your parents, and ask Allah for a righteous spouse.'
+      },
+      engaged: {
+        title: 'Engaged (Pre-Nikah) — Boundaries & Honesty',
+        tips: [
+          'Maintain clear Islamic boundaries until the Nikah contract is completed — avoid khalwah (being alone privately).',
+          'Be transparent about character, family responsibilities, and halal expectations.',
+          'Keep families informed and make Du’a for barakah in the upcoming marriage.'
+        ],
+        short: 'Keep Islamic boundaries until Nikah and be completely honest.'
+      },
+      married: {
+        title: 'Married — Mercy, Rights & Kindness',
+        tips: [
+          'Fulfill mutual rights with gentleness, patience, and mercy (Surah Ar-Rum 30:21).',
+          'Speak respectfully, never humiliate your spouse, and resolve conflicts calmly.',
+          'Provide/care sincerely with pure halal wealth and protect household privacy.'
+        ],
+        short: 'Show kindness, patience, and fairness to your spouse today.'
+      },
+      married_ldr: {
+        title: 'Married (Long Distance) — Trust & Consistency',
+        tips: [
+          'Guard loyalty, honesty, and chastity firmly while living apart.',
+          'Make time daily for a warm, reassuring check-in and pray for one another.',
+          'Avoid suspicion and work sincerely toward reuniting in peace.'
+        ],
+        short: 'Guard trust, call warmly today, and make Du’a for your spouse.'
+      },
+      separated: {
+        title: 'Separated — Dignity & Restraint',
+        tips: [
+          'Keep your tongue free from slander, insults, or exposing private faults.',
+          'Seek wise family mediation where reconciliation is possible; fulfill children’s rights faithfully.',
+          'Anchor your heart in Salah, Sabr, and Istighfar during uncertainty.'
+        ],
+        short: 'Speak with dignity, avoid slander, and anchor your heart in Sabr.'
+      },
+      divorced: {
+        title: 'Divorced — Healing & Trust in Allah',
+        tips: [
+          'Do not speak harmfully of a former spouse; Allah praises honoring past goodness.',
+          'Protect your peace, avoid despair, and know Allah can replace hardship with better.',
+          'Continue fulfilling all responsibilities toward children and family fairly.'
+        ],
+        short: 'Trust Allah’s plan, protect your peace, and keep kindness alive.'
+      },
+      widowed: {
+        title: 'Widowed — Sabr, Du’a & Sadaqah Jariyah',
+        tips: [
+          'Keep making Du’a for mercy and Maghfirah for your late spouse — it reaches them.',
+          'Consider small ongoing charity (Sadaqah Jariyah) in their name when possible.',
+          'Stay connected with supportive family and righteous community.'
+        ],
+        short: 'Make Du’a for mercy and stay close to supportive family.'
+      },
+      private: {
+        title: 'Personal Reflection — Universal Principles',
+        tips: [
+          'Guard all five daily prayers inside their appointed times.',
+          'Honor family ties, speak truthfully, and avoid backbiting or envy.',
+          'End each day with Muhasabah and sincere Tawbah.'
+        ],
+        short: 'Guard your five prayers, honesty, and nightly Tawbah.'
+      }
+    };
+
+    const ROUTINE_ACTIVITIES = [
+      { id: 'office', label: 'Office / Job', tip: 'Be honest with work hours, avoid gossip, and keep Asr on time.' },
+      { id: 'study', label: 'Study / Exams', tip: 'Start with Bismillah, avoid cheating, and seek beneficial knowledge.' },
+      { id: 'business', label: 'Business / Trade', tip: 'Disclose defects honestly, pay dues on time, and avoid Riba.' },
+      { id: 'driving', label: 'Driving / Travel', tip: 'Say travel Du’a, drive safely, and stay calm in traffic.' },
+      { id: 'family', label: 'Family Care', tip: 'Serve parents and children gently — it is high reward.' },
+      { id: 'fitness', label: 'Gym / Health', tip: 'Care for your body as an Amanah with modesty.' },
+      { id: 'social', label: 'Social Media', tip: 'Lower your gaze, verify before sharing, and avoid arguments.' },
+      { id: 'charity', label: 'Charity / Helping', tip: 'Keep help secret and sincere for Allah alone.' }
+    ];
+
+    const SUNNAH_PRAYERS = [
+      { id: 'fajr_before', timing: 'before', name: 'Fajr Sunnah', rakat: '2 Before Fard', type: "Mu'akkadah", pts: 12 },
+      { id: 'dhuhr_before', timing: 'before', name: 'Dhuhr Sunnah Before', rakat: '4 Before Fard', type: "Mu'akkadah", pts: 12 },
+      { id: 'asr_before', timing: 'before', name: 'Asr Sunnah Before', rakat: '4 Before Fard', type: "Ghayr Mu'akkadah", pts: 10 },
+      { id: 'maghrib_before', timing: 'before', name: 'Maghrib Before', rakat: '2 Before Fard', type: 'Optional', pts: 6 },
+      { id: 'isha_before', timing: 'before', name: 'Isha Before', rakat: '2 Before Fard', type: 'Optional', pts: 6 },
+      { id: 'dhuhr_after', timing: 'after', name: 'Dhuhr Sunnah After', rakat: '2 After Fard', type: "Mu'akkadah", pts: 10 },
+      { id: 'dhuhr_after_extra', timing: 'after', name: 'Dhuhr Extra After', rakat: '2 Extra After', type: 'Optional', pts: 8 },
+      { id: 'maghrib_after', timing: 'after', name: 'Maghrib Sunnah After', rakat: '2 After Fard', type: "Mu'akkadah", pts: 12 },
+      { id: 'isha_after', timing: 'after', name: 'Isha Sunnah After', rakat: '2 After Fard', type: "Mu'akkadah", pts: 10 },
+      { id: 'isha_witr', timing: 'after', name: 'Witr Prayer', rakat: '3 After Isha', type: "Wajib / Mu'akkadah", pts: 15 },
+      { id: 'ishraq', timing: 'nafl', name: 'Ishraq / Duha', rakat: '2–4 Morning', type: 'Nafl', pts: 15 },
+      { id: 'awwabin', timing: 'nafl', name: 'Awwabin', rakat: '2–6 After Maghrib', type: 'Nafl', pts: 12 },
+      { id: 'tahajjud', timing: 'nafl', name: 'Tahajjud', rakat: '2–8 Late Night', type: 'Nafl', pts: 22 }
+    ];
+
+    const OFFLINE_SURAHS = {
+      1: { number: 1, name: 'سُورَةُ ٱلْفَاتِحَةِ', englishName: 'Al-Faatiha', englishNameTranslation: 'The Opening', revelationType: 'Meccan', numberOfAyahs: 7, ayahs: [
+        ['بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ', 'In the name of Allah, the Entirely Merciful, the Especially Merciful.'],
+        ['ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَـٰلَمِينَ', '[All] praise is [due] to Allah, Lord of the worlds -'],
+        ['ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ', 'The Entirely Merciful, the Especially Merciful,'],
+        ['مَـٰلِكِ يَوْمِ ٱلدِّينِ', 'Sovereign of the Day of Recompense.'],
+        ['إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ', 'It is You we worship and You we ask for help.'],
+        ['ٱهْدِنَا ٱلصِّرَٰطَ ٱلْمُسْتَقِيمَ', 'Guide us to the straight path -'],
+        ['صِرَٰطَ ٱلَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ ٱلْمَغْضُوبِ عَلَيْهِمْ وَلَا ٱلضَّآلِّينَ', 'The path of those upon whom You have bestowed favor, not of those who have evoked [Your] anger or of those who are astray.']
+      ]},
+      112: { number: 112, name: 'سُورَةُ الإِخْلَاصِ', englishName: 'Al-Ikhlaas', englishNameTranslation: 'Sincerity', revelationType: 'Meccan', numberOfAyahs: 4, ayahs: [
+        ['قُلْ هُوَ ٱللَّهُ أَحَدٌ', 'Say, "He is Allah, [who is] One,'],
+        ['ٱللَّهُ ٱلصَّمَدُ', 'Allah, the Eternal Refuge.'],
+        ['لَمْ يَلِدْ وَلَمْ يُولَدْ', 'He neither begets nor is born,'],
+        ['وَلَمْ يَكُن لَّهُۥ كُفُوًا أَحَدٌۢ', 'Nor is there to Him any equivalent."']
+      ]},
+      113: { number: 113, name: 'سُورَةُ الفَلَقِ', englishName: 'Al-Falaq', englishNameTranslation: 'The Dawn', revelationType: 'Meccan', numberOfAyahs: 5, ayahs: [
+        ['قُلْ أَعُوذُ بِرَبِّ ٱلْفَلَقِ', 'Say, "I seek refuge in the Lord of daybreak'],
+        ['مِن شَرِّ مَا خَلَقَ', 'From the evil of that which He created'],
+        ['وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ', 'And from the evil of darkness when it settles'],
+        ['وَمِن شَرِّ ٱلنَّفَّـٰثَـٰتِ فِى ٱلْعُقَدِ', 'And from the evil of the blowers in knots'],
+        ['وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ', 'And from the evil of an envier when he envies."']
+      ]},
+      114: { number: 114, name: 'سُورَةُ النَّاسِ', englishName: 'An-Naas', englishNameTranslation: 'Mankind', revelationType: 'Meccan', numberOfAyahs: 6, ayahs: [
+        ['قُلْ أَعُوذُ بِرَبِّ ٱلنَّاسِ', 'Say, "I seek refuge in the Lord of mankind,'],
+        ['مَلِكِ ٱلنَّاسِ', 'The Sovereign of mankind.'],
+        ['إِلَـٰهِ ٱلنَّاسِ', 'The God of mankind,'],
+        ['مِن شَرِّ ٱلْوَسْوَاسِ ٱلْخَنَّاسِ', 'From the evil of the retreating whisperer -'],
+        ['ٱلَّذِى يُوَسْوِسُ فِى صُدُورِ ٱلنَّاسِ', 'Who whispers [evil] into the breasts of mankind -'],
+        ['مِنَ ٱلْجِنَّةِ وَٱلنَّاسِ', 'From among the jinn and mankind."']
+      ]}
+    };
+
+    const DHIKR_DATA = [
+      { id: 'subhan', label: 'SubhanAllah', arabic: 'سُبْحَانَ اللَّهِ', meaning: 'Glory be to Allah', target: 33, pts: 10 },
+      { id: 'hamd', label: 'Alhamdulillah', arabic: 'الْحَمْدُ لِلَّهِ', meaning: 'All praise is due to Allah', target: 33, pts: 10 },
+      { id: 'akbar', label: 'Allahu Akbar', arabic: 'اللَّهُ أَكْبَرُ', meaning: 'Allah is the Greatest', target: 34, pts: 12 },
+      { id: 'istighfar', label: 'Astaghfirullah', arabic: 'أَسْتَغْفِرُ اللَّهَ', meaning: 'I seek forgiveness from Allah', target: 100, pts: 20 },
+      { id: 'tahlil', label: 'La ilaha illallah', arabic: 'لَا إِلَهَ إِلَّا اللَّهُ', meaning: 'None worthy of worship except Allah', target: 33, pts: 15 },
+      { id: 'bihamdihi', label: 'SubhanAllahi wa bihamdihi', arabic: 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ', meaning: 'Glory and praise be to Allah', target: 33, pts: 15 },
+      { id: 'salawat', label: 'Durood / Salawat', arabic: 'اللَّهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ', meaning: 'Blessings upon Muhammad ﷺ', target: 10, pts: 12 },
+      { id: 'hawqala', label: 'La hawla wa la quwwata', arabic: 'لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ', meaning: 'No power except through Allah', target: 33, pts: 14 },
+      { id: 'hasbun', label: 'Hasbunallahu wa ni’mal wakeel', arabic: 'حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ', meaning: 'Allah is sufficient for us', target: 33, pts: 14 },
+      { id: 'hayyu', label: 'Ya Hayyu Ya Qayyum', arabic: 'يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ', meaning: 'In Your mercy I seek relief', target: 33, pts: 14 }
+    ];
+
+    const DUAS_DATA = [
+      { id: 'sayyidul', category: 'Tawbah', title: 'Sayyidul Istighfar', arabic: 'اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ خَلَقْتَنِي وَأَنَا عَبْدُكَ فَاغْفِرْ لِي', translit: 'Allahumma Anta Rabbi la ilaha illa Anta...', meaning: 'Master supplication for forgiveness.', pts: 12 },
+      { id: 'tawbah_s', category: 'Tawbah', title: 'Prophetic Dua of Tawbah', arabic: 'أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْهِ', translit: 'Astaghfirullaha al-Azim wa atubu ilayh.', meaning: 'I seek Allah’s forgiveness and turn in repentance.', pts: 8 },
+      { id: 'yunus', category: 'Tawbah', title: 'Dua of Prophet Yunus', arabic: 'لَا إِلَٰهَ إِلَّا أَنتَ سُبْحَانَكَ إِنِّي كُنتُ مِنَ الظَّالِمِينَ', translit: 'La ilaha illa Anta, Subhanaka inni kuntu minaz-zalimin.', meaning: 'Glory to You; indeed I was of the wrongdoers.', pts: 7 },
+      { id: 'spouse', category: 'Family', title: 'Dua for Spouse & Children', arabic: 'رَبَّنَا هَبْ لَنَا مِنْ أَزْوَاجِنَا وَذُرِّيَّاتِنَا قُرَّةَ أَعْيُنٍ', translit: 'Rabbana hab lana min azwajina wa dhurriyyatina qurrata a’yun.', meaning: 'Grant us from our spouses and offspring comfort to our eyes.', pts: 7 },
+      { id: 'parents', category: 'Family', title: 'Dua for Parents', arabic: 'رَّبِّ ارْحَمْهُمَا كَمَا رَبَّيَانِي صَغِيرًا', translit: 'Rabbir-hamhuma kama rabbayani saghira.', meaning: 'Have mercy on my parents as they raised me.', pts: 6 },
+      { id: 'wake', category: 'Daily', title: 'Upon Waking Up', arabic: 'الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ', translit: 'Alhamdulillahil-ladhi ahyana ba’da ma amatana...', meaning: 'Praise to Allah who gave us life after sleep.', pts: 6 },
+      { id: 'sleep', category: 'Daily', title: 'Before Sleeping', arabic: 'بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا', translit: 'Bismika Allahumma amutu wa ahya.', meaning: 'In Your name I die and I live.', pts: 6 },
+      { id: 'anxiety', category: 'Protection', title: 'Relief from Worry', arabic: 'اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ', translit: 'Allahumma inni a’udhu bika minal-hammi wal-hazan.', meaning: 'Refuge from anxiety and grief.', pts: 6 },
+      { id: 'jannah_d', category: 'Protection', title: 'Asking for Jannah', arabic: 'اللَّهُمَّ إِنِّي أَسْأَلُكَ الْجَنَّةَ وَأَعُوذُ بِكَ مِنَ النَّارِ', translit: 'Allahumma inni as’alukal-Jannah, wa a’udhu bika minan-Nar.', meaning: 'Ask for Jannah and refuge from Hellfire.', pts: 8 }
+    ];
+
+    const DAYS_DATA = [
+      { day: 1, theme: 'Foundations', moments: [
+        { title: 'The Fajr Alarm Rings', desc: 'Your bed is warm and Fajr time has entered.', choices: [
+          { label: 'Wake up, make Wudu, and pray Fajr on time', verdict: 'good', ruling: 'Fard', points: 20, reason: 'Praying Fajr on time protects your morning with barakah.' },
+          { label: 'Snooze until after sunrise', verdict: 'bad', ruling: 'Haram (Neglect)', points: 22, reason: 'Intentionally delaying Fard Salah past its time is sinful.' }
+        ]},
+        { title: 'Extra Change Given Back', desc: 'A busy cashier hands you extra money by mistake.', choices: [
+          { label: 'Return the extra money honestly', verdict: 'good', ruling: 'Fard (Honesty)', points: 18, reason: 'Keeps your rizq pure and halal.' },
+          { label: 'Pocket it quietly', verdict: 'bad', ruling: 'Haram (Unjust Gain)', points: 20, requiresHaqq: true, reason: 'Violates another person’s right (Haqqul Ibad).' }
+        ]},
+        { title: 'Coworkers Start Gossiping', desc: 'Colleagues mock an absent coworker.', choices: [
+          { label: 'Defend them or walk away', verdict: 'good', ruling: 'Fard (No Gheebah)', points: 20, reason: 'Protects a believer’s honor.' },
+          { label: 'Join in and laugh along', verdict: 'bad', ruling: 'Haram (Gheebah)', points: 20, requiresHaqq: true, reason: 'Backbiting is strictly forbidden.' }
+        ]}
+      ]}
+    ];
+
+    const TODAY_KEY = new Date().toISOString().slice(0, 10);
+    const STORAGE_KEY = 'mizan_live_state_v5';
+
+    const state = {
+      lang: 'en', activeNav: 'prayer', azanStyle: 'makkah',
+      location: { lat: 25.2532, lng: 55.2972, label: 'Dubai, UAE' },
+      method: 16, school: 0, autoAzan: true,
+      wakeAlarm: { time: '05:15', enabled: true }, bedAlarm: { time: '22:30', enabled: true },
+      profile: { name: '', role: 'Working Professional', relation: 'single', wake: '05:15', workStart: '09:00', workEnd: '18:00', sleep: '22:30', activities: ['office', 'social'] },
+      alarmFiredToday: {}, azanTriggeredToday: {},
+      prayerTimes: { Fajr: '05:37', Dhuhr: '12:18', Asr: '15:24', Maghrib: '17:38', Isha: '18:56' },
+      prayerStatus: {}, sunnahStatus: {}, hijriLabel: 'Live',
+      surahList: [], currentSurahNum: 1, quranEdition: 'en.sahih',
+      currentDhikrId: 'subhan', dhikrCounts: {}, dhikrTotalTaps: 0, duaFilter: 'All',
+      dayIndex: 0, momentIndex: 0, journeyStarted: false, answeredCurrent: false, lastLogEntryId: null,
+      ledgerFilter: 'all', logs: [], nextId: 1, tawbahTargetId: null, alarmActionType: null, alarmPrayerName: null,
+      room: { mode: 'single', name: 'Good Deeds Circle', code: 'JANNAH1', friends: [{ name: 'Ameen (Sample)', pts: 85 }, { name: 'Fatima (Sample)', pts: 110 }], challengesDone: {}, single: { name: 'Ameen', relation: 'Best Friend', code: 'BUDDY1', pts: 65, deedsDone: {} } }
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          savedDate: TODAY_KEY, lang: state.lang, azanStyle: state.azanStyle, location: state.location,
+          method: state.method, school: state.school, autoAzan: state.autoAzan, wakeAlarm: state.wakeAlarm,
+          bedAlarm: state.bedAlarm, profile: state.profile,
+          prayerStatus: state.prayerStatus, sunnahStatus: state.sunnahStatus,
+          dhikrCounts: state.dhikrCounts, dhikrTotalTaps: state.dhikrTotalTaps,
+          logs: state.logs, nextId: state.nextId, room: state.room
+        }));
+      } catch (e) {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY); if (!raw) return;
+        const p = JSON.parse(raw);
+        if (p.lang) state.lang = p.lang;
+        if (p.azanStyle) state.azanStyle = p.azanStyle;
+        if (p.location) state.location = p.location;
+        if (p.method) state.method = p.method;
+        if (p.school !== undefined) state.school = p.school;
+        if (p.autoAzan !== undefined) state.autoAzan = p.autoAzan;
+        if (p.wakeAlarm) state.wakeAlarm = p.wakeAlarm;
+        if (p.bedAlarm) state.bedAlarm = p.bedAlarm;
+        if (p.profile) state.profile = { ...state.profile, ...p.profile };
+        if (p.savedDate === TODAY_KEY) {
+          state.prayerStatus = p.prayerStatus || {};
+          state.sunnahStatus = p.sunnahStatus || {};
+          state.dhikrCounts = p.dhikrCounts || {};
+          state.dhikrTotalTaps = p.dhikrTotalTaps || 0;
+          state.logs = p.logs || [];
+          state.nextId = p.nextId || 1;
+        }
+        if (p.room) state.room = { ...state.room, ...p.room };
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const el = $('toast'); el.textContent = msg; el.classList.remove('hidden'); el.classList.add('toast-enter');
+      clearTimeout(showToast._t); showToast._t = setTimeout(() => { el.classList.add('hidden'); el.classList.remove('toast-enter'); }, 2800);
+    }
+
+    function addDeedLog({ category, title, choiceLabel, verdict, ruling, points, reason, requiresHaqq = false }) {
+      const entry = { id: state.nextId++, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), category, title, choiceLabel, verdict, ruling, points, reason, requiresHaqq, repented: false };
+      state.logs.push(entry); saveState(); updateHUD(); return entry;
+    }
+
+    function getTotals() {
+      let good = 0, badUnrep = 0, badUnrepCount = 0, repCount = 0;
+      for (const i of state.logs) { if (i.verdict === 'good') good += i.points; else if (i.repented) repCount += 1; else { badUnrep += i.points; badUnrepCount += 1; } }
+      return { good, badUnrep, badUnrepCount, repCount, net: good - badUnrep };
+    }
+
+    function renderPersonalGuidance() {
+      const pr = state.profile;
+      const rg = RELATION_GUIDES[pr.relation] || RELATION_GUIDES.private;
+      $('hudGreeting').textContent = pr.name ? `Assalamu Alaikum, ${pr.name}` : 'Assalamu Alaikum';
+      $('personalGuideTitle').textContent = rg.title;
+      $('relationGuideHeading').textContent = rg.title;
+
+      const actTips = (pr.activities || []).map((id) => ROUTINE_ACTIVITIES.find((a) => a.id === id)).filter(Boolean);
+      const wrap = $('personalGuideCards');
+      wrap.innerHTML = '';
+      [
+        { head: 'Relationship Guidance', body: rg.short },
+        { head: `Role: ${pr.role}`, body: actTips[0] ? actTips[0].tip : 'Guard your prayers and keep your intentions sincere.' },
+        { head: 'Your Rhythm', body: `Wake ${pr.wake} · Work ${pr.workStart}–${pr.workEnd} · Sleep ${pr.sleep}` }
+      ].forEach((c) => {
+        const div = document.createElement('div');
+        div.className = 'rounded-2xl border border-emerald-900/10 bg-white p-3.5 shadow-sm';
+        div.innerHTML = `<div class="text-[11px] font-bold uppercase tracking-wider text-emerald-800">${c.head}</div><p class="mt-1 text-xs leading-relaxed text-stone-700">${c.body}</p>`;
+        wrap.appendChild(div);
+      });
+
+      const det = $('profileGuidanceDetail');
+      det.innerHTML = '';
+      const wakeParts = (pr.wake || '05:15').split(':').map(Number);
+      const wakeMin = wakeParts[0] * 60 + wakeParts[1];
+      const sleepParts = (pr.sleep || '22:30').split(':').map(Number);
+      const sleepMin = sleepParts[0] * 60 + sleepParts[1];
+      const isWakeLate = wakeMin >= 360; // 06:00 AM or later
+      const isSleepLate = sleepMin >= 1410 || sleepMin < 240; // 23:30 or after midnight
+
+      const wakeBox = document.createElement('p');
+      wakeBox.className = `rounded-xl border px-3.5 py-2.5 ${isWakeLate ? 'border-amber-400 bg-amber-50 text-amber-950' : 'border-emerald-900/15 bg-emerald-50/70 text-emerald-950'}`;
+      wakeBox.innerHTML = isWakeLate
+        ? `<strong>Waking Up Late (${pr.wake}):</strong> If you miss Fajr unintentionally, pray <em>Qada</em> immediately upon waking without delay, seek <em>Istighfar</em>, and avoid despair. Keep your phone away from bed and set a gentle alarm 15 minutes before Fajr.`
+        : `<strong>Early Waking (${pr.wake}):</strong> MashaAllah! Waking before sunrise helps you catch Fajr with calm Wudu and morning barakah. Say the waking Du’a immediately.`;
+      det.appendChild(wakeBox);
+
+      const sleepBox = document.createElement('p');
+      sleepBox.className = `rounded-xl border px-3.5 py-2.5 ${isSleepLate ? 'border-amber-400 bg-amber-50 text-amber-950' : 'border-emerald-900/15 bg-emerald-50/70 text-emerald-950'}`;
+      sleepBox.innerHTML = isSleepLate
+        ? `<strong>Sleeping Late (${pr.sleep}):</strong> The Sunnah is to rest soon after Isha so your body (an <em>Amanah</em>) recovers and you wake easily for Fajr. Even when sleeping late, take 3 minutes for Wudu, Surah Al-Mulk, Ayat al-Kursi, and the 3 Quls before closing your eyes.`
+        : `<strong>Restful Sunnah Sleep (${pr.sleep}):</strong> Sleeping at a balanced hour protects your health, mood with family, and Fajr consistency.`;
+      det.appendChild(sleepBox);
+
+      rg.tips.forEach((tip) => {
+        const p = document.createElement('p');
+        p.className = 'rounded-xl border border-emerald-900/10 bg-white px-3.5 py-2.5';
+        p.textContent = `• ${tip}`;
+        det.appendChild(p);
+      });
+      actTips.forEach((a) => {
+        const p = document.createElement('p');
+        p.className = 'rounded-xl border border-amber-200 bg-amber-50/70 px-3.5 py-2.5';
+        p.innerHTML = `<strong>${a.label}:</strong> ${a.tip}`;
+        det.appendChild(p);
+      });
+    }
+
+    function renderRoutineChips() {
+      const wrap = $('routineChips'); wrap.innerHTML = '';
+      ROUTINE_ACTIVITIES.forEach((a) => {
+        const checked = (state.profile.activities || []).includes(a.id);
+        const lbl = document.createElement('label');
+        lbl.className = `flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 text-xs font-medium transition ${checked ? 'border-emerald-800 bg-emerald-50 text-emerald-950' : 'border-stone-300 bg-white text-stone-700'}`;
+        lbl.innerHTML = `<input type="checkbox" value="${a.id}" ${checked ? 'checked' : ''} class="routine-cb h-3.5 w-3.5 accent-emerald-800" /><span>${a.label}</span>`;
+        wrap.appendChild(lbl);
+      });
+    }
+
+    function updateHUD() {
+      const t = getTotals();
+      $('statGood').textContent = t.good; $('statBad').textContent = t.badUnrep; $('statTawbah').textContent = t.repCount;
+      $('scaleGoodText').textContent = t.good; $('scaleBadText').textContent = t.badUnrep;
+      $('scaleBeam').style.transform = `rotate(${Math.max(-18, Math.min(18, (t.badUnrep - t.good) * 0.25))}deg)`;
+      const lbl = $('scaleStatusLabel');
+      if (t.net > 10) { lbl.textContent = 'Leaning Toward Jannah'; lbl.className = 'text-[11px] font-semibold text-emerald-300'; }
+      else if (t.net < -5) { lbl.textContent = 'Warning: Make Tawbah'; lbl.className = 'text-[11px] font-semibold text-red-300'; }
+      else { lbl.textContent = 'Mizan Balanced'; lbl.className = 'text-[11px] font-semibold text-amber-200'; }
+      const dot = $('pendingTawbahDot'); if (dot) { dot.textContent = t.badUnrepCount; dot.classList.toggle('hidden', t.badUnrepCount === 0); }
+      $('hudLocationLabel').textContent = state.location.label;
+      $('quranReadCountBadge').textContent = `${state.logs.filter((l) => l.category === 'Quran').length} Logged`;
+      $('dhikrTotalBadge').textContent = `${state.dhikrTotalTaps} Total`;
+    }
+
+    function switchNav(nav) {
+      state.activeNav = nav;
+      ['prayer', 'profile', 'friends', 'quran', 'dhikr', 'duas', 'journey', 'ledger', 'final'].forEach((v) => { const el = $(`view-${v}`); if (el) el.classList.toggle('hidden', v !== nav); });
+      document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.nav === nav));
+      if (nav === 'quran' && !state.surahList.length) initFullQuranList();
+      if (nav === 'ledger') renderLedger();
+      if (nav === 'final') renderFinal();
+      if (nav === 'journey') { $('journeyWelcomeCard').classList.toggle('hidden', state.journeyStarted); $('journeyPlayCard').classList.toggle('hidden', !state.journeyStarted); if (state.journeyStarted) renderScenario(); }
+      if (nav === 'profile') renderRoutineChips();
+      if (nav === 'friends') renderFriendsRoom();
+    }
+
+    // ---- Full 114-Surah Quran ----
+    async function initFullQuranList() {
+      try {
+        const res = await fetch('https://api.alquran.cloud/v1/surah');
+        if (!res.ok) throw new Error('HTTP');
+        const json = await res.json();
+        if (json.data && json.data.length === 114) { state.surahList = json.data; populateSurahDropdown(); loadSurahFull(state.currentSurahNum); return; }
+      } catch (e) {}
+      state.surahList = Object.values(OFFLINE_SURAHS);
+      populateSurahDropdown(); loadSurahFull(1);
+    }
+    function populateSurahDropdown(q = '') {
+      const sel = $('surahSelect'); const term = q.trim().toLowerCase(); sel.innerHTML = '';
+      state.surahList.filter((s) => !term || String(s.number).includes(term) || s.englishName.toLowerCase().includes(term)).forEach((s) => {
+        const o = document.createElement('option'); o.value = String(s.number);
+        o.textContent = `${s.number}. ${s.englishName} (${s.englishNameTranslation}) — ${s.numberOfAyahs} Ayahs`;
+        if (s.number === state.currentSurahNum) o.selected = true;
+        sel.appendChild(o);
+      });
+    }
+    async function loadSurahFull(num) {
+      state.currentSurahNum = Number(num);
+      const wrap = $('ayahsContainer'); wrap.innerHTML = `<div class="rounded-2xl bg-white p-5 text-center text-xs text-stone-600">Loading all ayahs of Surah ${num}…</div>`;
+      $('surahAudioPlayer').classList.add('hidden');
+      try {
+        const res = await fetch(`https://api.alquran.cloud/v1/surah/${num}/editions/quran-uthmani,${state.quranEdition}`);
+        if (!res.ok) throw new Error('HTTP');
+        const json = await res.json(); const ar = json.data[0], tr = json.data[1];
+        $('surahMetaPill').textContent = `Surah ${ar.number} · ${ar.revelationType} · ${ar.numberOfAyahs} Ayahs`;
+        $('surahTitleArabic').textContent = ar.name; $('surahTitleEnglish').textContent = `${ar.englishName} — ${ar.englishNameTranslation}`;
+        $('quranStatusNote').textContent = `Showing all ${ar.ayahs.length} ayahs live.`;
+        wrap.innerHTML = '';
+        ar.ayahs.forEach((a, i) => {
+          const c = document.createElement('div'); c.className = 'rounded-2xl border border-emerald-900/15 bg-white p-4 shadow-sm';
+          c.innerHTML = `<div class="flex items-start justify-between gap-3"><span class="ayah-num shrink-0">${a.numberInSurah}</span><p class="arabic-text flex-1 text-right text-2xl sm:text-3xl text-emerald-950">${a.text}</p></div><p class="mt-2.5 border-t border-stone-100 pt-2 text-sm text-stone-700">${tr && tr.ayahs[i] ? tr.ayahs[i].text : ''}</p>`;
+          wrap.appendChild(c);
+        });
+      } catch (e) {
+        const fb = OFFLINE_SURAHS[num];
+        if (fb) {
+          $('surahMetaPill').textContent = `Surah ${fb.number} · ${fb.numberOfAyahs} Ayahs (Offline Complete)`;
+          $('surahTitleArabic').textContent = fb.name; $('surahTitleEnglish').textContent = fb.englishName;
+          wrap.innerHTML = '';
+          fb.ayahs.forEach(([ar, en], i) => {
+            const c = document.createElement('div'); c.className = 'rounded-2xl border border-emerald-900/15 bg-white p-4 shadow-sm';
+            c.innerHTML = `<div class="flex items-start justify-between gap-3"><span class="ayah-num shrink-0">${i + 1}</span><p class="arabic-text flex-1 text-right text-2xl text-emerald-950">${ar}</p></div><p class="mt-2 border-t border-stone-100 pt-2 text-sm text-stone-700">${en}</p>`;
+            wrap.appendChild(c);
+          });
+        } else { wrap.innerHTML = `<div class="rounded-2xl bg-amber-50 p-4 text-center text-xs text-amber-950">Surah ${num} requires internet to fetch all ayahs.</div>`; }
+      }
+    }
+
+    // ---- Prayer API & Clock ----
+    async function fetchPrayerTimesByCoords() {
+      const { lat, lng, label } = state.location; const now = new Date();
+      const dd = String(now.getDate()).padStart(2, '0'), mm = String(now.getMonth() + 1).padStart(2, '0'), yy = now.getFullYear();
+      try {
+        const res = await fetch(`https://api.aladhan.com/v1/timings/${dd}-${mm}-${yy}?latitude=${encodeURIComponent(lat)}&longitude=${encodeURIComponent(lng)}&method=${state.method}&school=${state.school}`);
+        if (!res.ok) throw new Error('HTTP');
+        const json = await res.json(); const tm = json.data && json.data.timings;
+        if (tm) {
+          state.prayerTimes = { Fajr: tm.Fajr.slice(0,5), Dhuhr: tm.Dhuhr.slice(0,5), Asr: tm.Asr.slice(0,5), Maghrib: tm.Maghrib.slice(0,5), Isha: tm.Isha.slice(0,5) }; if (tm.Sunrise) state.sunriseTime = tm.Sunrise.slice(0,5);
+          $('prayerSourceNote').textContent = `Live timings for ${label} (${json.data.date.hijri.day} ${json.data.date.hijri.month.en} AH).`;
+        }
+      } catch (e) { $('prayerSourceNote').textContent = `Offline schedule for ${label}.`; }
+      renderPrayerCards(); renderSunnahGrid(); updateClock(); updateHUD();
+    }
+
+    async function fetchPrayerTimesByCity(q) {
+      const [city, country = 'India'] = q.split(',').map((s) => s.trim()); if (!city) return;
+      try {
+        const res = await fetch(`https://api.aladhan.com/v1/timingsByCity?city=${encodeURIComponent(city)}&country=${encodeURIComponent(country)}&method=${state.method}&school=${state.school}`);
+        if (!res.ok) throw new Error('HTTP');
+        const json = await res.json(); const tm = json.data.timings;
+        state.location = { lat: 0, lng: 0, label: `${city}, ${country}` };
+        state.prayerTimes = { Fajr: tm.Fajr.slice(0,5), Dhuhr: tm.Dhuhr.slice(0,5), Asr: tm.Asr.slice(0,5), Maghrib: tm.Maghrib.slice(0,5), Isha: tm.Isha.slice(0,5) }; if (tm.Sunrise) state.sunriseTime = tm.Sunrise.slice(0,5);
+        $('prayerSourceNote').textContent = `Live timings for ${state.location.label}.`;
+        saveState(); renderPrayerCards(); updateHUD(); showToast(`Updated to ${city}`);
+      } catch (e) { showToast('Could not fetch that city.'); }
+    }
+
+    function renderPrayerCards() {
+      const g = $('prayerTimesGrid'); g.innerHTML = '';
+      ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'].forEach((p) => {
+        const st = state.prayerStatus[p];
+        const c = document.createElement('div');
+        c.className = `rounded-2xl border p-3 text-center shadow-sm ${st === 'prayed' ? 'border-emerald-600/40 bg-emerald-50' : st === 'missed' ? 'border-red-500/35 bg-red-50' : 'border-stone-200 bg-white'}`;
+        c.innerHTML = `<div class="text-[11px] font-bold uppercase text-emerald-900">${p}</div><div class="mt-0.5 font-mono text-xl font-bold text-emerald-950">${state.prayerTimes[p]}</div><div class="mt-2 flex justify-center gap-1"><button type="button" data-p="${p}" class="rounded-lg bg-emerald-900 px-2 py-1 text-[10px] font-bold text-amber-200">Prayed</button><button type="button" data-m="${p}" class="rounded-lg border border-red-300 bg-red-50 px-2 py-1 text-[10px] font-bold text-red-900">Missed</button></div>`;
+        c.querySelector(`[data-p="${p}"]`).addEventListener('click', () => logPrayer(p, 'prayed'));
+        c.querySelector(`[data-m="${p}"]`).addEventListener('click', () => logPrayer(p, 'missed'));
+        g.appendChild(c);
+      });
+    }
+
+    function addMinutesToHHMM(hhmm, mins) {
+      if (!hhmm || !hhmm.includes(':')) return '--:--';
+      const [h, m] = hhmm.split(':').map(Number);
+      let total = ((h * 60 + m + mins) % 1440 + 1440) % 1440;
+      return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
+    }
+
+    function getLastThirdStart(maghribHHMM, fajrHHMM) {
+      if (!maghribHHMM || !fajrHHMM) return '--:--';
+      const [mh, mm] = maghribHHMM.split(':').map(Number);
+      const [fh, fm] = fajrHHMM.split(':').map(Number);
+      const mMin = mh * 60 + mm;
+      let fMin = fh * 60 + fm;
+      if (fMin <= mMin) fMin += 1440;
+      const nightDur = fMin - mMin;
+      const start = (mMin + Math.round((nightDur * 2) / 3)) % 1440;
+      return `${String(Math.floor(start / 60)).padStart(2, '0')}:${String(start % 60).padStart(2, '0')}`;
+    }
+
+    function getSunnahTimeWindow(id) {
+      const pt = state.prayerTimes || {};
+      const sunrise = state.sunriseTime || addMinutesToHHMM(pt.Fajr, 80);
+      const ishraqStart = addMinutesToHHMM(sunrise, 18);
+      const duhaEnd = addMinutesToHHMM(pt.Dhuhr, -10);
+      const tahajjudStart = getLastThirdStart(pt.Maghrib, pt.Fajr);
+      const windows = {
+        fajr_before: `${pt.Fajr} – ${sunrise} (before Fard)`,
+        dhuhr_before: `${pt.Dhuhr} (before Fard)`,
+        dhuhr_after: `${addMinutesToHHMM(pt.Dhuhr, 15)} – ${pt.Asr}`,
+        dhuhr_after_extra: `${addMinutesToHHMM(pt.Dhuhr, 20)} – ${pt.Asr}`,
+        asr_before: `${pt.Asr} (before Fard)`,
+        maghrib_before: `${pt.Maghrib} (brief, before Fard)`,
+        maghrib_after: `${addMinutesToHHMM(pt.Maghrib, 12)} – ${pt.Isha}`,
+        isha_before: `${pt.Isha} (before Fard)`,
+        isha_after: `${addMinutesToHHMM(pt.Isha, 15)} – ${pt.Fajr}`,
+        isha_witr: `${addMinutesToHHMM(pt.Isha, 20)} – ${pt.Fajr}`,
+        ishraq: `${ishraqStart} – ${duhaEnd}`,
+        awwabin: `${addMinutesToHHMM(pt.Maghrib, 20)} – ${pt.Isha}`,
+        tahajjud: `${tahajjudStart} – ${pt.Fajr} (last third)`
+      };
+      return windows[id] || '';
+    }
+
+    function renderSunnahGrid() {
+      const g = $('sunnahGrid'); g.innerHTML = '';
+      const totalLogged = SUNNAH_PRAYERS.filter((sp) => Boolean(state.sunnahStatus[sp.id])).length;
+      const badge = $('sunnahCountBadge');
+      if (badge) badge.textContent = `${totalLogged} / ${SUNNAH_PRAYERS.length} logged`;
+
+      const groups = [
+        { key: 'before', title: 'Before Fard (Qabliyyah)', tone: 'text-emerald-900' },
+        { key: 'after', title: "After Fard (Ba'diyyah) & Witr", tone: 'text-amber-900' },
+        { key: 'nafl', title: 'Voluntary Prayers (Nafl)', tone: 'text-stone-700' }
+      ];
+
+      groups.forEach((grp) => {
+        const items = SUNNAH_PRAYERS.filter((sp) => sp.timing === grp.key);
+        const wrap = document.createElement('div');
+        wrap.innerHTML = `<div class="mb-1.5 text-[11px] font-bold ${grp.tone}">${grp.title}</div>`;
+        const grid = document.createElement('div');
+        grid.className = 'grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3';
+        items.forEach((sp) => {
+          const done = Boolean(state.sunnahStatus[sp.id]);
+          const c = document.createElement('div');
+          c.className = `flex items-center justify-between gap-2 rounded-2xl border p-3 transition ${done ? 'border-amber-600/40 bg-amber-50' : 'border-stone-200 bg-white'}`;
+          const win = getSunnahTimeWindow(sp.id);
+          c.innerHTML = `<div><div class="text-xs font-bold text-emerald-950">${sp.name}</div><div class="mt-0.5 inline-block rounded-md bg-emerald-900/5 px-1.5 py-0.5 font-mono text-[10px] font-bold text-emerald-900">${win}</div><div class="mt-0.5 text-[10px] text-stone-500">${sp.rakat} · ${sp.type} · +${sp.pts}</div></div><button type="button" class="shrink-0 rounded-lg px-2.5 py-1 text-[10px] font-bold ${done ? 'bg-amber-700 text-amber-50' : 'bg-emerald-900 text-amber-200 hover:bg-emerald-800'}">${done ? 'Done' : 'Log'}</button>`;
+          c.querySelector('button').addEventListener('click', () => {
+            if (done) return;
+            state.sunnahStatus[sp.id] = true;
+            playSound('good');
+            addDeedLog({ category: 'Sunnah', title: sp.name, choiceLabel: `${sp.rakat} (${sp.type})`, verdict: 'good', ruling: 'Sunnah', points: sp.pts, reason: 'Sunnah/Nafl prayer logged separately.' });
+            showToast(`${sp.name} +${sp.pts}`);
+            renderSunnahGrid();
+          });
+          grid.appendChild(c);
+        });
+        wrap.appendChild(grid);
+        g.appendChild(wrap);
+      });
+    }
+
+    function logPrayer(name, st) {
+      if (state.prayerStatus[name] === st) return;
+      state.prayerStatus[name] = st;
+      if (st === 'prayed') { playSound('good'); addDeedLog({ category: 'Namaz', title: `${name} Prayer`, choiceLabel: 'Prayed on time', verdict: 'good', ruling: 'Fard', points: 20, reason: `${name} prayer.` }); showToast(`${name} prayed (+20)`); }
+      else { playSound('bad'); const e = addDeedLog({ category: 'Namaz', title: `Missed ${name}`, choiceLabel: 'Missed prayer', verdict: 'bad', ruling: 'Haram', points: 20, reason: `Missed ${name}.` }); openTawbahModal(e.id); }
+      renderPrayerCards();
+    }
+
+    function showAlarmBanner({ eyebrow, title, sub, arabic, type, prayerName, repeat = true }) {
+      stopAlarmLoop(); state.alarmActionType = type; state.alarmPrayerName = prayerName || null;
+      $('alarmBannerEyebrow').textContent = eyebrow; $('alarmBannerTitle').textContent = title; $('alarmBannerSub').textContent = sub;
+      if (arabic) { $('alarmBannerArabic').textContent = arabic; $('alarmBannerArabic').classList.remove('hidden'); } else $('alarmBannerArabic').classList.add('hidden');
+      $('alarmBanner').classList.remove('hidden');
+      playSound(type === 'wake' ? 'wake' : type === 'bed' ? 'bed' : 'azan');
+      if ('Notification' in window && Notification.permission === 'granted') { try { new Notification(title, { body: sub }); } catch (e) {} }
+      if (repeat) alarmLoopTimer = setInterval(() => playSound(type === 'wake' ? 'wake' : type === 'bed' ? 'bed' : 'azan'), type === 'azan' ? 5000 : 3200);
+    }
+
+    function updateClock() {
+      const now = new Date();
+      $('headerLiveClock').textContent = `${now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })} · ${state.location.label}`;
+      const hr = now.getHours();
+      const rg = RELATION_GUIDES[state.profile.relation] || RELATION_GUIDES.private;
+      $('hudHourlyShort').textContent = `${String(hr).padStart(2,'0')}:00 Tip: ${rg.short}`;
+
+      const hhmm = `${String(hr).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+      const nowSec = hr * 3600 + now.getMinutes() * 60 + now.getSeconds();
+      if (state.wakeAlarm.enabled && hhmm === state.wakeAlarm.time && !state.alarmFiredToday.wake) {
+        state.alarmFiredToday.wake = true;
+        showAlarmBanner({ eyebrow: 'Wake-Up Alarm', title: `Wake Up (${hhmm})`, sub: 'Wudu, Tahajjud/Fajr, and waking Du’a.', arabic: 'الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ', type: 'wake' });
+      }
+      if (state.bedAlarm.enabled && hhmm === state.bedAlarm.time && !state.alarmFiredToday.bed) {
+        state.alarmFiredToday.bed = true;
+        showAlarmBanner({ eyebrow: 'Bedtime Alarm', title: `Bedtime (${hhmm})`, sub: 'Wudu · Al-Mulk · Ayat al-Kursi · 3 Quls.', arabic: 'بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا', type: 'bed' });
+      }
+      let nextName = 'Fajr', nextDiff = 0;
+      for (const p of ['Fajr','Dhuhr','Asr','Maghrib','Isha']) {
+        const tm = state.prayerTimes[p]; if (!tm) continue;
+        const [h, m] = tm.split(':').map(Number); const ps = h * 3600 + m * 60;
+        if (state.autoAzan && !state.azanTriggeredToday[p] && nowSec >= ps && nowSec < ps + 30) {
+          state.azanTriggeredToday[p] = true;
+          showAlarmBanner({ eyebrow: 'Azan Time', title: `${p} Azan (${tm})`, sub: `Prayer time in ${state.location.label}`, arabic: 'حَيَّ عَلَى الصَّلَاةِ', type: 'azan', prayerName: p });
+        }
+        if (ps > nowSec && !nextDiff) { nextName = p; nextDiff = ps - nowSec; }
+      }
+      if (!nextDiff && state.prayerTimes.Fajr) { const [h, m] = state.prayerTimes.Fajr.split(':').map(Number); nextName = 'Fajr'; nextDiff = (86400 - nowSec) + h * 3600 + m * 60; }
+      $('hudNextPrayerName').textContent = `Next: ${nextName}`;
+      $('hudNextPrayerCountdown').textContent = `${String(Math.floor(nextDiff/3600)).padStart(2,'0')}:${String(Math.floor((nextDiff%3600)/60)).padStart(2,'0')}:${String(nextDiff%60).padStart(2,'0')}`;
+    }
+
+    // ---- Dhikr, Duas, Journey, Log, Tawbah, Final ----
+    function renderDhikrSelector() {
+      const w = $('dhikrSelector'); w.innerHTML = '';
+      DHIKR_DATA.forEach((d) => {
+        const b = document.createElement('button'); b.type = 'button';
+        b.className = `rounded-2xl border p-2.5 text-left ${d.id === state.currentDhikrId ? 'border-emerald-900 bg-emerald-900 text-amber-100' : 'border-stone-300 bg-white text-stone-800'}`;
+        b.innerHTML = `<div class="text-xs font-bold truncate">${d.label}</div><div class="text-[10px] opacity-80">${state.dhikrCounts[d.id]||0}/${d.target}</div>`;
+        b.addEventListener('click', () => { state.currentDhikrId = d.id; renderDhikrSelector(); renderDhikrActive(); }); w.appendChild(b);
+      });
+    }
+    function renderDhikrActive() {
+      const d = DHIKR_DATA.find((x) => x.id === state.currentDhikrId) || DHIKR_DATA[0];
+      $('dhikrArabic').textContent = d.arabic; $('dhikrTranslit').textContent = d.label; $('dhikrMeaning').textContent = d.meaning;
+      $('tasbihCountNum').textContent = state.dhikrCounts[d.id] || 0; $('tasbihTargetText').textContent = `of ${d.target}`;
+    }
+    function renderDuas() {
+      const f = $('duaCategoryFilters'); f.innerHTML = '';
+      ['All','Tawbah','Family','Daily','Protection'].forEach((c) => {
+        const b = document.createElement('button'); b.type = 'button'; b.textContent = c;
+        b.className = `rounded-full border px-3 py-1 text-[11px] font-semibold ${state.duaFilter === c ? 'border-emerald-900 bg-emerald-900 text-amber-100' : 'border-stone-300 bg-white text-stone-700'}`;
+        b.addEventListener('click', () => { state.duaFilter = c; renderDuas(); }); f.appendChild(b);
+      });
+      const list = $('duasList'); list.innerHTML = '';
+      (state.duaFilter === 'All' ? DUAS_DATA : DUAS_DATA.filter((d) => d.category === state.duaFilter)).forEach((dua) => {
+        const c = document.createElement('div'); c.className = 'flex flex-col justify-between rounded-2xl border border-stone-200 bg-white p-4 shadow-sm';
+        c.innerHTML = `<div><div class="flex justify-between"><span class="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-900">${dua.category}</span><span class="text-[11px] font-bold text-emerald-800">+${dua.pts}</span></div><h3 class="mt-1.5 text-sm font-bold text-emerald-950">${dua.title}</h3><p class="arabic-text mt-1 text-right text-xl text-emerald-950">${dua.arabic}</p><p class="mt-1 text-[11px] italic text-amber-900">${dua.translit}</p><p class="mt-1 text-xs text-stone-600">${dua.meaning}</p></div><button type="button" class="mt-3 w-full rounded-xl bg-emerald-900 py-2 text-xs font-bold text-amber-200">Recited (+${dua.pts})</button>`;
+        c.querySelector('button').addEventListener('click', () => { playSound('tawbah'); addDeedLog({ category: 'Dua', title: dua.title, choiceLabel: 'Recited', verdict: 'good', ruling: 'Sunnah', points: dua.pts, reason: dua.meaning }); showToast(`+${dua.pts} Hasanat`); });
+        list.appendChild(c);
+      });
+    }
+    function renderScenario() {
+      const m = DAYS_DATA[0].moments[state.momentIndex % DAYS_DATA[0].moments.length];
+      $('scenarioDayBadge').textContent = `Daily Choice`; $('scenarioStepText').textContent = `${state.momentIndex + 1} of ${DAYS_DATA[0].moments.length}`;
+      $('scenarioTitle').textContent = m.title; $('scenarioDesc').textContent = m.desc;
+      const w = $('choicesContainer'); w.innerHTML = ''; state.answeredCurrent = false; $('feedbackPanel').classList.add('hidden');
+      m.choices.forEach((ch) => {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'w-full rounded-2xl border border-emerald-900/20 bg-white px-4 py-3 text-left text-sm font-medium text-stone-800 hover:border-amber-500';
+        b.textContent = ch.label;
+        b.addEventListener('click', () => {
+          if (state.answeredCurrent) return; state.answeredCurrent = true;
+          const e = addDeedLog({ category: 'Journey', title: m.title, choiceLabel: ch.label, verdict: ch.verdict, ruling: ch.ruling, points: ch.points, reason: ch.reason, requiresHaqq: Boolean(ch.requiresHaqq) });
+          state.lastLogEntryId = e.id; playSound(ch.verdict);
+          $('feedbackPanel').className = `mt-4 rounded-2xl border p-4 fade-in ${ch.verdict === 'good' ? 'bg-emerald-50 border-emerald-500/40' : 'bg-red-50 border-red-400/40'}`;
+          $('feedbackVerdictBadge').textContent = ch.verdict === 'good' ? `Good (${ch.ruling})` : `Bad (${ch.ruling})`;
+          $('feedbackVerdictBadge').className = `rounded-full px-3 py-1 text-xs font-bold ${ch.verdict === 'good' ? 'bg-emerald-800 text-white' : 'bg-red-800 text-white'}`;
+          $('feedbackPoints').textContent = ch.verdict === 'good' ? `+${ch.points}` : `-${ch.points}`;
+          $('feedbackReason').textContent = ch.reason;
+          $('tawbahNowBtn').classList.toggle('hidden', ch.verdict === 'good');
+        });
+        w.appendChild(b);
+      });
+    }
+    function renderLedger() {
+      const list = $('ledgerList'); list.innerHTML = '';
+      let rows = state.logs.slice().reverse();
+      if (state.ledgerFilter === 'good') rows = rows.filter((l) => l.verdict === 'good');
+      if (state.ledgerFilter === 'unrepented') rows = rows.filter((l) => l.verdict === 'bad' && !l.repented);
+      if (state.ledgerFilter === 'repented') rows = rows.filter((l) => l.verdict === 'bad' && l.repented);
+      if (!rows.length) { list.innerHTML = `<div class="rounded-2xl bg-white p-6 text-center text-xs text-stone-500">No entries yet.</div>`; return; }
+      rows.forEach((i) => {
+        const g = i.verdict === 'good', r = i.verdict === 'bad' && i.repented;
+        const c = document.createElement('div');
+        c.className = `rounded-2xl border p-3.5 ${g ? 'bg-emerald-50/70 border-emerald-700/20' : r ? 'bg-amber-50/80 border-amber-500/30' : 'bg-red-50/80 border-red-700/25'}`;
+        c.innerHTML = `<div class="flex flex-wrap justify-between gap-2"><span class="text-xs font-bold ${g ? 'text-emerald-900' : r ? 'text-amber-900' : 'text-red-900'}">${g ? `Good +${i.points}` : r ? 'Tawbah Accepted' : `Bad -${i.points}`} · ${i.ruling}</span>${!g && !r ? `<button type="button" class="rounded-lg bg-amber-200 px-2.5 py-1 text-[11px] font-bold text-amber-950">Make Tawbah</button>` : `<span class="text-[11px] text-stone-500">${i.time}</span>`}</div><div class="mt-1 text-sm font-bold text-stone-900">${i.title}</div><div class="text-xs text-stone-600">${i.choiceLabel}</div>`;
+        const b = c.querySelector('button'); if (b) b.addEventListener('click', () => openTawbahModal(i.id));
+        list.appendChild(c);
+      });
+    }
+    function openTawbahModal(id) {
+      const i = state.logs.find((x) => x.id === id); if (!i) return; state.tawbahTargetId = id;
+      $('tawbahDeedPreview').textContent = `${i.title} (${i.ruling}) — -${i.points}`;
+      document.querySelectorAll('.tawbah-step').forEach((c) => { c.checked = false; });
+      $('tawbahHaqqCheckbox').checked = false; $('tawbahHaqqRow').classList.toggle('hidden', !i.requiresHaqq);
+      syncTawbah(); $('tawbahModal').classList.remove('hidden'); $('tawbahModal').classList.add('flex');
+    }
+    function syncTawbah() {
+      const i = state.logs.find((x) => x.id === state.tawbahTargetId);
+      const ok = Array.from(document.querySelectorAll('.tawbah-step')).every((c) => c.checked) && (!i || !i.requiresHaqq || $('tawbahHaqqCheckbox').checked);
+      $('confirmTawbahBtn').disabled = !ok; $('confirmTawbahBtn').classList.toggle('opacity-50', !ok); $('confirmTawbahBtn').classList.toggle('cursor-not-allowed', !ok);
+    }
+    function renderFinal() {
+      const t = getTotals(); const c = $('finalBannerCard');
+      $('finalGoodPts').textContent = `+${t.good}`; $('finalBadPts').textContent = t.badUnrep; $('finalTawbahCount').textContent = t.repCount; $('finalNetPts').textContent = t.net >= 0 ? `+${t.net}` : t.net;
+      if (t.net > 0) { c.className = 'rounded-3xl p-6 sm:p-9 text-center shadow-2xl glow-jannah text-emerald-50'; $('finalEyebrow').textContent = 'Way to Jannah'; $('finalTitle').textContent = 'Good Deeds Outweigh the Bad'; $('finalSubtitle').textContent = 'Your prayers, Quran, Dhikr, Duas, and Tawbah incline your Mizan toward Jannah — by Allah’s mercy.'; }
+      else if (t.net >= -15) { c.className = 'rounded-3xl p-6 sm:p-9 text-center shadow-2xl glow-edge text-amber-50'; $('finalEyebrow').textContent = 'Nearly Balanced'; $('finalTitle').textContent = 'Reflect & Tip the Scale'; $('finalSubtitle').textContent = 'A single sincere prayer or Tawbah tips your Mizan toward Jannah.'; }
+      else { c.className = 'rounded-3xl p-6 sm:p-9 text-center shadow-2xl glow-hell text-red-50'; $('finalEyebrow').textContent = 'Warning · Way to Jahannam'; $('finalTitle').textContent = 'Unrepented Sins Weigh Heavy'; $('finalSubtitle').textContent = 'Open your Deed Log to seek sincere Tawbah and return to good deeds.'; }
+    }
+
+    const ROOM_CHALLENGES = [
+      { id: 'c_fard', label: 'Pray all 5 Fard Namaz today', pts: 20 },
+      { id: 'c_quran', label: 'Read 1 Surah / page of Quran', pts: 15 },
+      { id: 'c_partner', label: 'Kind word / help to spouse or parents', pts: 15 },
+      { id: 'c_tawbah', label: 'Make sincere Istighfar / Tawbah tonight', pts: 12 }
+    ];
+    const SINGLE_DEEDS = [
+      { id: 's_fajr', label: "Prayed on time & checked on buddy (Ad-Dall 'ala al-Khayr)", pts: 20 },
+      { id: 's_quran', label: "Shared 1 Quran ayah or reflection (Sadaqah Jariyah)", pts: 15 },
+      { id: 's_dua', label: "Made secret dua for my friend (Al-'Amal al-Muta'addi)", pts: 15 },
+      { id: 's_kind', label: "Spoke kindly & forgave a small fault (Al-'Amal al-Muta'addi)", pts: 15 }
+    ];
+
+    function copyTextSafe(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+      }
+      return fallbackCopy(text);
+    }
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      return Promise.resolve();
+    }
+
+    function awardShareHasanat(kind, label) {
+      if (!state.shareRewardsToday) state.shareRewardsToday = {};
+      if (state.shareRewardsToday[kind]) return false;
+      state.shareRewardsToday[kind] = true;
+      if (!state.room.impact) state.room.impact = { invited: 0, acts: 0, hasanat: 0, lastNote: '' };
+      state.room.impact.invited = (state.room.impact.invited || 0) + 1;
+      state.room.impact.lastNote = `Latest: ${label} (Code ready for ?ref= sync on Firebase).`;
+      playSound('good');
+      addDeedLog({
+        category: kind === 'app_share' ? 'Sadaqah Jariyah' : "Ad-Dall 'ala al-Khayr",
+        title: label,
+        choiceLabel: kind === 'app_share' ? 'Sadaqah Jariyah (Continuous Charity)' : "Ad-Dall 'ala al-Khayr (Guiding Others to Good)",
+        verdict: 'good',
+        ruling: 'Mustahabb',
+        points: 10,
+        reason: 'Whoever guides someone to goodness receives a reward like the one who does it (Sahih Muslim).'
+      });
+      saveState();
+      renderFriendsRoom();
+      return true;
+    }
+
+    function shareMizanApp(includeRoom = false) {
+      const t = getTotals();
+      const msg = includeRoom
+        ? `Join my free Islamic Good-Deeds Circle "${state.room.name}" (Room Code: ${state.room.code}) in Mizan: Live! My Hasanat today: +${t.good}. 100% Free — let's encourage each other toward Jannah.`
+        : `Check out Mizan: Live — a 100% free Islamic daily companion with Namaz times, Azan alerts, Full 114-Surah Quran, Dhikr, Tawbah Duas, and daily guidance to Jannah. My Hasanat today: +${t.good}.`;
+      const rewardKind = includeRoom ? 'group_invite' : 'app_share';
+      const rewardLabel = includeRoom ? `Invited friends to "${state.room.name}"` : 'Shared Mizan: Live (free app)';
+      const onDone = (fallbackText) => {
+        const rewarded = awardShareHasanat(rewardKind, rewardLabel);
+        showToast(rewarded ? `${fallbackText} (+10 Hasanat · Sadaqah Jariyah!)` : fallbackText);
+      };
+      if (navigator.share) {
+        navigator.share({ title: 'Mizan: Live — Free Islamic Companion', text: msg })
+          .then(() => onDone('Shared!'))
+          .catch(() => copyTextSafe(msg).then(() => onDone('Invite copied to clipboard!')));
+      } else {
+        copyTextSafe(msg).then(() => onDone('Invite message copied!'));
+      }
+    }
+
+    const BAD_HABITS = [
+      // Salah & Routine
+      { id: 'bh_delay_salah', cat: 'Salah & Routine', title: 'Delaying Salah past its best time', severity: 'Saghira (Minor)', ruling: 'Saghira', basePts: 12, haqq: false, universal: true },
+      { id: 'bh_miss_fajr_late', cat: 'Salah & Routine', title: 'Waking up late & missing Fajr', severity: 'Kabira (Major)', ruling: 'Kabira', basePts: 30, haqq: false, lateWake: true, universal: true },
+      { id: 'bh_sleep_late_scroll', cat: 'Salah & Routine', title: 'Sleeping very late without necessity', severity: 'Makruh', ruling: 'Makruh', basePts: 6, haqq: false, lateSleep: true, universal: true },
+      { id: 'bh_skip_adhkar', cat: 'Salah & Routine', title: 'Skipping morning/evening Dhikr & Wudu', severity: 'Makruh', ruling: 'Makruh', basePts: 5, haqq: false, universal: true },
+
+      // Speech & Tongue
+      { id: 'bh_gheebah', cat: 'Speech & Tongue', title: 'Backbiting (Gheebah) about someone', severity: 'Kabira + Haqqul Ibad', ruling: 'Kabira / Haqqul Ibad', basePts: 35, haqq: true, universal: true },
+      { id: 'bh_namimah', cat: 'Speech & Tongue', title: 'Gossip / spreading conflict (Namimah)', severity: 'Kabira + Haqqul Ibad', ruling: 'Kabira / Haqqul Ibad', basePts: 38, haqq: true, universal: false, roles: ['Working Professional', 'Homemaker', 'Student'] },
+      { id: 'bh_lying', cat: 'Speech & Tongue', title: 'Lying or hiding the truth', severity: 'Kabira (Major)', ruling: 'Kabira', basePts: 30, haqq: false, universal: true },
+      { id: 'bh_anger', cat: 'Speech & Tongue', title: 'Losing temper / harsh yelling', severity: 'Saghira (Minor)', ruling: 'Saghira', basePts: 14, haqq: true, universal: true },
+      { id: 'bh_vulgar', cat: 'Speech & Tongue', title: 'Cursing, insults, or vulgar jokes', severity: 'Saghira (Minor)', ruling: 'Saghira', basePts: 12, haqq: false, universal: true },
+      { id: 'bh_broken_promise', cat: 'Speech & Tongue', title: 'Breaking a promise or trust', severity: 'Saghira + Haqqul Ibad', ruling: 'Haqqul Ibad', basePts: 20, haqq: true, universal: true },
+
+      // Digital & Eyes
+      { id: 'bh_gaze', cat: 'Digital & Eyes', title: 'Not lowering gaze / improper content', severity: 'Saghira (Minor)', ruling: 'Saghira', basePts: 15, haqq: false, universal: true },
+      { id: 'bh_doomscroll', cat: 'Digital & Eyes', title: 'Excessive doomscrolling / wasted hours', severity: 'Makruh', ruling: 'Makruh', basePts: 6, haqq: false, universal: true },
+      { id: 'bh_riya_online', cat: 'Digital & Eyes', title: 'Showing off lifestyle / Riya online', severity: 'Saghira (Minor)', ruling: 'Saghira', basePts: 12, haqq: false, roles: ['Working Professional', 'Student', 'Business Owner'] },
+      { id: 'bh_unverified', cat: 'Digital & Eyes', title: 'Forwarding unverified rumors / news', severity: 'Saghira + Haqqul Ibad', ruling: 'Saghira / Haqqul Ibad', basePts: 16, haqq: true, universal: false, roles: ['Working Professional', 'Student', 'Homemaker', 'Retired'] },
+
+      // Family & Partner (Relationship-Aware)
+      { id: 'bh_parents', cat: 'Family & Partner', title: 'Speaking harshly to parents / elders', severity: 'Kabira + Haqqul Ibad', ruling: 'Kabira / Haqqul Ibad', basePts: 40, haqq: true, universal: true },
+      { id: 'bh_single_chat', cat: 'Family & Partner', title: 'Crossing modesty limits in chatting', severity: 'Saghira (Minor)', ruling: 'Saghira', basePts: 15, haqq: false, relations: ['single', 'engaged'] },
+      { id: 'bh_engaged_delay', cat: 'Family & Partner', title: 'Unrealistic demands / delaying halal Nikah', severity: 'Makruh', ruling: 'Makruh', basePts: 8, haqq: true, relations: ['single', 'engaged'] },
+      { id: 'bh_spouse_harsh', cat: 'Family & Partner', title: 'Harsh tone or disrespect to spouse', severity: 'Kabira + Haqqul Ibad', ruling: 'Kabira / Haqqul Ibad', basePts: 32, haqq: true, relations: ['married', 'married_ldr'] },
+      { id: 'bh_spouse_neglect', cat: 'Family & Partner', title: 'Neglecting spouse time, care, or rights', severity: 'Saghira + Haqqul Ibad', ruling: 'Haqqul Ibad', basePts: 22, haqq: true, relations: ['married', 'married_ldr'] },
+      { id: 'bh_ex_grudge', cat: 'Family & Partner', title: 'Holding bitter grudge or slandering ex', severity: 'Saghira + Haqqul Ibad', ruling: 'Haqqul Ibad', basePts: 20, haqq: true, relations: ['separated', 'divorced'] },
+      { id: 'bh_widow_despair', cat: 'Family & Partner', title: 'Giving in to despair / neglecting self-care', severity: 'Makruh', ruling: 'Makruh', basePts: 6, haqq: false, relations: ['widowed'] },
+
+      // Work & Money
+      { id: 'bh_time_theft', cat: 'Work & Money', title: 'Slacking / wasting paid work hours', severity: 'Saghira + Haqqul Ibad', ruling: 'Haqqul Ibad', basePts: 18, haqq: true, roles: ['Working Professional', 'Business Owner'] },
+      { id: 'bh_dishonest_biz', cat: 'Work & Money', title: 'Hiding flaws / unfair pricing or deal', severity: 'Kabira + Haqqul Ibad', ruling: 'Kabira / Haqqul Ibad', basePts: 38, haqq: true, roles: ['Business Owner', 'Working Professional'] },
+      { id: 'bh_riba', cat: 'Work & Money', title: 'Doubtful income or interest (Riba)', severity: 'Kabira (Major)', ruling: 'Kabira', basePts: 35, haqq: false, roles: ['Business Owner', 'Working Professional', 'Job Seeker'] },
+      { id: 'bh_study_cheat', cat: 'Work & Money', title: 'Cheating, copying, or skipping study honesty', severity: 'Saghira + Haqqul Ibad', ruling: 'Saghira / Haqqul Ibad', basePts: 16, haqq: true, roles: ['Student'] },
+      { id: 'bh_wasteful', cat: 'Work & Money', title: 'Wasting food, water, or money (Israf)', severity: 'Saghira (Minor)', ruling: 'Saghira', basePts: 10, haqq: false, universal: true },
+      { id: 'bh_envy', cat: 'Work & Money', title: 'Envy / jealousy of others’ blessings (Hasad)', severity: 'Saghira (Minor)', ruling: 'Saghira', basePts: 12, haqq: false, universal: true }
+    ];
+
+    let activeBadHabitFilter = 'For Your Profile';
+
+    function isHabitForProfile(h) {
+      if (h.universal) return true;
+      const pr = state.profile || {};
+      if (h.relations && h.relations.includes(pr.relation)) return true;
+      if (h.roles && h.roles.includes(pr.role)) return true;
+      const wakeHr = parseInt((pr.wake || '05:15').split(':')[0], 10);
+      const sleepHr = parseInt((pr.sleep || '22:30').split(':')[0], 10);
+      if (h.lateWake && wakeHr >= 6) return true;
+      if (h.lateSleep && (sleepHr >= 23 || sleepHr < 4)) return true;
+      return false;
+    }
+
+    function severityStyle(basePts) {
+      if (basePts >= 30) return 'bg-rose-100 text-rose-900 border-rose-300';
+      if (basePts >= 15) return 'bg-orange-100 text-orange-900 border-orange-300';
+      if (basePts >= 10) return 'bg-amber-100 text-amber-900 border-amber-300';
+      return 'bg-stone-100 text-stone-700 border-stone-300';
+    }
+
+    function renderBadHabits() {
+      const fWrap = $('badHabitFilters');
+      const gWrap = $('badHabitsGrid');
+      if (!fWrap || !gWrap) return;
+
+      const cats = ['For Your Profile', 'All', 'Salah & Routine', 'Speech & Tongue', 'Digital & Eyes', 'Family & Partner', 'Work & Money'];
+      fWrap.innerHTML = '';
+      cats.forEach((cat) => {
+        const active = activeBadHabitFilter === cat;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = active
+          ? 'rounded-full bg-rose-800 px-3 py-1 text-[11px] font-bold text-rose-50 transition'
+          : 'rounded-full border border-stone-300 bg-white px-3 py-1 text-[11px] font-semibold text-stone-700 hover:bg-rose-50 transition';
+        btn.textContent = cat;
+        btn.addEventListener('click', () => { activeBadHabitFilter = cat; renderBadHabits(); });
+        fWrap.appendChild(btn);
+      });
+
+      const ctxVal = ($('habitIntensitySelect') && $('habitIntensitySelect').value) || 'first';
+      const items = BAD_HABITS.filter((h) => {
+        if (activeBadHabitFilter === 'All') return true;
+        if (activeBadHabitFilter === 'For Your Profile') return isHabitForProfile(h);
+        return h.cat === activeBadHabitFilter;
+      });
+
+      gWrap.innerHTML = '';
+      items.forEach((h) => {
+        const pts = h.basePts; // Per Quran 6:160: never multiply a single bad deed
+        const card = document.createElement('div');
+        card.className = 'flex flex-col justify-between gap-2 rounded-2xl border border-stone-200 bg-white p-3.5 transition hover:border-rose-300';
+        card.innerHTML = `
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-1.5">
+              <span class="rounded-full border px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide ${severityStyle(h.basePts)}">${h.severity}</span>
+              <span class="font-mono text-[10px] font-bold text-rose-700">1 act · -${pts} weight</span>
+            </div>
+            <div class="mt-1.5 text-xs font-bold text-emerald-950">${h.title}</div>
+            <div class="mt-0.5 text-[10px] text-stone-500">${h.cat}${h.haqq ? ' · Restitution required' : ''}${ctxVal === 'repeat' ? ' · <span class="font-bold text-rose-700">Urgent Tawbah</span>' : (ctxVal === 'public' ? ' · <span class="font-bold text-rose-700">Keep private (Satr)</span>' : '')}</div>
+          </div>
+          <button type="button" class="w-full rounded-xl bg-rose-700 px-3 py-1.5 text-[11px] font-bold text-white hover:bg-rose-800 transition">Log Privately &amp; Open Tawbah</button>
+        `;
+        card.querySelector('button').addEventListener('click', () => {
+          playSound('bad');
+          const intLabel = ctxVal === 'first' ? 'First Slip (1 act)' : (ctxVal === 'repeat' ? 'Repeated (Urgent Tawbah)' : 'Public (Conceal & Repent)');
+          const entry = addDeedLog({
+            category: h.cat,
+            title: h.title,
+            choiceLabel: `${intLabel} · ${h.severity}`,
+            verdict: 'bad',
+            ruling: h.ruling,
+            points: pts,
+            requiresHaqq: Boolean(h.haqq),
+            reason: `Logged via Bad Habits tracker (${intLabel}).`
+          });
+          showToast(`Logged -${pts} Sayyi'at — opening Tawbah.`);
+          openTawbahModal(entry.id);
+        });
+        gWrap.appendChild(card);
+      });
+    }
+
+    function renderFriendsRoom() {
+      if (!state.room.single) state.room.single = { name: 'Ameen', relation: 'Best Friend', code: 'BUDDY1', pts: 65, deedsDone: {} };
+      if (!state.room.mode) state.room.mode = 'single';
+
+      const isSingle = state.room.mode === 'single';
+      $('friendsSinglePane').classList.toggle('hidden', !isSingle);
+      $('friendsGroupPane').classList.toggle('hidden', isSingle);
+      $('friendsTabSingleBtn').className = isSingle
+        ? 'rounded-xl bg-emerald-900 px-3.5 py-1.5 text-xs font-bold text-amber-200 transition'
+        : 'rounded-xl px-3.5 py-1.5 text-xs font-bold text-emerald-950 hover:bg-white/70 transition';
+      $('friendsTabGroupBtn').className = !isSingle
+        ? 'rounded-xl bg-emerald-900 px-3.5 py-1.5 text-xs font-bold text-amber-200 transition'
+        : 'rounded-xl px-3.5 py-1.5 text-xs font-bold text-emerald-950 hover:bg-white/70 transition';
+
+      // Render Single Friend (1-on-1)
+      const s = state.room.single;
+      $('singleFriendNameInput').value = s.name || 'Ameen';
+      $('singleFriendRelationSelect').value = s.relation || 'Best Friend';
+      $('singleFriendCodeInput').value = s.code || 'BUDDY1';
+      $('singleCodeBadge').textContent = `Code: ${s.code || 'BUDDY1'}`;
+      $('singleYouName').textContent = state.profile.name ? `${state.profile.name} (You)` : 'You';
+      $('singleYouPts').textContent = `+${getTotals().good}`;
+      $('singlePartnerRelBadge').textContent = s.relation || 'Best Friend';
+      $('singlePartnerName').textContent = s.name || 'Friend';
+      $('singlePartnerPts').textContent = `+${s.pts || 0}`;
+
+      const sWrap = $('singleDeedsList');
+      sWrap.innerHTML = '';
+      SINGLE_DEEDS.forEach((d) => {
+        const done = Boolean(s.deedsDone && s.deedsDone[d.id]);
+        const lbl = document.createElement('label');
+        lbl.className = `flex cursor-pointer items-center justify-between gap-2 rounded-xl border p-2.5 text-xs ${done ? 'border-emerald-600/40 bg-emerald-50 text-emerald-950' : 'border-stone-200 bg-white text-stone-800'}`;
+        lbl.innerHTML = `<span class="flex items-center gap-2"><input type="checkbox" ${done ? 'checked' : ''} class="h-4 w-4 accent-emerald-800" />${d.label}</span><span class="font-bold text-emerald-800">+${d.pts}</span>`;
+        lbl.querySelector('input').addEventListener('change', (e) => {
+          if (!s.deedsDone) s.deedsDone = {};
+          s.deedsDone[d.id] = e.target.checked;
+          if (e.target.checked) {
+            playSound('good');
+            addDeedLog({ category: 'Single Friend', title: d.label, choiceLabel: `1-on-1 with ${s.name}`, verdict: 'good', ruling: 'Good Deed', points: d.pts, reason: 'Completed 1-on-1 accountability deed.' });
+            showToast(`1-on-1 deed done (+${d.pts} Hasanat)!`);
+          }
+          saveState(); renderFriendsRoom();
+        });
+        sWrap.appendChild(lbl);
+      });
+
+      // Render Group Circle
+      $('roomNameInput').value = state.room.name || 'Good Deeds Circle';
+      $('roomCodeInput').value = state.room.code || 'JANNAH1';
+      $('roomCodeBadge').textContent = `Code: ${state.room.code}`;
+
+      const chWrap = $('roomChallengesList');
+      chWrap.innerHTML = '';
+      ROOM_CHALLENGES.forEach((ch) => {
+        const done = Boolean(state.room.challengesDone && state.room.challengesDone[ch.id]);
+        const lbl = document.createElement('label');
+        lbl.className = `flex cursor-pointer items-center justify-between gap-2 rounded-xl border p-2.5 text-xs ${done ? 'border-emerald-600/40 bg-emerald-50 text-emerald-950' : 'border-stone-200 bg-white text-stone-800'}`;
+        lbl.innerHTML = `<span class="flex items-center gap-2"><input type="checkbox" ${done ? 'checked' : ''} class="h-4 w-4 accent-emerald-800" />${ch.label}</span><span class="font-bold text-emerald-800">+${ch.pts}</span>`;
+        lbl.querySelector('input').addEventListener('change', (e) => {
+          if (!state.room.challengesDone) state.room.challengesDone = {};
+          state.room.challengesDone[ch.id] = e.target.checked;
+          if (e.target.checked) {
+            playSound('good');
+            addDeedLog({ category: 'Friends Circle', title: ch.label, choiceLabel: `Room: ${state.room.name}`, verdict: 'good', ruling: 'Good Deed', points: ch.pts, reason: 'Completed shared challenge.' });
+            showToast(`Challenge done (+${ch.pts} Hasanat)!`);
+          }
+          saveState(); renderFriendsRoom();
+        });
+        chWrap.appendChild(lbl);
+      });
+
+      const myPts = getTotals().good;
+      const myName = state.profile.name ? `${state.profile.name} (You)` : 'You';
+      const members = [{ name: myName, pts: myPts, isYou: true }, ...(state.room.friends || [])]
+        .sort((a, b) => b.pts - a.pts);
+
+      const board = $('friendsBoardList');
+      board.innerHTML = '';
+      members.forEach((m, idx) => {
+        const row = document.createElement('div');
+        row.className = `flex items-center justify-between rounded-xl border px-3.5 py-2 text-xs ${m.isYou ? 'border-emerald-700/40 bg-emerald-50 font-bold text-emerald-950' : 'border-stone-200 bg-stone-50 text-stone-800'}`;
+        row.innerHTML = `<span>#${idx + 1} · ${m.name}</span><span class="font-mono font-bold text-emerald-800">+${m.pts} Hasanat</span>`;
+        board.appendChild(row);
+      });
+
+      // Render Sadaqah Jariyah / Referral Impact
+      if (!state.room.impact) state.room.impact = { invited: 0, acts: 0, hasanat: 0, lastNote: '' };
+      if ($('impactInvitedCount')) $('impactInvitedCount').textContent = state.room.impact.invited || 0;
+      if ($('impactActsCount')) $('impactActsCount').textContent = state.room.impact.acts || 0;
+      if ($('impactHasanatTotal')) $('impactHasanatTotal').textContent = `+${state.room.impact.hasanat || 0}`;
+      if ($('impactLastNote') && state.room.impact.lastNote) $('impactLastNote').textContent = state.room.impact.lastNote;
+    }
+
+    window.addEventListener('load', () => {
+      loadState();
+      $('langSelect').value = state.lang; $('azanVoiceSelect').value = state.azanStyle;
+      $('profName').value = state.profile.name; $('profRole').value = state.profile.role; $('profRelation').value = state.profile.relation;
+      $('profWake').value = state.profile.wake; $('profWorkStart').value = state.profile.workStart; $('profWorkEnd').value = state.profile.workEnd; $('profSleep').value = state.profile.sleep;
+
+      document.querySelectorAll('.nav-btn').forEach((b) => b.addEventListener('click', () => switchNav(b.dataset.nav)));
+      $('editProfileQuickBtn').addEventListener('click', () => switchNav('profile'));
+      $('hudOpenFinalBtn').addEventListener('click', () => switchNav('final'));
+      $('finalBackToLiveBtn').addEventListener('click', () => switchNav('prayer'));
+      $('finalOpenLogBtn').addEventListener('click', () => switchNav('ledger'));
+
+      $('enableAudioBtn').addEventListener('click', unlockAudio);
+      $('muteBtn').addEventListener('click', () => { isMuted = !isMuted; $('muteBtn').textContent = isMuted ? 'Off' : 'On'; if (isMuted) stopAlarmLoop(); });
+      $('azanVoiceSelect').addEventListener('change', (e) => { state.azanStyle = e.target.value; saveState(); playAzanStyle(state.azanStyle); });
+      $('previewAzanBtn').addEventListener('click', () => { ensureAudio(); showAlarmBanner({ eyebrow: `Azan Preview · ${state.azanStyle}`, title: 'Azan Sound Test', sub: 'You can change the Azan style anytime.', arabic: 'اللَّهُ أَكْبَرُ ۝ حَيَّ عَلَى الصَّلَاةِ', type: 'azan', repeat: false }); });
+
+      $('alarmDismissBtn').addEventListener('click', () => { stopAlarmLoop(); $('alarmBanner').classList.add('hidden'); });
+      $('alarmReplayBtn').addEventListener('click', () => playSound(state.alarmActionType === 'wake' ? 'wake' : state.alarmActionType === 'bed' ? 'bed' : 'azan'));
+      $('alarmActionBtn').addEventListener('click', () => { stopAlarmLoop(); $('alarmBanner').classList.add('hidden'); if (state.alarmActionType === 'azan' && state.alarmPrayerName) logPrayer(state.alarmPrayerName, 'prayed'); else { playSound('good'); addDeedLog({ category: 'Alarm', title: 'Followed daily alarm', choiceLabel: state.alarmActionType, verdict: 'good', ruling: 'Sunnah', points: 10, reason: 'Timely routine.' }); showToast('+10 Hasanat'); } });
+
+      $('wakeAlarmTime').value = state.wakeAlarm.time; $('wakeAlarmEnabled').checked = state.wakeAlarm.enabled;
+      $('bedAlarmTime').value = state.bedAlarm.time; $('bedAlarmEnabled').checked = state.bedAlarm.enabled;
+      $('wakeAlarmTime').addEventListener('change', (e) => { state.wakeAlarm.time = e.target.value; state.alarmFiredToday.wake = false; saveState(); });
+      $('bedAlarmTime').addEventListener('change', (e) => { state.bedAlarm.time = e.target.value; state.alarmFiredToday.bed = false; saveState(); });
+      $('testWakeAlarmBtn').addEventListener('click', () => showAlarmBanner({ eyebrow: 'Wake-Up Alarm', title: 'Time to Wake Up', sub: 'Wudu, Tahajjud/Fajr, waking Du’a.', arabic: 'الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا', type: 'wake' }));
+      $('testBedAlarmBtn').addEventListener('click', () => showAlarmBanner({ eyebrow: 'Bedtime Alarm', title: 'Time for Sunnah Sleep', sub: 'Wudu · Al-Mulk · Ayat al-Kursi · 3 Quls.', arabic: 'بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا', type: 'bed' }));
+      $('logWakeBtn').addEventListener('click', () => { playSound('good'); addDeedLog({ category: 'Wake-Up', title: 'Woke up with Du’a', choiceLabel: state.wakeAlarm.time, verdict: 'good', ruling: 'Sunnah', points: 10, reason: 'Started day in gratitude.' }); showToast('+10 Hasanat'); });
+      $('logBedBtn').addEventListener('click', () => { playSound('good'); addDeedLog({ category: 'Bedtime', title: 'Sunnah Sleep Routine', choiceLabel: state.bedAlarm.time, verdict: 'good', ruling: 'Sunnah', points: 12, reason: 'Closed day with Adhkar.' }); showToast('+12 Hasanat'); });
+
+      $('profileForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        state.profile = {
+          name: $('profName').value.trim(),
+          role: $('profRole').value,
+          relation: $('profRelation').value,
+          wake: $('profWake').value,
+          workStart: $('profWorkStart').value,
+          workEnd: $('profWorkEnd').value,
+          sleep: $('profSleep').value,
+          activities: Array.from(document.querySelectorAll('.routine-cb:checked')).map((c) => c.value)
+        };
+        state.wakeAlarm.time = state.profile.wake; state.bedAlarm.time = state.profile.sleep;
+        $('wakeAlarmTime').value = state.profile.wake; $('bedAlarmTime').value = state.profile.sleep;
+        saveState(); renderPersonalGuidance(); renderBadHabits(); updateClock(); showToast('Profile & personalized guidance updated!');
+      });
+
+      $('geoBtn').addEventListener('click', () => {
+        if (!navigator.geolocation) { showToast('GPS unavailable.'); return; }
+        navigator.geolocation.getCurrentPosition((pos) => { state.location = { lat: +pos.coords.latitude.toFixed(4), lng: +pos.coords.longitude.toFixed(4), label: `GPS (${pos.coords.latitude.toFixed(2)}, ${pos.coords.longitude.toFixed(2)})` }; saveState(); fetchPrayerTimesByCoords(); }, () => showToast('GPS permission denied.'));
+      });
+      $('citySelect').addEventListener('change', (e) => { const [c, l] = e.target.value.split('|'); const [lat, lng] = c.split(',').map(Number); state.location = { lat, lng, label: l }; saveState(); fetchPrayerTimesByCoords(); });
+      $('customCityBtn').addEventListener('click', () => fetchPrayerTimesByCity($('customCityInput').value));
+      $('methodSelect').addEventListener('change', (e) => { state.method = Number(e.target.value); saveState(); fetchPrayerTimesByCoords(); });
+      $('schoolSelect').addEventListener('change', (e) => { state.school = Number(e.target.value); saveState(); fetchPrayerTimesByCoords(); });
+      $('autoAzanToggle').addEventListener('change', (e) => { state.autoAzan = e.target.checked; saveState(); });
+
+      $('surahSearchInput').addEventListener('input', (e) => populateSurahDropdown(e.target.value));
+      $('surahSelect').addEventListener('change', (e) => loadSurahFull(e.target.value));
+      $('quranLangSelect').addEventListener('change', (e) => { state.quranEdition = e.target.value; loadSurahFull(state.currentSurahNum); });
+      $('prevSurahBtn').addEventListener('click', () => { if (state.currentSurahNum > 1) loadSurahFull(state.currentSurahNum - 1); });
+      $('nextSurahBtn').addEventListener('click', () => { if (state.currentSurahNum < 114) loadSurahFull(state.currentSurahNum + 1); });
+      $('logQuranBtn').addEventListener('click', () => { playSound('good'); addDeedLog({ category: 'Quran', title: `Read Surah ${state.currentSurahNum}`, choiceLabel: $('surahTitleEnglish').textContent, verdict: 'good', ruling: 'Sunnah', points: 25, reason: 'Completed Surah.' }); showToast('+25 Hasanat'); });
+      $('playSurahAudioBtn').addEventListener('click', () => { const p = $('surahAudioPlayer'); p.src = `https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/${state.currentSurahNum}.mp3`; p.classList.remove('hidden'); p.play().catch(() => {}); });
+
+      $('customDeedForm').addEventListener('submit', (e) => {
+        e.preventDefault(); const t = $('customDeedText').value.trim(); if (!t) return;
+        const v = $('customDeedVerdict').value, r = $('customDeedRuling').value, pts = r.startsWith('Fard') || r.startsWith('Haram') ? 20 : 12;
+        playSound(v); const entry = addDeedLog({ category: 'Real Life', title: t, choiceLabel: v === 'good' ? 'Good deed' : 'Mistake', verdict: v, ruling: r, points: pts, reason: 'Logged live.', requiresHaqq: v === 'bad' && $('customDeedHaqq').checked });
+        $('customDeedText').value = ''; $('customDeedHaqq').checked = false; if (v === 'bad') openTawbahModal(entry.id);
+      });
+
+      $('tasbihTapBtn').addEventListener('click', () => {
+        const d = DHIKR_DATA.find((x) => x.id === state.currentDhikrId) || DHIKR_DATA[0];
+        state.dhikrCounts[d.id] = (state.dhikrCounts[d.id] || 0) + 1; state.dhikrTotalTaps += 1; playSound('tap');
+        if (state.dhikrCounts[d.id] >= d.target) { state.dhikrCounts[d.id] = 0; playSound('tawbah'); addDeedLog({ category: 'Dhikr', title: `${d.label} × ${d.target}`, choiceLabel: d.meaning, verdict: 'good', ruling: 'Sunnah', points: d.pts, reason: 'Tasbih complete.' }); showToast(`+${d.pts} Hasanat`); }
+        saveState(); renderDhikrSelector(); renderDhikrActive(); updateHUD();
+      });
+      $('tasbihResetBtn').addEventListener('click', () => { state.dhikrCounts[state.currentDhikrId] = 0; saveState(); renderDhikrSelector(); renderDhikrActive(); });
+
+      $('startJourneyBtn').addEventListener('click', () => { state.journeyStarted = true; $('journeyWelcomeCard').classList.add('hidden'); $('journeyPlayCard').classList.remove('hidden'); renderScenario(); });
+      $('tawbahNowBtn').addEventListener('click', () => { if (state.lastLogEntryId) openTawbahModal(state.lastLogEntryId); });
+      $('nextMomentBtn').addEventListener('click', () => { state.momentIndex += 1; renderScenario(); });
+
+      document.querySelectorAll('.ledger-filter').forEach((b) => b.addEventListener('click', () => { state.ledgerFilter = b.dataset.filter; renderLedger(); }));
+      $('restartTopBtn').addEventListener('click', () => { state.logs = []; state.prayerStatus = {}; state.sunnahStatus = {}; state.shareRewardsToday = {}; saveState(); updateHUD(); renderPrayerCards(); renderSunnahGrid(); renderLedger(); showToast('Reset complete.'); });
+      $('closeTawbahModalBtn').addEventListener('click', () => { $('tawbahModal').classList.add('hidden'); $('tawbahModal').classList.remove('flex'); });
+      $('cancelTawbahBtn').addEventListener('click', () => { $('tawbahModal').classList.add('hidden'); $('tawbahModal').classList.remove('flex'); });
+      document.querySelectorAll('.tawbah-step').forEach((c) => c.addEventListener('change', syncTawbah));
+      $('tawbahHaqqCheckbox').addEventListener('change', syncTawbah);
+      $('confirmTawbahBtn').addEventListener('click', () => { const i = state.logs.find((x) => x.id === state.tawbahTargetId); if (i) i.repented = true; playSound('tawbah'); saveState(); $('tawbahModal').classList.add('hidden'); $('tawbahModal').classList.remove('flex'); updateHUD(); renderLedger(); showToast('Tawbah accepted!'); });
+
+      if ($('headerMoreBtn') && $('headerMoreMenu')) {
+        $('headerMoreBtn').addEventListener('click', (e) => {
+          e.stopPropagation();
+          const hidden = $('headerMoreMenu').classList.toggle('hidden');
+          $('headerMoreBtn').setAttribute('aria-expanded', String(!hidden));
+        });
+        document.addEventListener('click', (e) => {
+          if (!$('headerMoreMenu').classList.contains('hidden') && !$('headerMoreMenu').contains(e.target) && e.target !== $('headerMoreBtn')) {
+            $('headerMoreMenu').classList.add('hidden');
+            $('headerMoreBtn').setAttribute('aria-expanded', 'false');
+          }
+        });
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            $('headerMoreMenu').classList.add('hidden');
+            $('headerMoreBtn').setAttribute('aria-expanded', 'false');
+          }
+        });
+      }
+      $('langSelect').addEventListener('change', (e) => { state.lang = e.target.value; saveState(); document.body.style.direction = state.lang === 'ur' ? 'rtl' : 'ltr'; showToast('Language updated.'); });
+
+      $('shareAppBtn').addEventListener('click', () => shareMizanApp(false));
+      $('shareProfileBtn').addEventListener('click', () => shareMizanApp(false));
+      $('friendsTabSingleBtn').addEventListener('click', () => { state.room.mode = 'single'; saveState(); renderFriendsRoom(); });
+      $('friendsTabGroupBtn').addEventListener('click', () => { state.room.mode = 'group'; saveState(); renderFriendsRoom(); });
+      $('saveSingleFriendBtn').addEventListener('click', () => {
+        if (!state.room.single) state.room.single = { name: 'Ameen', relation: 'Best Friend', code: 'BUDDY1', pts: 65, deedsDone: {} };
+        state.room.single.name = $('singleFriendNameInput').value.trim() || 'Friend';
+        state.room.single.relation = $('singleFriendRelationSelect').value;
+        state.room.single.code = ($('singleFriendCodeInput').value.trim() || 'BUDDY1').toUpperCase();
+        saveState(); renderFriendsRoom();
+        showToast(`1-on-1 pair with ${state.room.single.name} saved!`);
+      });
+      $('logPartnerCheckinBtn').addEventListener('click', () => {
+        if (!state.room.single) state.room.single = { name: 'Ameen', relation: 'Best Friend', code: 'BUDDY1', pts: 0, deedsDone: {} };
+        state.room.single.pts = (state.room.single.pts || 0) + 10;
+        saveState(); renderFriendsRoom();
+        showToast(`Updated ${state.room.single.name}'s check-in (+10).`);
+      });
+      $('copySingleInviteBtn').addEventListener('click', () => {
+        const s = state.room.single || { name: 'Friend', code: 'BUDDY1' };
+        const msg = `Assalamu Alaikum! Join me 1-on-1 on Mizan: Live (100% free Islamic companion). Pair Code: ${s.code || 'BUDDY1'} — let's keep each other consistent on Salah, Quran, and good deeds!`;
+        const onSingleDone = (txt) => {
+          const rewarded = awardShareHasanat('single_invite', `Invited ${s.name || 'a friend'} 1-on-1`);
+          showToast(rewarded ? `${txt} (+10 Hasanat!)` : txt);
+        };
+        if (navigator.share) {
+          navigator.share({ title: 'Mizan: Live — 1-on-1 Invite', text: msg }).then(() => onSingleDone('1-on-1 invite shared!')).catch(() => copyTextSafe(msg).then(() => onSingleDone('1-on-1 invite copied!')));
+        } else {
+          copyTextSafe(msg).then(() => onSingleDone('1-on-1 invite copied!'));
+        }
+      });
+      $('copySingleMessageBtn').addEventListener('click', () => {
+        const txt = $('singleMessageInput').value.trim() || 'Assalamu Alaikum! Just checking in — may Allah make our day easy and accept our Salah and good deeds.';
+        copyTextSafe(txt).then(() => showToast('Reminder message copied!'));
+      });
+      if ($('simRippleBtn')) {
+        $('simRippleBtn').addEventListener('click', () => {
+          if (!state.room.impact) state.room.impact = { invited: 0, acts: 0, hasanat: 0, lastNote: '' };
+          state.room.impact.acts = (state.room.impact.acts || 0) + 1;
+          state.room.impact.hasanat = (state.room.impact.hasanat || 0) + 15;
+          const buddy = (state.room.single && state.room.single.name) || 'An invited friend';
+          state.room.impact.lastNote = `Preview: ${buddy} completed a good deed (Hasanat only) → +15 Ad-Dall 'ala al-Khayr echo.`;
+          playSound('good');
+          addDeedLog({
+            category: "Ad-Dall 'ala al-Khayr",
+            title: `Good deed inspired via ${buddy}`,
+            choiceLabel: "Sadaqah Jariyah echo (local preview)",
+            verdict: 'good',
+            ruling: 'Mustahabb',
+            points: 15,
+            reason: "Guiding others to good earns an equal reward without reducing theirs (Sahih Muslim)."
+          });
+          saveState();
+          renderFriendsRoom();
+          showToast(`+15 Ad-Dall 'ala al-Khayr echo (local preview)!`);
+        });
+      }
+      $('copyRoomInviteBtn').addEventListener('click', () => shareMizanApp(true));
+      if ($('habitIntensitySelect')) $('habitIntensitySelect').addEventListener('change', renderBadHabits);
+      $('saveRoomBtn').addEventListener('click', () => {
+        const nm = $('roomNameInput').value.trim() || 'Good Deeds Circle';
+        const cd = ($('roomCodeInput').value.trim() || 'JANNAH1').toUpperCase();
+        state.room.name = nm; state.room.code = cd;
+        saveState(); renderFriendsRoom();
+        showToast(`Room "${nm}" (${cd}) saved!`);
+      });
+      $('addFriendForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const nm = $('addFriendName').value.trim(); if (!nm) return;
+        if (!state.room.friends) state.room.friends = [];
+        state.room.friends.push({ name: nm, pts: 0 });
+        $('addFriendName').value = '';
+        saveState(); renderFriendsRoom();
+        showToast(`Added ${nm} to your circle!`);
+      });
+
+      renderPersonalGuidance(); renderBadHabits(); renderRoutineChips(); renderSunnahGrid(); renderDhikrSelector(); renderDhikrActive(); renderDuas(); updateHUD();
+      fetchPrayerTimesByCoords(); initFullQuranList();
+      if (window._mizanTimer) clearInterval(window._mizanTimer);
+      window._mizanTimer = setInterval(updateClock, 1000);
+      updateClock();
+
+      // Opening Splash ("Mirzan App designed by Mammu Jr") -> Update Profile Popup
+      const splash = $('appSplashOverlay');
+      const wpModal = $('welcomeProfileModal');
+      let splashDismissed = false;
+
+      function openWelcomeProfilePopup() {
+        if (!wpModal) return;
+        const pr = state.profile || {};
+        if ($('wpName')) $('wpName').value = pr.name || '';
+        if ($('wpRole')) $('wpRole').value = pr.role || 'Working Professional';
+        if ($('wpRelation')) $('wpRelation').value = pr.relation || 'single';
+        if ($('wpWake')) $('wpWake').value = pr.wake || '05:15';
+        if ($('wpSleep')) $('wpSleep').value = pr.sleep || '22:30';
+        wpModal.classList.remove('hidden');
+        wpModal.classList.add('flex');
+      }
+
+      function closeWelcomeProfilePopup() {
+        if (!wpModal) return;
+        wpModal.classList.add('hidden');
+        wpModal.classList.remove('flex');
+      }
+
+      function dismissSplash() {
+        if (splashDismissed || !splash) return;
+        splashDismissed = true;
+        splash.classList.add('opacity-0', 'pointer-events-none');
+        setTimeout(() => {
+          splash.classList.add('hidden');
+          openWelcomeProfilePopup();
+        }, 420);
+      }
+
+      if (splash) {
+        requestAnimationFrame(() => {
+          const bar = $('splashProgressBar');
+          if (bar) bar.style.width = '100%';
+        });
+        const autoSplashTimer = setTimeout(dismissSplash, 2200);
+        if ($('splashContinueBtn')) {
+          $('splashContinueBtn').addEventListener('click', () => {
+            clearTimeout(autoSplashTimer);
+            dismissSplash();
+          });
+        }
+      }
+
+      if ($('closeWelcomeProfileBtn')) $('closeWelcomeProfileBtn').addEventListener('click', closeWelcomeProfilePopup);
+      if ($('skipWelcomeProfileBtn')) $('skipWelcomeProfileBtn').addEventListener('click', closeWelcomeProfilePopup);
+      if ($('welcomeProfileForm')) {
+        $('welcomeProfileForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          state.profile.name = ($('wpName') && $('wpName').value.trim()) || '';
+          state.profile.role = ($('wpRole') && $('wpRole').value) || 'Working Professional';
+          state.profile.relation = ($('wpRelation') && $('wpRelation').value) || 'single';
+          state.profile.wake = ($('wpWake') && $('wpWake').value) || '05:15';
+          state.profile.sleep = ($('wpSleep') && $('wpSleep').value) || '22:30';
+          state.wakeAlarm.time = state.profile.wake;
+          state.bedAlarm.time = state.profile.sleep;
+          if ($('wakeAlarmTime')) $('wakeAlarmTime').value = state.profile.wake;
+          if ($('bedAlarmTime')) $('bedAlarmTime').value = state.profile.sleep;
+          saveState();
+          renderPersonalGuidance();
+          renderBadHabits();
+          renderFriendsRoom();
+          updateClock();
+          closeWelcomeProfilePopup();
+          showToast(`Welcome${state.profile.name ? ', ' + state.profile.name : ''}! Profile updated.`);
+        });
+      }
+    });
+  </script>
+</body>
+</html>
