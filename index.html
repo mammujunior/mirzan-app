@@ -861,7 +861,7 @@
               <span id="fbSyncBadge" class="inline-block rounded-full bg-stone-200 px-2.5 py-0.5 text-[10px] font-bold text-stone-700">Connecting Sync…</span>
             </div>
             <h2 class="serif-display mt-1 text-2xl font-bold text-emerald-950">Friends &amp; Group — Path to Jannah</h2>
-            <p class="mt-0.5 text-xs text-stone-600"><strong>1-on-1 Friend</strong> = private pair with 1 person (Pair Code). <strong>Group Circle</strong> = shared room for 3+ people (Room Code).</p>
+            <p id="friendsSubtitle" class="mt-0.5 text-xs text-stone-600"><strong>Single Friends</strong> = one permanent invite link &amp; 1-on-1 chat. <strong>Group Circle</strong> = WhatsApp-style groups with unique invite links &amp; auto-clearing chat.</p>
           </div>
           <div class="mt-3 w-full grid grid-cols-2 gap-2 rounded-2xl border border-emerald-700/20 bg-emerald-50/70 p-2.5 text-center sm:max-w-sm">
             <div class="rounded-xl bg-white/90 px-2 py-1.5 border border-emerald-900/10">
@@ -880,75 +880,49 @@
           </div>
         </div>
 
-        <!-- PANEL 1: SINGLE FRIEND (1-on-1) -->
+        <!-- PANEL 1: SINGLE FRIENDS (1 Permanent Personal Invite Link + Auto-Disappearing Chat) -->
         <div id="friendsSinglePane" class="mt-5 space-y-4">
-          <div class="rounded-2xl border border-emerald-900/15 bg-white p-4">
+          <div class="rounded-2xl border border-emerald-900/15 bg-white p-4 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h3 class="text-sm font-bold text-emerald-950">1-on-1 Accountability Friend</h3>
-                <p class="text-[11px] text-stone-500">Pair up privately with a friend, spouse, sibling, or parent.</p>
+                <h3 id="singleInviteCardTitle" class="text-sm font-bold text-emerald-950">My Permanent Invite Link</h3>
+                <p id="singleInviteCardDesc" class="text-[11px] text-stone-500">Same link for everyone — also used in <strong>More ▾ → Share App</strong>. Anyone who joins appears below automatically.</p>
               </div>
-              <button id="copySingleInviteBtn" type="button" class="rounded-xl bg-emerald-900 px-3.5 py-2 text-xs font-bold text-amber-200 hover:bg-emerald-800 transition">Invite 1-on-1 Friend</button>
+              <button id="copySingleInviteBtn" type="button" class="rounded-xl bg-emerald-900 px-4 py-2 text-xs font-bold text-amber-200 hover:bg-emerald-800 transition">Share My Invite Link</button>
             </div>
-            <div class="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-12">
-              <div class="sm:col-span-4">
-                <label class="block text-[11px] font-semibold text-stone-600 mb-1" for="singleFriendRelationSelect">Relationship</label>
-                <select id="singleFriendRelationSelect" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs text-stone-900">
-                  <option value="Best Friend">Best Friend</option>
-                  <option value="Spouse / Partner">Spouse / Partner</option>
-                  <option value="Brother / Sister">Brother / Sister</option>
-                  <option value="Parent / Family">Parent / Family</option>
-                  <option value="Colleague">Colleague</option>
-                </select>
-              </div>
-              <div class="sm:col-span-4">
-                <label class="block text-[11px] font-semibold text-stone-600 mb-1" for="singleFriendCodeInput">1-on-1 Pair Code</label>
-                <div class="flex gap-1.5">
-                  <input id="singleFriendCodeInput" type="text" maxlength="10" placeholder="Enter or Generate" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-mono font-bold uppercase text-emerald-950" />
-                  <button id="genPairCodeBtn" type="button" class="shrink-0 rounded-xl border border-emerald-900/25 bg-emerald-50 px-2.5 py-2 text-[10px] font-bold text-emerald-900 hover:bg-emerald-100">New</button>
-                </div>
-              </div>
-              <div class="flex items-end sm:col-span-4">
-                <button id="saveSingleFriendBtn" type="button" class="w-full rounded-xl bg-amber-600 px-3 py-2 text-xs font-bold text-white hover:bg-amber-700 transition">Connect / Save Pair</button>
-              </div>
-              <p class="sm:col-span-12 text-[10px] text-stone-500">Your friend's real name &amp; Hasanat appear automatically once they join using your Pair Code or Invite link. You can also connect 1-on-1 with any approved member from your Groups.</p>
+            <div class="flex items-center gap-2 rounded-xl border border-emerald-900/15 bg-emerald-50/60 px-3 py-2">
+              <span id="personalInviteUrlDisplay" class="flex-1 truncate font-mono text-[11px] font-semibold text-emerald-950">https://mammujunior.github.io/mirzan-app/</span>
+              <span id="singleCodeBadge" class="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-mono font-bold text-amber-900">—</span>
             </div>
           </div>
 
-          <!-- Side-by-side comparison -->
-          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div class="rounded-2xl border border-emerald-700/35 bg-emerald-50 p-4">
+          <!-- Your Score + Connected Friends List -->
+          <div class="rounded-2xl border border-emerald-700/30 bg-emerald-50/70 p-3.5 flex items-center justify-between gap-3">
+            <div>
               <p class="text-[10px] font-bold uppercase tracking-wider text-emerald-800">You</p>
-              <p id="singleYouName" class="mt-0.5 text-sm font-bold text-emerald-950">You</p>
-              <p id="singleYouPts" class="mt-1 font-mono text-2xl font-bold text-emerald-800">+0</p>
-              <p class="text-[11px] text-emerald-900/70">Hasanat recorded today</p>
+              <p id="singleYouName" class="text-sm font-bold text-emerald-950">You</p>
             </div>
-            <div class="rounded-2xl border border-amber-500/35 bg-amber-50 p-4 flex items-start justify-between gap-2">
-              <div>
-                <p id="singlePartnerRelBadge" class="text-[10px] font-bold uppercase tracking-wider text-amber-800">Waiting for Friend</p>
-                <p id="singlePartnerName" class="mt-0.5 text-sm font-bold text-emerald-950">No friend joined yet</p>
-                <p id="singlePartnerPts" class="mt-1 font-mono text-2xl font-bold text-amber-800">—</p>
-                <p id="singlePartnerNote" class="text-[11px] text-amber-900/70">Share your Invite link or connect from a group</p>
-              </div>
+            <div class="text-right">
+              <p id="singleYouPts" class="font-mono text-xl font-bold text-emerald-800">+0</p>
+              <p class="text-[10px] text-emerald-900/70">Hasanat today</p>
             </div>
+          </div>
+
+          <div class="rounded-2xl border border-amber-500/30 bg-white p-4">
+            <div class="flex items-center justify-between gap-2">
+              <h3 id="singleFriendsListTitle" class="text-sm font-bold text-emerald-950">My Friends</h3>
+              <span id="singleFriendsCountBadge" class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[10px] font-bold text-emerald-900">0 Friends</span>
+            </div>
+            <p class="mt-0.5 text-[10px] text-stone-500">Tap any friend to open full-screen messaging. Messages auto-clear after 1 hour.</p>
+            <div id="singleFriendsList" class="mt-3 space-y-2"></div>
           </div>
 
           <!-- 1-on-1 Mutual Good Deeds -->
           <div class="rounded-2xl border border-emerald-900/15 bg-white p-4">
             <div class="flex items-center justify-between gap-2">
               <h3 class="text-sm font-bold text-emerald-950">Daily 1-on-1 Mutual Deeds</h3>
-              <span id="singleCodeBadge" class="rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-mono font-bold text-amber-900">No Code Yet</span>
             </div>
             <div id="singleDeedsList" class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2"></div>
-          </div>
-
-          <!-- Send a Dua / Reminder -->
-          <div class="rounded-2xl border border-amber-500/30 bg-white p-4">
-            <h3 class="text-sm font-bold text-emerald-950">Send a Dua or Kind Reminder</h3>
-            <div class="mt-2.5 flex flex-col gap-2 sm:flex-row">
-              <input id="singleMessageInput" type="text" placeholder="e.g., Assalamu Alaikum! Did you pray Fajr and read a page of Quran?" class="flex-1 rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs text-stone-900" />
-              <button id="copySingleMessageBtn" type="button" class="rounded-xl bg-emerald-900 px-4 py-2 text-xs font-bold text-amber-200 hover:bg-emerald-800 transition">Copy Message</button>
-            </div>
           </div>
         </div>
 
@@ -2608,15 +2582,33 @@
       return true;
     }
 
+    function getPersonalInviteCode() {
+      let code = '';
+      try { code = (localStorage.getItem('mirzan_personal_invite_code') || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, ''); } catch (e) {}
+      if (!code && state.room && state.room.single && state.room.single.code) {
+        code = String(state.room.single.code).trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+      }
+      if (!code) code = genCleanCode(8);
+      try { localStorage.setItem('mirzan_personal_invite_code', code); } catch (e) {}
+      return code;
+    }
+
+    function getPersonalInviteUrl() {
+      return `https://mammujunior.github.io/mirzan-app/?invite=${encodeURIComponent(getPersonalInviteCode())}`;
+    }
+
     function shareMizanApp(includeRoom = false) {
       const t = getTotals();
-      const refCode = (includeRoom ? (state.room.code || genCleanCode(6)) : ((state.room.single && state.room.single.code) || state.room.code || genCleanCode(6))).toUpperCase();
-      const liveUrl = includeRoom ? `https://mammujunior.github.io/mirzan-app/?ref=${encodeURIComponent(refCode)}&room=${encodeURIComponent(refCode)}` : `https://mammujunior.github.io/mirzan-app/?ref=${encodeURIComponent(refCode)}`;
-      const msg = includeRoom
-        ? `Join my free Islamic Good-Deeds Circle "${state.room.name}" (Room Code: ${state.room.code}) in Mizan App! My Hasanat today: +${t.good}. Open: ${liveUrl}`
-        : `Check out Mizan App (designed by Mammu Jr) — 100% free Islamic daily companion with Namaz, Sunnah, real Azan, full 114-Surah Quran, Dhikr & Tawbah. My Hasanat today: +${t.good}. Open: ${liveUrl}`;
+      const myInv = getPersonalInviteCode();
+      const roomCode = (state.room && state.room.code) ? state.room.code.toUpperCase() : '';
+      const liveUrl = (includeRoom && roomCode)
+        ? `https://mammujunior.github.io/mirzan-app/?room=${encodeURIComponent(roomCode)}&ref=${encodeURIComponent(myInv)}`
+        : getPersonalInviteUrl();
+      const msg = (includeRoom && roomCode)
+        ? `Join my group "${state.room.name || roomCode}" (Code: ${roomCode}) on Mizan App! My Hasanat today: +${t.good}. Open: ${liveUrl}`
+        : `Join me on Mizan App (designed by Mammu Jr) — 100% free Islamic daily companion with Namaz, Azan, 114-Surah Quran, Dhikr & Tawbah. My Hasanat today: +${t.good}. Open: ${liveUrl}`;
       const rewardKind = includeRoom ? 'group_invite' : 'app_share';
-      const rewardLabel = includeRoom ? `Invited friends to "${state.room.name}"` : 'Shared Mizan App (free app)';
+      const rewardLabel = includeRoom ? `Invited friends to "${state.room.name || roomCode}"` : 'Shared Mizan App (free app)';
       const onDone = (fallbackText) => {
         const rewarded = awardShareHasanat(rewardKind, rewardLabel);
         showToast(rewarded ? `${fallbackText} (+10 Hasanat · Sadaqah Jariyah!)` : fallbackText);
@@ -2627,6 +2619,247 @@
           .catch(() => copyTextSafe(msg).then(() => onDone('Invite copied to clipboard!')));
       } else {
         copyTextSafe(msg).then(() => onDone('Invite message copied!'));
+      }
+    }
+
+
+    const LANG_TO_QURAN_EDITION = {
+      en: 'en.sahih',
+      hi: 'hi.hindi',
+      ur: 'ur.jalandhry',
+      ml: 'ml.abdulhameed',
+      ta: 'ta.tamil',
+      te: 'en.sahih',
+      bn: 'bn.bengali'
+    };
+
+    const I18N_UI = {
+      en: {
+        more: 'More', language: 'Language', enableAlerts: '🔔 Enable Alerts & Azan',
+        shareApp: 'Share App (+10 Hasanat)', downloadApp: '📲 Download App (Android / iPhone)',
+        soundOn: 'Sound: On', soundOff: 'Sound: Off',
+        hasanat: 'Hasanat', sayyiat: "Sayyi'at", tawbah: 'Tawbah', balanced: 'Mizan Balanced',
+        greeting: 'Assalamu Alaikum', finalMizan: 'Final Mizan →',
+        navPrayer: 'Today & Azan', navQuran: 'Quran (114)', navDhikr: 'Dhikr',
+        navDuas: 'Tawbah & Duas', navJourney: 'Journey', navProfile: 'Profile & Routine',
+        navFriends: 'Friends Room', navLog: 'Log',
+        personalGuideTitle: 'Guidance Tailored to Your Life', updateProfile: 'Update Profile',
+        fardSunnahTitle: 'Fard & Sunnah Prayers', useGps: 'Use GPS', autoAzan: 'Auto Azan',
+        quranTitle: 'All Surahs & All Ayahs',
+        friendsSingleTab: 'Single Friends', friendsGroupTab: 'Group Circle',
+        singleInviteTitle: 'My Permanent Invite Link', shareInviteBtn: 'Share My Invite Link',
+        myFriendsTitle: 'My Friends', myGroupsTitle: 'My Group Rooms',
+        createJoinBtn: 'Create / Join', chatTab: 'Chat', membersTab: 'Members',
+        backBtn: '← Back', inviteBtn: 'Invite', leaveBtn: 'Leave', sendBtn: 'Send',
+        autoClearBadge: 'Messages auto-clear after 1 hour',
+        msgPlaceholder: 'Write a kind message or reminder…',
+        langToast: 'Language updated to English.'
+      },
+      hi: {
+        more: 'अधिक', language: 'भाषा', enableAlerts: '🔔 अलर्ट और अज़ान चालू करें',
+        shareApp: 'ऐप शेयर करें (+10 हसनात)', downloadApp: '📲 ऐप डाउनलोड करें (Android / iPhone)',
+        soundOn: 'आवाज़: चालू', soundOff: 'आवाज़: बंद',
+        hasanat: 'हसनात', sayyiat: 'सय्यिआत', tawbah: 'तौबा', balanced: 'मीज़ान संतुलित',
+        greeting: 'अस्सलामु अलैकुम', finalMizan: 'अंतिम मीज़ान →',
+        navPrayer: 'आज और अज़ान', navQuran: 'क़ुरआन (114)', navDhikr: 'ज़िक्र',
+        navDuas: 'तौबा और दुआएँ', navJourney: 'सफ़र', navProfile: 'प्रोफ़ाइल और रूटीन',
+        navFriends: 'दोस्त रूम', navLog: 'लॉग',
+        personalGuideTitle: 'आपके जीवन के अनुसार मार्गदर्शन', updateProfile: 'प्रोफ़ाइल अपडेट करें',
+        fardSunnahTitle: 'फ़र्ज़ और सुन्नत नमाज़ें', useGps: 'GPS उपयोग करें', autoAzan: 'ऑटो अज़ान',
+        quranTitle: 'सभी सूरतें और आयतें',
+        friendsSingleTab: 'सिंगल दोस्त', friendsGroupTab: 'ग्रुप सर्कल',
+        singleInviteTitle: 'मेरा स्थायी इनवाइट लिंक', shareInviteBtn: 'मेरा इनवाइट लिंक शेयर करें',
+        myFriendsTitle: 'मेरे दोस्त', myGroupsTitle: 'मेरे ग्रुप रूम',
+        createJoinBtn: 'बनाएँ / जुड़ें', chatTab: 'चैट', membersTab: 'सदस्य',
+        backBtn: '← वापस', inviteBtn: 'आमंत्रित करें', leaveBtn: 'छोड़ें', sendBtn: 'भेजें',
+        autoClearBadge: 'संदेश 1 घंटे बाद अपने-आप हट जाते हैं',
+        msgPlaceholder: 'एक अच्छा संदेश या रिमाइंडर लिखें…',
+        langToast: 'भाषा हिन्दी में बदल दी गई।'
+      },
+      ur: {
+        more: 'مزید', language: 'زبان', enableAlerts: '🔔 الرٹ اور اذان آن کریں',
+        shareApp: 'ایپ شیئر کریں (+10 حسنات)', downloadApp: '📲 ایپ ڈاؤن لوڈ کریں (Android / iPhone)',
+        soundOn: 'آواز: آن', soundOff: 'آواز: بند',
+        hasanat: 'حسنات', sayyiat: 'سیئات', tawbah: 'توبہ', balanced: 'میزان متوازن',
+        greeting: 'السلام علیکم', finalMizan: 'آخری میزان →',
+        navPrayer: 'آج اور اذان', navQuran: 'قرآن (114)', navDhikr: 'ذکر',
+        navDuas: 'توبہ اور دعائیں', navJourney: 'سفر', navProfile: 'پروفائل اور روٹین',
+        navFriends: 'دوستوں کا کمرہ', navLog: 'لاگ',
+        personalGuideTitle: 'آپ کی زندگی کے مطابق رہنمائی', updateProfile: 'پروفائل اپ ڈیٹ کریں',
+        fardSunnahTitle: 'فرض اور سنت نمازیں', useGps: 'GPS استعمال کریں', autoAzan: 'آٹو اذان',
+        quranTitle: 'تمام سورتیں اور آیات',
+        friendsSingleTab: 'اکیلے دوست', friendsGroupTab: 'گروپ حلقہ',
+        singleInviteTitle: 'میرا مستقل دعوتی لنک', shareInviteBtn: 'میرا لنک شیئر کریں',
+        myFriendsTitle: 'میرے دوست', myGroupsTitle: 'میرے گروپ رومز',
+        createJoinBtn: 'بنائیں / شامل ہوں', chatTab: 'چیٹ', membersTab: 'اراکین',
+        backBtn: '← واپس', inviteBtn: 'دعوت دیں', leaveBtn: 'نکلیں', sendBtn: 'بھیجیں',
+        autoClearBadge: 'پیغامات 1 گھنٹے بعد خودبخود صاف ہو جاتے ہیں',
+        msgPlaceholder: 'کوئی اچھی بات یا یاد دہانی لکھیں…',
+        langToast: 'زبان اردو میں تبدیل ہو گئی۔'
+      },
+      ml: {
+        more: 'കൂടുതൽ', language: 'ഭാഷ', enableAlerts: '🔔 അലർട്ടും അസാനും ഓണാക്കുക',
+        shareApp: 'ആപ്പ് പങ്കിടുക (+10 ഹസനാത്ത്)', downloadApp: '📲 ആപ്പ് ഡൗൺലോഡ് (Android / iPhone)',
+        soundOn: 'ശബ്ദം: ഓൺ', soundOff: 'ശബ്ദം: ഓഫ്',
+        hasanat: 'ഹസനാത്ത്', sayyiat: 'സയ്യിആത്ത്', tawbah: 'തൗബ', balanced: 'മീസാൻ സമതുലിതം',
+        greeting: 'അസ്സലാമു അലൈക്കും', finalMizan: 'അന്തിമ മീസാൻ →',
+        navPrayer: 'ഇന്നും അസാനും', navQuran: 'ഖുർആൻ (114)', navDhikr: 'ദിക്ർ',
+        navDuas: 'തൗബയും ദുആകളും', navJourney: 'യാത്ര', navProfile: 'പ്രൊഫൈൽ',
+        navFriends: 'സുഹൃത്തുക്കൾ', navLog: 'ലോഗ്',
+        personalGuideTitle: 'നിങ്ങളുടെ ജീവിതത്തിന് അനുയോജ്യമായ മാർഗ്ഗനിർദ്ദേശം', updateProfile: 'പ്രൊഫൈൽ അപ്ഡേറ്റ്',
+        fardSunnahTitle: 'ഫർദ് & സുന്നത്ത് നമസ്കാരങ്ങൾ', useGps: 'GPS ഉപയോഗിക്കുക', autoAzan: 'ഓട്ടോ അസാൻ',
+        quranTitle: 'എല്ലാ സൂറത്തുകളും ആയത്തുകളും',
+        friendsSingleTab: 'വ്യക്തിഗത സുഹൃത്ത്', friendsGroupTab: 'ഗ്രൂപ്പ് സർക്കിൾ',
+        singleInviteTitle: 'എന്റെ സ്ഥിരമായ ക്ഷണ ലിങ്ക്', shareInviteBtn: 'ക്ഷണ ലിങ്ക് പങ്കിടുക',
+        myFriendsTitle: 'എന്റെ സുഹൃത്തുക്കൾ', myGroupsTitle: 'എന്റെ ഗ്രൂപ്പ് റൂമുകൾ',
+        createJoinBtn: 'നിർമ്മിക്കുക / ചേരുക', chatTab: 'ചാറ്റ്', membersTab: 'അംഗങ്ങൾ',
+        backBtn: '← തിരികെ', inviteBtn: 'ക്ഷണിക്കുക', leaveBtn: 'പുറത്തുകടക്കുക', sendBtn: 'അയക്കുക',
+        autoClearBadge: 'സന്ദേശങ്ങൾ 1 മണിക്കൂറിന് ശേഷം സ്വയം നീക്കം ചെയ്യപ്പെടും',
+        msgPlaceholder: 'നല്ലൊരു സന്ദേശം അല്ലെങ്കിൽ ഓർമ്മപ്പെടുത്തൽ എഴുതുക…',
+        langToast: 'ഭാഷ മലയാളത്തിലേക്ക് മാറ്റി.'
+      },
+      ta: {
+        more: 'மேலும்', language: 'மொழி', enableAlerts: '🔔 அலர்ட் & அதான் இயக்கு',
+        shareApp: 'ஆப் பகிர் (+10 ஹசனாத்)', downloadApp: '📲 ஆப் பதிவிறக்கு (Android / iPhone)',
+        soundOn: 'ஒலி: ஆன்', soundOff: 'ஒலி: ஆஃப்',
+        hasanat: 'ஹசனாத்', sayyiat: 'சய்யிஆத்', tawbah: 'தவ்பா', balanced: 'மீசான் சமநிலை',
+        greeting: 'அஸ்ஸலாமு அலைக்கும்', finalMizan: 'இறுதி மீசான் →',
+        navPrayer: 'இன்றும் அதானும்', navQuran: 'குர்ஆன் (114)', navDhikr: 'திக்ர்',
+        navDuas: 'தவ்பா & துஆக்கள்', navJourney: 'பயணம்', navProfile: 'சுயவிவரம்',
+        navFriends: 'நண்பர்கள் அறை', navLog: 'பதிவு',
+        personalGuideTitle: 'உங்கள் வாழ்க்கைக்கான வழிகாட்டுதல்', updateProfile: 'சுயவிவரம் புதுப்பி',
+        fardSunnahTitle: 'ஃபர்ல் & சுன்னத் தொழுகைகள்', useGps: 'GPS பயன்படுத்து', autoAzan: 'ஆட்டோ அதான்',
+        quranTitle: 'அனைத்து சூராக்கள் & ஆயத்துகள்',
+        friendsSingleTab: 'தனி நண்பர்', friendsGroupTab: 'குழு வட்டம்',
+        singleInviteTitle: 'எனது நிரந்தர அழைப்பு இணைப்பு', shareInviteBtn: 'அழைப்பு இணைப்பை பகிர்',
+        myFriendsTitle: 'எனது நண்பர்கள்', myGroupsTitle: 'எனது குழு அறைகள்',
+        createJoinBtn: 'உருவாக்கு / சேர்', chatTab: 'அரட்டை', membersTab: 'உறுப்பினர்கள்',
+        backBtn: '← பின்செல்', inviteBtn: 'அழைக்கவும்', leaveBtn: 'வெளியேறு', sendBtn: 'அனுப்பு',
+        autoClearBadge: 'செய்திகள் 1 மணி நேரத்தில் தானாக நீக்கப்படும்',
+        msgPlaceholder: 'நல்ல செய்தி அல்லது நினைவூட்டல் எழுதவும்…',
+        langToast: 'மொழி தமிழுக்கு மாற்றப்பட்டது.'
+      },
+      te: {
+        more: 'మరిన్ని', language: 'భాష', enableAlerts: '🔔 అలర్ట్స్ & అజాన్ ఆన్ చేయండి',
+        shareApp: 'యాప్ షేర్ చేయండి (+10 హసనాత్)', downloadApp: '📲 యాప్ డౌన్‌లోడ్ (Android / iPhone)',
+        soundOn: 'సౌండ్: ఆన్', soundOff: 'సౌండ్: ఆఫ్',
+        hasanat: 'హసనాత్', sayyiat: 'సయ్యిఆత్', tawbah: 'తౌబా', balanced: 'మీజాన్ సమతుల్యం',
+        greeting: 'అస్సలాము అలైకుమ్', finalMizan: 'చివరి మీజాన్ →',
+        navPrayer: 'ఈరోజు & అజాన్', navQuran: 'ఖురాన్ (114)', navDhikr: 'జిక్ర్',
+        navDuas: 'తౌబా & దుఆలు', navJourney: 'ప్రయాణం', navProfile: 'ప్రొఫైల్',
+        navFriends: 'స్నేహితుల గది', navLog: 'లాగ్',
+        personalGuideTitle: 'మీ జీవితానికి తగిన మార్గదర్శకత్వం', updateProfile: 'ప్రొఫైల్ అప్‌డేట్',
+        fardSunnahTitle: 'ఫర్జ్ & సున్నత్ నమాజ్‌లు', useGps: 'GPS వాడండి', autoAzan: 'ఆటో అజాన్',
+        quranTitle: 'అన్ని సూరాలు & ఆయతులు',
+        friendsSingleTab: 'సింగిల్ ఫ్రెండ్స్', friendsGroupTab: 'గ్రూప్ సర్కిల్',
+        singleInviteTitle: 'నా శాశ్వత ఆహ్వాన లింక్', shareInviteBtn: 'ఆహ్వాన లింక్ షేర్ చేయండి',
+        myFriendsTitle: 'నా స్నేహితులు', myGroupsTitle: 'నా గ్రూప్ రూమ్‌లు',
+        createJoinBtn: 'సృష్టించండి / చేరండి', chatTab: 'చాట్', membersTab: 'సభ్యులు',
+        backBtn: '← వెనుకకు', inviteBtn: 'ఆహ్వానించు', leaveBtn: 'వదిలివేయి', sendBtn: 'పంపు',
+        autoClearBadge: 'సందేశాలు 1 గంట తర్వాత స్వయంచాలకంగా తొలగించబడతాయి',
+        msgPlaceholder: 'మంచి సందేశం లేదా రిమైండర్ రాయండి…',
+        langToast: 'భాష తెలుగులోకి మార్చబడింది.'
+      },
+      bn: {
+        more: 'আরও', language: 'ভাষা', enableAlerts: '🔔 অ্যালার্ট ও আযান চালু করুন',
+        shareApp: 'অ্যাপ শেয়ার করুন (+১০ হাসানাত)', downloadApp: '📲 অ্যাপ ডাউনলোড (Android / iPhone)',
+        soundOn: 'সাউন্ড: চালু', soundOff: 'সাউন্ড: বন্ধ',
+        hasanat: 'হাসানাত', sayyiat: 'সাইয়্যিআত', tawbah: 'তওবা', balanced: 'মিযান ভারসাম্যপূর্ণ',
+        greeting: 'আসসালামু আলাইকুম', finalMizan: 'চূড়ান্ত মিযান →',
+        navPrayer: 'আজ ও আযান', navQuran: 'কুরআন (১১৪)', navDhikr: 'যিকির',
+        navDuas: 'তওবা ও দুআ', navJourney: 'যাত্রা', navProfile: 'প্রোফাইল',
+        navFriends: 'বন্ধুদের রুম', navLog: 'লগ',
+        personalGuideTitle: 'আপনার জীবন অনুযায়ী নির্দেশনা', updateProfile: 'প্রোফাইল আপডেট',
+        fardSunnahTitle: 'ফরজ ও সুন্নাত নামাজ', useGps: 'GPS ব্যবহার করুন', autoAzan: 'অটো আযান',
+        quranTitle: 'সকল সূরা ও আয়াত',
+        friendsSingleTab: 'একক বন্ধু', friendsGroupTab: 'গ্রুপ সার্কেল',
+        singleInviteTitle: 'আমার স্থায়ী ইনভাইট লিংক', shareInviteBtn: 'ইনভাইট লিংক শেয়ার করুন',
+        myFriendsTitle: 'আমার বন্ধুরা', myGroupsTitle: 'আমার গ্রুপ রুম',
+        createJoinBtn: 'তৈরি / যোগ দিন', chatTab: 'চ্যাট', membersTab: 'সদস্য',
+        backBtn: '← পিছনে', inviteBtn: 'আমন্ত্রণ', leaveBtn: 'ছেড়ে দিন', sendBtn: 'পাঠান',
+        autoClearBadge: 'বার্তা ১ ঘণ্টা পর স্বয়ংক্রিয়ভাবে মুছে যায়',
+        msgPlaceholder: 'একটি সুন্দর বার্তা বা রিমাইন্ডার লিখুন…',
+        langToast: 'ভাষা বাংলায় পরিবর্তন হয়েছে।'
+      }
+    };
+
+    function tUi(key) {
+      const lang = (state && state.lang && I18N_UI[state.lang]) ? state.lang : 'en';
+      return (I18N_UI[lang] && I18N_UI[lang][key]) || I18N_UI.en[key] || key;
+    }
+
+    function applyUiLanguage(syncQuran = false) {
+      const lang = (state && state.lang && I18N_UI[state.lang]) ? state.lang : 'en';
+      const isRtl = lang === 'ur';
+      document.documentElement.lang = lang;
+      document.documentElement.dir = isRtl ? 'rtl' : 'ltr';
+      document.body.style.direction = isRtl ? 'rtl' : 'ltr';
+
+      const setTxt = (id, val) => { const el = $(id); if (el && val) el.textContent = val; };
+      const moreBtn = $('headerMoreBtn');
+      if (moreBtn) { const sp = moreBtn.querySelector('span'); if (sp) sp.textContent = tUi('more'); }
+      const langLbl = document.querySelector('label[for="langSelect"]');
+      if (langLbl) langLbl.textContent = tUi('language');
+      setTxt('enableAudioBtn', tUi('enableAlerts'));
+      setTxt('shareAppBtn', tUi('shareApp'));
+      setTxt('openDownloadAppBtn', tUi('downloadApp'));
+      setTxt('muteBtn', state.muted ? tUi('soundOff') : tUi('soundOn'));
+      setTxt('lblHasanat', tUi('hasanat'));
+      setTxt('lblSayyiat', tUi('sayyiat'));
+      setTxt('lblTawbah', tUi('tawbah'));
+      setTxt('hudOpenFinalBtn', tUi('finalMizan'));
+      setTxt('editProfileQuickBtn', tUi('updateProfile'));
+      setTxt('geoBtn', tUi('useGps'));
+      setTxt('friendsTabSingleBtn', tUi('friendsSingleTab'));
+      setTxt('friendsTabGroupBtn', tUi('friendsGroupTab'));
+      setTxt('singleInviteCardTitle', tUi('singleInviteTitle'));
+      setTxt('copySingleInviteBtn', tUi('shareInviteBtn'));
+      setTxt('singleFriendsListTitle', tUi('myFriendsTitle'));
+      setTxt('saveRoomBtn', tUi('createJoinBtn'));
+      setTxt('fsChatBackBtn', tUi('backBtn'));
+      setTxt('fsGroupInviteBtn', tUi('inviteBtn'));
+      setTxt('fsGroupLeaveBtn', tUi('leaveBtn'));
+      setTxt('fsTabChatBtn', tUi('chatTab'));
+      setTxt('fsTabMembersBtn', tUi('membersTab'));
+      setTxt('fsChatSendBtn', tUi('sendBtn'));
+      setTxt('fsAutoClearNotice', tUi('autoClearBadge') + ' · Hasanat & kind reminders only');
+      if ($('fsChatInput')) $('fsChatInput').placeholder = tUi('msgPlaceholder');
+
+      // Nav tabs
+      const navMap = {
+        prayer: 'navPrayer', quran: 'navQuran', dhikr: 'navDhikr',
+        duas: 'navDuas', journey: 'navJourney', profile: 'navProfile',
+        friends: 'navFriends', ledger: 'navLog'
+      };
+      document.querySelectorAll('.nav-btn').forEach((b) => {
+        const key = navMap[b.dataset.nav];
+        if (!key) return;
+        if (b.dataset.nav === 'ledger') {
+          const dot = $('pendingTawbahDot');
+          const dotHtml = dot ? dot.outerHTML : '';
+          b.innerHTML = `${tUi(key)} ${dotHtml}`;
+        } else {
+          b.textContent = tUi(key);
+        }
+      });
+
+      // Key section titles
+      const gTitle = $('personalGuideTitle');
+      if (gTitle) gTitle.textContent = tUi('personalGuideTitle');
+      const fTitle = document.querySelector('#view-prayer h2.serif-display');
+      const allPrayerH2 = document.querySelectorAll('#view-prayer h2.serif-display');
+      if (allPrayerH2.length > 1) allPrayerH2[1].textContent = tUi('fardSunnahTitle');
+      const qTitle = document.querySelector('#view-quran h2.serif-display');
+      if (qTitle) qTitle.textContent = tUi('quranTitle');
+
+      // Sync Quran edition
+      const qEd = LANG_TO_QURAN_EDITION[lang] || 'en.sahih';
+      if (syncQuran && $('quranLangSelect')) {
+        state.quranEdition = qEd;
+        $('quranLangSelect').value = qEd;
+        if (typeof loadSurahFull === 'function' && state.currentSurahNum) {
+          loadSurahFull(state.currentSurahNum);
+        }
       }
     }
 
@@ -2781,6 +3014,12 @@
       }
     }
 
+    let fsChatState = { open: false, type: 'group', targetId: '', title: '', partnerPts: 0, subTab: 'chat', messages: [] };
+
+    function escapeHtmlSafe(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
     function openGroupRoom(code) {
       ensureRoomGroupsState();
       const g = state.room.groups.find((x) => x.code === code);
@@ -2795,10 +3034,153 @@
       saveState();
       renderFriendsRoom();
       if (typeof window._attachFirebaseListeners === 'function') window._attachFirebaseListeners();
+      openFullScreenChat('group', g.code, g.name, 0);
+    }
+
+    function openFullScreenChat(type, targetId, title, partnerPts = 0) {
+      fsChatState = { open: true, type, targetId, title: title || (type === 'group' ? 'Group' : 'Friend'), partnerPts: Number(partnerPts) || 0, subTab: 'chat', messages: [] };
+      const modal = $('fullScreenChatModal');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+
+      const isGroup = type === 'group';
+      if ($('fsChatTitle')) $('fsChatTitle').textContent = fsChatState.title;
+      if ($('fsChatSub')) $('fsChatSub').textContent = isGroup ? `Code: ${targetId} · ⏱ Auto-clears after 1 hour` : '⏱ Messages auto-clear after 1 hour';
+      if ($('fsGroupInviteBtn')) $('fsGroupInviteBtn').classList.toggle('hidden', !isGroup);
+      if ($('fsGroupLeaveBtn')) $('fsGroupLeaveBtn').classList.toggle('hidden', !isGroup);
+      if ($('fsGroupTabsBar')) $('fsGroupTabsBar').classList.toggle('hidden', !isGroup);
+      if ($('fsChatPartnerPts')) {
+        $('fsChatPartnerPts').classList.toggle('hidden', isGroup);
+        $('fsChatPartnerPts').textContent = `+${fsChatState.partnerPts}`;
+      }
+      setFsChatSubTab('chat');
+      renderFsMessages([]);
+      if (isGroup) renderFsGroupMembers();
+      if (typeof window._subscribeFsChat === 'function') window._subscribeFsChat(type, targetId);
+    }
+
+    function closeFullScreenChat() {
+      fsChatState.open = false;
+      const modal = $('fullScreenChatModal');
+      if (modal) modal.classList.add('hidden');
+      document.body.style.overflow = '';
+      if (typeof window._unsubscribeFsChat === 'function') window._unsubscribeFsChat();
+      state.room.activeGroupOpen = false;
+      saveState();
+      renderFriendsRoom();
+    }
+
+    function setFsChatSubTab(tab) {
+      fsChatState.subTab = tab;
+      const isChat = tab === 'chat';
+      if ($('fsChatPane')) $('fsChatPane').classList.toggle('hidden', !isChat);
+      if ($('fsMembersPane')) $('fsMembersPane').classList.toggle('hidden', isChat);
+      if ($('fsTabChatBtn')) $('fsTabChatBtn').className = isChat ? 'border-b-2 border-amber-300 py-2.5 text-amber-200' : 'border-b-2 border-transparent py-2.5 text-emerald-200/80 hover:text-white';
+      if ($('fsTabMembersBtn')) $('fsTabMembersBtn').className = !isChat ? 'border-b-2 border-amber-300 py-2.5 text-amber-200' : 'border-b-2 border-transparent py-2.5 text-emerald-200/80 hover:text-white';
+      if (!isChat && fsChatState.type === 'group') renderFsGroupMembers();
+    }
+
+    function renderFsMessages(msgs) {
+      fsChatState.messages = Array.isArray(msgs) ? msgs : [];
+      const wrap = $('fsMessagesList');
+      if (!wrap) return;
+      const myUid = window._mirzanUid || '';
+      const now = Date.now();
+      const alive = fsChatState.messages.filter((m) => (Number(m.expiresAtMs) || 0) > now);
+      wrap.innerHTML = '';
+      if (!alive.length) {
+        wrap.innerHTML = '<div class="my-10 text-center text-xs text-stone-500">No active messages.<br/><span class="text-[10px]">Messages you send auto-clear after 1 hour.</span></div>';
+        return;
+      }
+      alive.forEach((m) => {
+        const isMe = Boolean(myUid && m.senderUid === myUid);
+        const minsLeft = Math.max(1, Math.ceil(((Number(m.expiresAtMs) || now) - now) / 60000));
+        const row = document.createElement('div');
+        row.className = `flex ${isMe ? 'justify-end' : 'justify-start'}`;
+        row.innerHTML = `<div class="max-w-[82%] rounded-2xl px-3.5 py-2 shadow-sm ${isMe ? 'bg-[#d9fdd3] text-emerald-950 rounded-tr-sm' : 'bg-white text-stone-900 rounded-tl-sm'}">
+          ${!isMe && fsChatState.type === 'group' ? `<div class="text-[10px] font-bold text-emerald-800 mb-0.5">${escapeHtmlSafe(m.senderName || 'Friend')}</div>` : ''}
+          <div class="text-xs leading-relaxed break-words">${escapeHtmlSafe(m.text)}</div>
+          <div class="mt-1 text-right text-[9px] text-stone-500">clears in ~${minsLeft}m</div>
+        </div>`;
+        wrap.appendChild(row);
+      });
+      wrap.scrollTop = wrap.scrollHeight;
+    }
+
+    function renderFsGroupMembers() {
+      if (!fsChatState.open || fsChatState.type !== 'group') return;
+      const code = state.room.code || fsChatState.targetId;
+      if ($('fsGroupCodeDisplay')) $('fsGroupCodeDisplay').textContent = `Code: ${code}`;
+      const myUid = window._mirzanUid || null;
+      const adminUid = state.room.adminUid || null;
+      const isAdmin = Boolean(myUid && adminUid && myUid === adminUid);
+      const myStatus = isAdmin ? 'approved' : (state.room.myStatus || 'approved');
+      if ($('fsPendingSelfBanner')) $('fsPendingSelfBanner').classList.toggle('hidden', myStatus !== 'pending');
+
+      const pendList = Array.isArray(state.room.pendingFriends) ? state.room.pendingFriends : [];
+      if ($('fsPendingRequestsCard')) $('fsPendingRequestsCard').classList.toggle('hidden', !(isAdmin && pendList.length > 0));
+      if ($('fsPendingCountBadge')) $('fsPendingCountBadge').textContent = String(pendList.length);
+      const pWrap = $('fsPendingRequestsList');
+      if (pWrap) {
+        pWrap.innerHTML = '';
+        pendList.forEach((p) => {
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between gap-2 rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs';
+          row.innerHTML = `<span class="font-bold text-emerald-950">${escapeHtmlSafe(p.name || 'Member')}</span><span class="flex gap-1.5"><button type="button" data-app="${p.uid}" class="rounded-lg bg-emerald-900 px-2.5 py-1 text-[10px] font-bold text-amber-200">Approve</button><button type="button" data-dec="${p.uid}" class="rounded-lg border border-rose-300 bg-white px-2.5 py-1 text-[10px] font-bold text-rose-700">Decline</button></span>`;
+          row.querySelector('[data-app]').addEventListener('click', () => { if (window._approveRoomMember) window._approveRoomMember(p.uid, p.name); });
+          row.querySelector('[data-dec]').addEventListener('click', () => { if (window._removeRoomMember) window._removeRoomMember(p.uid, p.name); });
+          pWrap.appendChild(row);
+        });
+      }
+
+      const myName = state.profile.name ? `${state.profile.name} (You)` : 'You';
+      const remoteList = Array.isArray(state.room.friends) ? state.room.friends : [];
+      const members = [{ uid: myUid, name: myName, pts: getTotals().good, isYou: true }, ...remoteList].sort((a, b) => b.pts - a.pts);
+      if ($('fsRoleNote')) $('fsRoleNote').textContent = isAdmin ? 'You are Admin — approve requests, remove members, or tap Chat for 1-on-1.' : 'Approved members appear live (Hasanat only).';
+      const mWrap = $('fsMembersList');
+      if (mWrap) {
+        mWrap.innerHTML = '';
+        members.forEach((m, idx) => {
+          const mAdmin = Boolean(adminUid && m.uid && m.uid === adminUid);
+          const canChat = Boolean(!m.isYou && m.uid);
+          const canRemove = Boolean(isAdmin && !m.isYou && m.uid);
+          const row = document.createElement('div');
+          row.className = `flex flex-wrap items-center justify-between gap-2 rounded-xl border px-3 py-2 text-xs ${m.isYou ? 'border-emerald-700/40 bg-emerald-50 font-bold text-emerald-950' : 'border-stone-200 bg-stone-50 text-stone-800'}`;
+          row.innerHTML = `<span>#${idx + 1} · ${escapeHtmlSafe(m.name)}${mAdmin ? ' <span class="ml-1 rounded-full bg-amber-200 px-1.5 py-0.5 text-[9px] font-bold text-amber-950">Admin</span>' : ''}</span><span class="flex items-center gap-1.5"><span class="font-mono font-bold text-emerald-800">+${m.pts}</span>${canChat ? `<button type="button" data-chat="${m.uid}" class="rounded-lg bg-emerald-900 px-2 py-0.5 text-[10px] font-bold text-amber-200">Chat</button>` : ''}${canRemove ? `<button type="button" data-rm="${m.uid}" class="rounded-lg border border-rose-300 bg-white px-2 py-0.5 text-[10px] font-bold text-rose-700">Remove</button>` : ''}</span>`;
+          if (canChat) row.querySelector('[data-chat]').addEventListener('click', () => openFullScreenChat('direct', m.uid, m.name, m.pts));
+          if (canRemove) row.querySelector('[data-rm]').addEventListener('click', () => { if (window._removeRoomMember) window._removeRoomMember(m.uid, m.name); });
+          mWrap.appendChild(row);
+        });
+      }
+
+      const chWrap = $('fsChallengesList');
+      if (chWrap) {
+        chWrap.innerHTML = '';
+        ROOM_CHALLENGES.forEach((ch) => {
+          const done = Boolean(state.room.challengesDone && state.room.challengesDone[ch.id]);
+          const lbl = document.createElement('label');
+          lbl.className = `flex cursor-pointer items-center justify-between gap-2 rounded-xl border p-2.5 text-xs ${done ? 'border-emerald-600/40 bg-emerald-50 text-emerald-950' : 'border-stone-200 bg-white text-stone-800'}`;
+          lbl.innerHTML = `<span class="flex items-center gap-2"><input type="checkbox" ${done ? 'checked' : ''} class="h-4 w-4 accent-emerald-800" />${ch.label}</span><span class="font-bold text-emerald-800">+${ch.pts}</span>`;
+          lbl.querySelector('input').addEventListener('change', (e) => {
+            if (!state.room.challengesDone) state.room.challengesDone = {};
+            state.room.challengesDone[ch.id] = e.target.checked;
+            if (e.target.checked) {
+              playSound('good');
+              addDeedLog({ category: 'Friends Circle', title: ch.label, choiceLabel: `Room: ${state.room.name}`, verdict: 'good', ruling: 'Good Deed', points: ch.pts, reason: 'Completed shared challenge.' });
+              showToast(`Challenge done (+${ch.pts} Hasanat)!`);
+            }
+            saveState(); renderFsGroupMembers();
+          });
+          chWrap.appendChild(lbl);
+        });
+      }
     }
 
     function renderFriendsRoom() {
       ensureRoomGroupsState();
+      const myInvCode = getPersonalInviteCode();
+      const myInvUrl = getPersonalInviteUrl();
 
       const isSingle = state.room.mode === 'single';
       $('friendsSinglePane').classList.toggle('hidden', !isSingle);
@@ -2810,45 +3192,59 @@
         ? 'rounded-xl bg-emerald-900 px-3.5 py-1.5 text-xs font-bold text-amber-200 transition'
         : 'rounded-xl px-3.5 py-1.5 text-xs font-bold text-emerald-950 hover:bg-white/70 transition';
 
-      // Render Single Friend (1-on-1 — NO self-typed name!)
-      const s = state.room.single;
-      if ($('singleFriendRelationSelect')) $('singleFriendRelationSelect').value = s.relation || 'Best Friend';
-      if ($('singleFriendCodeInput')) $('singleFriendCodeInput').value = s.code || '';
-      if ($('singleCodeBadge')) $('singleCodeBadge').textContent = s.code ? `Code: ${s.code}` : 'No Code Yet';
+      // Permanent Invite Link Display
+      if ($('personalInviteUrlDisplay')) $('personalInviteUrlDisplay').textContent = myInvUrl;
+      if ($('singleCodeBadge')) $('singleCodeBadge').textContent = myInvCode;
       if ($('singleYouName')) $('singleYouName').textContent = state.profile.name ? `${state.profile.name} (You)` : 'You';
       if ($('singleYouPts')) $('singleYouPts').textContent = `+${getTotals().good}`;
-      // Guard: never display yourself inside the friend slot
+
+      // Connected Single Friends List (auto-populated from permanent invite link!)
       const myUidNow = window._mirzanUid || null;
-      if (myUidNow && s.partnerUid && s.partnerUid === myUidNow) {
-        s.name = ''; s.partnerUid = ''; s.pts = 0;
+      const connected = (Array.isArray(window._connectedSingleFriends) ? window._connectedSingleFriends : [])
+        .filter((f) => f && f.uid && f.uid !== myUidNow);
+      if ($('singleFriendsCountBadge')) $('singleFriendsCountBadge').textContent = `${connected.length} Friend${connected.length === 1 ? '' : 's'}`;
+      const sfList = $('singleFriendsList');
+      if (sfList) {
+        sfList.innerHTML = '';
+        if (!connected.length) {
+          sfList.innerHTML = '<div class="rounded-xl border border-dashed border-stone-300 bg-stone-50 p-4 text-center text-xs text-stone-500">No friends connected yet — share your permanent invite link above. When they open it, they appear here automatically!</div>';
+        } else {
+          connected.forEach((f) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'w-full flex items-center justify-between gap-2 rounded-2xl border border-emerald-900/15 bg-emerald-50/40 px-3.5 py-3 text-left hover:bg-emerald-50 transition';
+            btn.innerHTML = `<div class="min-w-0"><div class="text-xs font-bold text-emerald-950 truncate">${escapeHtmlSafe(f.name || 'Friend')}</div><div class="text-[10px] text-stone-500">Tap to open 1-hour auto-clearing chat →</div></div><span class="shrink-0 rounded-full bg-emerald-900 px-2.5 py-1 font-mono text-[11px] font-bold text-amber-200">+${Number(f.pts) || 0}</span>`;
+            btn.addEventListener('click', () => openFullScreenChat('direct', f.uid, f.name || 'Friend', f.pts || 0));
+            sfList.appendChild(btn);
+          });
+        }
       }
-      const hasPartner = Boolean(s.name && s.code);
-      if ($('singlePartnerRelBadge')) $('singlePartnerRelBadge').textContent = hasPartner ? (s.relation || 'Friend') : 'Waiting for Friend';
-      if ($('singlePartnerName')) $('singlePartnerName').textContent = hasPartner ? s.name : 'No friend joined yet';
-      if ($('singlePartnerPts')) $('singlePartnerPts').textContent = hasPartner ? `+${s.pts || 0}` : '—';
-      if ($('singlePartnerNote')) $('singlePartnerNote').textContent = hasPartner ? 'Synced live (Hasanat only)' : 'Share your Invite link or tap 1-on-1 on a group member';
 
+      const s = state.room.single || {};
       const sWrap = $('singleDeedsList');
-      sWrap.innerHTML = '';
-      SINGLE_DEEDS.forEach((d) => {
-        const done = Boolean(s.deedsDone && s.deedsDone[d.id]);
-        const lbl = document.createElement('label');
-        lbl.className = `flex cursor-pointer items-center justify-between gap-2 rounded-xl border p-2.5 text-xs ${done ? 'border-emerald-600/40 bg-emerald-50 text-emerald-950' : 'border-stone-200 bg-white text-stone-800'}`;
-        lbl.innerHTML = `<span class="flex items-center gap-2"><input type="checkbox" ${done ? 'checked' : ''} class="h-4 w-4 accent-emerald-800" />${d.label}</span><span class="font-bold text-emerald-800">+${d.pts}</span>`;
-        lbl.querySelector('input').addEventListener('change', (e) => {
-          if (!s.deedsDone) s.deedsDone = {};
-          s.deedsDone[d.id] = e.target.checked;
-          if (e.target.checked) {
-            playSound('good');
-            addDeedLog({ category: 'Single Friend', title: d.label, choiceLabel: s.name ? `1-on-1 with ${s.name}` : '1-on-1 accountability', verdict: 'good', ruling: 'Good Deed', points: d.pts, reason: 'Completed 1-on-1 accountability deed.' });
-            showToast(`1-on-1 deed done (+${d.pts} Hasanat)!`);
-          }
-          saveState(); renderFriendsRoom();
+      if (sWrap) {
+        sWrap.innerHTML = '';
+        SINGLE_DEEDS.forEach((d) => {
+          const done = Boolean(s.deedsDone && s.deedsDone[d.id]);
+          const lbl = document.createElement('label');
+          lbl.className = `flex cursor-pointer items-center justify-between gap-2 rounded-xl border p-2.5 text-xs ${done ? 'border-emerald-600/40 bg-emerald-50 text-emerald-950' : 'border-stone-200 bg-white text-stone-800'}`;
+          lbl.innerHTML = `<span class="flex items-center gap-2"><input type="checkbox" ${done ? 'checked' : ''} class="h-4 w-4 accent-emerald-800" />${d.label}</span><span class="font-bold text-emerald-800">+${d.pts}</span>`;
+          lbl.querySelector('input').addEventListener('change', (e) => {
+            if (!state.room.single) state.room.single = { deedsDone: {} };
+            if (!state.room.single.deedsDone) state.room.single.deedsDone = {};
+            state.room.single.deedsDone[d.id] = e.target.checked;
+            if (e.target.checked) {
+              playSound('good');
+              addDeedLog({ category: 'Single Friend', title: d.label, choiceLabel: '1-on-1 accountability', verdict: 'good', ruling: 'Good Deed', points: d.pts, reason: 'Completed 1-on-1 accountability deed.' });
+              showToast(`1-on-1 deed done (+${d.pts} Hasanat)!`);
+            }
+            saveState(); renderFriendsRoom();
+          });
+          sWrap.appendChild(lbl);
         });
-        sWrap.appendChild(lbl);
-      });
+      }
 
-      // Render Multiple Group Rooms List
+      // Render Multiple Group Rooms List (tapping opens full-screen WhatsApp overlay!)
       const groups = state.room.groups || [];
       if ($('myGroupsCountBadge')) $('myGroupsCountBadge').textContent = `${groups.length} Group${groups.length === 1 ? '' : 's'}`;
       const gList = $('myGroupsList');
@@ -2858,115 +3254,22 @@
           gList.innerHTML = '<div class="sm:col-span-2 rounded-xl border border-dashed border-stone-300 bg-stone-50 p-4 text-center text-xs text-stone-500">No groups yet — create your first group or enter a friend’s code above.</div>';
         } else {
           groups.forEach((g) => {
-            const isSelected = state.room.activeGroupOpen && state.room.code === g.code;
             const c = document.createElement('button');
             c.type = 'button';
-            c.className = `text-left rounded-2xl border p-3.5 transition ${isSelected ? 'border-emerald-800 bg-emerald-50 ring-2 ring-emerald-700/20' : 'border-stone-200 bg-white hover:bg-stone-50'}`;
-            c.innerHTML = `<div class="flex items-center justify-between gap-2"><span class="text-xs font-bold text-emerald-950">${g.name}</span>${g.isAdmin ? '<span class="rounded-full bg-amber-200 px-2 py-0.5 text-[9px] font-bold uppercase text-amber-950">Admin</span>' : ''}</div><div class="mt-1 flex items-center justify-between text-[10px] text-stone-500"><span class="font-mono font-bold text-emerald-900">${g.code}</span><span>Tap to open members →</span></div>`;
+            c.className = 'text-left rounded-2xl border border-stone-200 bg-white p-3.5 hover:bg-emerald-50/40 hover:border-emerald-700/30 transition';
+            c.innerHTML = `<div class="flex items-center justify-between gap-2"><span class="text-xs font-bold text-emerald-950">${escapeHtmlSafe(g.name)}</span>${g.isAdmin ? '<span class="rounded-full bg-amber-200 px-2 py-0.5 text-[9px] font-bold uppercase text-amber-950">Admin</span>' : ''}</div><div class="mt-1 flex items-center justify-between text-[10px] text-stone-500"><span class="font-mono font-bold text-emerald-900">${escapeHtmlSafe(g.code)}</span><span>Tap to open full-screen chat →</span></div>`;
             c.addEventListener('click', () => openGroupRoom(g.code));
             gList.appendChild(c);
           });
         }
       }
 
-      // Show/Hide Opened Group View
-      const showActive = Boolean(state.room.activeGroupOpen && state.room.code);
-      if ($('activeGroupView')) $('activeGroupView').classList.toggle('hidden', !showActive);
-      if ($('myGroupsListCard')) $('myGroupsListCard').classList.toggle('hidden', showActive);
-      if (!showActive) return;
+      // Always keep inline activeGroupView hidden now that Groups open full-screen
+      if ($('activeGroupView')) $('activeGroupView').classList.add('hidden');
+      if ($('myGroupsListCard')) $('myGroupsListCard').classList.remove('hidden');
 
-      if ($('activeGroupTitle')) $('activeGroupTitle').textContent = state.room.name || state.room.code;
-      if ($('roomCodeBadge')) $('roomCodeBadge').textContent = `Code: ${state.room.code}`;
-
-      const chWrap = $('roomChallengesList');
-      chWrap.innerHTML = '';
-      ROOM_CHALLENGES.forEach((ch) => {
-        const done = Boolean(state.room.challengesDone && state.room.challengesDone[ch.id]);
-        const lbl = document.createElement('label');
-        lbl.className = `flex cursor-pointer items-center justify-between gap-2 rounded-xl border p-2.5 text-xs ${done ? 'border-emerald-600/40 bg-emerald-50 text-emerald-950' : 'border-stone-200 bg-white text-stone-800'}`;
-        lbl.innerHTML = `<span class="flex items-center gap-2"><input type="checkbox" ${done ? 'checked' : ''} class="h-4 w-4 accent-emerald-800" />${ch.label}</span><span class="font-bold text-emerald-800">+${ch.pts}</span>`;
-        lbl.querySelector('input').addEventListener('change', (e) => {
-          if (!state.room.challengesDone) state.room.challengesDone = {};
-          state.room.challengesDone[ch.id] = e.target.checked;
-          if (e.target.checked) {
-            playSound('good');
-            addDeedLog({ category: 'Friends Circle', title: ch.label, choiceLabel: `Room: ${state.room.name}`, verdict: 'good', ruling: 'Good Deed', points: ch.pts, reason: 'Completed shared challenge.' });
-            showToast(`Challenge done (+${ch.pts} Hasanat)!`);
-          }
-          saveState(); renderFriendsRoom();
-        });
-        chWrap.appendChild(lbl);
-      });
-
-      const myPts = getTotals().good;
-      const myUid = window._mirzanUid || null;
-      const adminUid = state.room.adminUid || null;
-      const isAdmin = Boolean(myUid && adminUid && myUid === adminUid);
-      const myStatus = isAdmin ? 'approved' : (state.room.myStatus || 'approved');
-      if ($('pendingSelfBanner')) $('pendingSelfBanner').classList.toggle('hidden', myStatus !== 'pending');
-
-      // Admin Pending Requests Panel
-      const pendList = Array.isArray(state.room.pendingFriends) ? state.room.pendingFriends : [];
-      if ($('pendingRequestsCard')) $('pendingRequestsCard').classList.toggle('hidden', !(isAdmin && pendList.length > 0));
-      if ($('pendingCountBadge')) $('pendingCountBadge').textContent = String(pendList.length);
-      const pWrap = $('pendingRequestsList');
-      if (pWrap) {
-        pWrap.innerHTML = '';
-        pendList.forEach((p) => {
-          const row = document.createElement('div');
-          row.className = 'flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs';
-          row.innerHTML = `<span class="font-bold text-emerald-950">${p.name || 'Member'} <span class="font-normal text-stone-500">wants to join</span></span><span class="flex items-center gap-1.5"><button type="button" data-app="${p.uid}" class="rounded-lg bg-emerald-900 px-2.5 py-1 text-[10px] font-bold text-amber-200 hover:bg-emerald-800">Approve</button><button type="button" data-dec="${p.uid}" class="rounded-lg border border-rose-300 bg-white px-2.5 py-1 text-[10px] font-bold text-rose-700 hover:bg-rose-50">Decline</button></span>`;
-          row.querySelector('[data-app]').addEventListener('click', () => {
-            if (typeof window._approveRoomMember === 'function') window._approveRoomMember(p.uid, p.name);
-          });
-          row.querySelector('[data-dec]').addEventListener('click', () => {
-            if (typeof window._removeRoomMember === 'function') window._removeRoomMember(p.uid, p.name);
-          });
-          pWrap.appendChild(row);
-        });
-      }
-
-      const myName = state.profile.name ? `${state.profile.name} (You)` : 'You';
-      const remoteList = Array.isArray(state.room.friends) ? state.room.friends : [];
-      const members = [{ uid: myUid, name: myName, pts: myPts, isYou: true }, ...remoteList]
-        .sort((a, b) => b.pts - a.pts);
-
-      const roleNote = $('roomRoleNote');
-      if (roleNote) {
-        roleNote.textContent = isAdmin
-          ? 'You are the Group Admin — approve pending requests, remove members, or tap 1-on-1.'
-          : 'Approved members appear here live (Hasanat only — Satr-safe).';
-      }
-
-      const board = $('friendsBoardList');
-      board.innerHTML = '';
-      members.forEach((m, idx) => {
-        const memberIsAdmin = Boolean(adminUid && m.uid && m.uid === adminUid);
-        const canRemove = Boolean(isAdmin && !m.isYou && m.uid);
-        const canOneOnOne = Boolean(!m.isYou && m.uid);
-        const row = document.createElement('div');
-        row.className = `flex flex-wrap items-center justify-between gap-2 rounded-xl border px-3.5 py-2 text-xs ${m.isYou ? 'border-emerald-700/40 bg-emerald-50 font-bold text-emerald-950' : 'border-stone-200 bg-stone-50 text-stone-800'}`;
-        const adminBadge = memberIsAdmin ? ' <span class="ml-1 rounded-full bg-amber-200 px-2 py-0.5 text-[9px] font-bold uppercase text-amber-950">Admin</span>' : '';
-        row.innerHTML = `<span class="flex items-center">#${idx + 1} · ${m.name}${adminBadge}</span><span class="flex items-center gap-1.5"><span class="font-mono font-bold text-emerald-800">+${m.pts} Hasanat</span>${canOneOnOne ? `<button type="button" data-p11="${m.uid}" class="rounded-lg border border-emerald-700/30 bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-900 hover:bg-emerald-100">1-on-1</button>` : ''}${canRemove ? `<button type="button" data-rm="${m.uid}" class="rounded-lg border border-rose-300 bg-white px-2 py-0.5 text-[10px] font-bold text-rose-700 hover:bg-rose-50 transition">Remove</button>` : ''}</span>`;
-        if (canOneOnOne) {
-          row.querySelector('[data-p11]').addEventListener('click', () => {
-            state.room.single.name = m.name;
-            state.room.single.partnerUid = m.uid;
-            state.room.single.pts = m.pts || 0;
-            if (!state.room.single.code) state.room.single.code = genCleanCode(6);
-            state.room.mode = 'single';
-            saveState();
-            renderFriendsRoom();
-            showToast(`Viewing ${m.name} in 1-on-1!`);
-          });
-        }
-        if (canRemove) {
-          row.querySelector('[data-rm]').addEventListener('click', () => {
-            if (typeof window._removeRoomMember === 'function') window._removeRoomMember(m.uid, m.name);
-          });
-        }
-        board.appendChild(row);
-      });
+      // Refresh full-screen overlay members if open
+      if (fsChatState.open && fsChatState.type === 'group') renderFsGroupMembers();
 
       // Render Sadaqah Jariyah / Referral Impact
       if (!state.room.impact) state.room.impact = { invited: 0, acts: 0, hasanat: 0, lastNote: '' };
@@ -2978,7 +3281,7 @@
 
     window.addEventListener('load', () => {
       loadState();
-      $('langSelect').value = state.lang; $('azanVoiceSelect').value = state.azanStyle;
+      $('langSelect').value = state.lang; $('azanVoiceSelect').value = state.azanStyle; applyUiLanguage(false);
       $('profName').value = state.profile.name; $('profRole').value = state.profile.role; $('profRelation').value = state.profile.relation;
       $('profWake').value = state.profile.wake; $('profWorkStart').value = state.profile.workStart; $('profWorkEnd').value = state.profile.workEnd; $('profSleep').value = state.profile.sleep;
 
@@ -3119,19 +3422,12 @@
           }
         });
       }
-      $('langSelect').addEventListener('change', (e) => { state.lang = e.target.value; saveState(); document.body.style.direction = state.lang === 'ur' ? 'rtl' : 'ltr'; showToast('Language updated.'); });
+      $('langSelect').addEventListener('change', (e) => { state.lang = e.target.value; saveState(); applyUiLanguage(true); showToast(tUi('langToast')); });
 
       $('shareAppBtn').addEventListener('click', () => shareMizanApp(false));
       $('shareProfileBtn').addEventListener('click', () => shareMizanApp(false));
       $('friendsTabSingleBtn').addEventListener('click', () => { state.room.mode = 'single'; saveState(); renderFriendsRoom(); });
       $('friendsTabGroupBtn').addEventListener('click', () => { state.room.mode = 'group'; saveState(); renderFriendsRoom(); });
-      if ($('genPairCodeBtn')) {
-        $('genPairCodeBtn').addEventListener('click', () => {
-          const nc = genCleanCode(6);
-          if ($('singleFriendCodeInput')) $('singleFriendCodeInput').value = nc;
-          showToast(`Generated Pair Code: ${nc}`);
-        });
-      }
       if ($('genRoomCodeBtn')) {
         $('genRoomCodeBtn').addEventListener('click', () => {
           const nc = genCleanCode(6);
@@ -3139,50 +3435,26 @@
           showToast(`Generated Room Code: ${nc}`);
         });
       }
-      if ($('backToGroupsBtn')) {
-        $('backToGroupsBtn').addEventListener('click', () => {
-          state.room.activeGroupOpen = false;
-          saveState();
-          renderFriendsRoom();
+      if ($('copySingleInviteBtn')) {
+        $('copySingleInviteBtn').addEventListener('click', () => shareMizanApp(false));
+      }
+      if ($('fsChatBackBtn')) $('fsChatBackBtn').addEventListener('click', closeFullScreenChat);
+      if ($('fsTabChatBtn')) $('fsTabChatBtn').addEventListener('click', () => setFsChatSubTab('chat'));
+      if ($('fsTabMembersBtn')) $('fsTabMembersBtn').addEventListener('click', () => setFsChatSubTab('members'));
+      if ($('fsGroupInviteBtn')) $('fsGroupInviteBtn').addEventListener('click', () => shareMizanApp(true));
+      if ($('fsCopyGroupLinkBtn')) $('fsCopyGroupLinkBtn').addEventListener('click', () => shareMizanApp(true));
+      if ($('fsGroupLeaveBtn')) $('fsGroupLeaveBtn').addEventListener('click', () => { if (window._leaveCurrentRoom) window._leaveCurrentRoom(); closeFullScreenChat(); });
+      if ($('fsChatForm')) {
+        $('fsChatForm').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const inp = $('fsChatInput');
+          if (!inp) return;
+          const txt = inp.value.trim();
+          if (!txt) return;
+          inp.value = '';
+          if (typeof window._sendFsChatMessage === 'function') await window._sendFsChatMessage(txt);
         });
       }
-      $('saveSingleFriendBtn').addEventListener('click', () => {
-        ensureRoomGroupsState();
-        const code = ($('singleFriendCodeInput').value.trim() || genCleanCode(6)).toUpperCase().replace(/[^A-Z0-9_-]/g, '');
-        if (!code) { showToast('Enter or generate a valid Pair Code.'); return; }
-        const changed = state.room.single.code !== code;
-        state.room.single.relation = $('singleFriendRelationSelect').value;
-        state.room.single.code = code;
-        if (changed) { state.room.single.name = ''; state.room.single.partnerUid = ''; state.room.single.pts = 0; }
-        saveState(); renderFriendsRoom();
-        if (window._attachFirebaseListeners) window._attachFirebaseListeners();
-        if (window._syncHasanatToFirebase) window._syncHasanatToFirebase(0, '');
-        showToast(`1-on-1 Pair Code ${code} active — invite your friend!`);
-      });
-      $('copySingleInviteBtn').addEventListener('click', () => {
-        ensureRoomGroupsState();
-        if (!state.room.single.code) {
-          state.room.single.code = genCleanCode(6);
-          saveState();
-          renderFriendsRoom();
-        }
-        const pCode = state.room.single.code.toUpperCase();
-        const pairUrl = `https://mammujunior.github.io/mirzan-app/?ref=${encodeURIComponent(pCode)}&pair=${encodeURIComponent(pCode)}`;
-        const msg = `Assalamu Alaikum! Join me 1-on-1 on Mizan App (100% free Islamic companion). Pair Code: ${pCode} — let's keep each other consistent on Salah & good deeds! Open: ${pairUrl}`;
-        const onSingleDone = (txt) => {
-          const rewarded = awardShareHasanat('single_invite', 'Invited a friend 1-on-1');
-          showToast(rewarded ? `${txt} (+10 Hasanat!)` : txt);
-        };
-        if (navigator.share) {
-          navigator.share({ title: 'Mizan App — 1-on-1 Invite', text: msg }).then(() => onSingleDone('1-on-1 invite shared!')).catch(() => copyTextSafe(msg).then(() => onSingleDone('1-on-1 invite copied!')));
-        } else {
-          copyTextSafe(msg).then(() => onSingleDone('1-on-1 invite copied!'));
-        }
-      });
-      $('copySingleMessageBtn').addEventListener('click', () => {
-        const txt = $('singleMessageInput').value.trim() || 'Assalamu Alaikum! Just checking in — may Allah make our day easy and accept our Salah and good deeds.';
-        copyTextSafe(txt).then(() => showToast('Reminder message copied!'));
-      });
       if ($('simRippleBtn')) {
         $('simRippleBtn').addEventListener('click', () => {
           if (!state.room.impact) state.room.impact = { invited: 0, acts: 0, hasanat: 0, lastNote: '' };
@@ -3229,6 +3501,7 @@
         renderFriendsRoom();
         if (window._ensureRoomAndSync) await window._ensureRoomAndSync(cd, groupLabel);
         else showToast(`Group "${groupLabel}" (${cd}) saved!`);
+        openFullScreenChat('group', cd, groupLabel, 0);
       });
       if ($('leaveRoomBtn')) {
         $('leaveRoomBtn').addEventListener('click', () => {
@@ -3940,24 +4213,27 @@
           : 'inline-block rounded-full bg-stone-200 px-2.5 py-0.5 text-[10px] font-bold text-stone-700';
       };
 
-      // Capture ?ref= and ?pair= URL params
+      // Capture ?invite=, ?ref=, ?pair=, and ?room= URL params
       try {
         const params = new URLSearchParams(window.location.search);
-        const refParam = (params.get('ref') || '').trim().toUpperCase();
-        const pairParam = (params.get('pair') || '').trim().toUpperCase();
-        const roomParam = (params.get('room') || '').trim().toUpperCase();
-        if (refParam && !localStorage.getItem('mirzan_ref_inviter')) {
+        const myInv = getPersonalInviteCode();
+        const inviteParam = (params.get('invite') || params.get('pair') || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+        const refParam = (params.get('ref') || inviteParam || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+        const roomParam = (params.get('room') || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+        if (refParam && refParam !== myInv && !localStorage.getItem('mirzan_ref_inviter')) {
           localStorage.setItem('mirzan_ref_inviter', refParam);
+        }
+        if (inviteParam && inviteParam !== myInv) {
+          if (!Array.isArray(state.room.joinedInvites)) state.room.joinedInvites = [];
+          if (!state.room.joinedInvites.includes(inviteParam)) state.room.joinedInvites.push(inviteParam);
+          state.room.mode = 'single';
+          saveState();
         }
         if (roomParam && state.room) {
           state.room.code = roomParam;
           state.room.mode = 'group';
           state.room.friends = [];
-          saveState();
-        } else if (pairParam && state.room) {
-          if (!state.room.single) state.room.single = { name: 'Friend', relation: 'Best Friend', code: pairParam, pts: 0, deedsDone: {} };
-          state.room.single.code = pairParam;
-          state.room.mode = 'single';
+          upsertSavedGroup(roomParam, `Group ${roomParam}`, false);
           saveState();
         }
       } catch (e) {}
@@ -4257,11 +4533,19 @@
           }, { merge: true }).catch(() => {});
         }
 
-        // Update Single Friend 1-on-1 pair (only when pair code exists)
-        if (pairCode) {
-          db.collection('pairs').doc(pairCode).collection('members').doc(uid).set({
-            name: myName, hasanat: myHasanat, updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-          }, { merge: true }).catch(() => {});
+        // Keep own permanent invite doc & joined invite docs synced with live Hasanat
+        const myInvNow = getPersonalInviteCode();
+        db.collection('invites').doc(myInvNow).set({
+          ownerUid: uid, ownerName: myName, ownerHasanat: myHasanat, updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true }).catch(() => {});
+        if (Array.isArray(state.room && state.room.joinedInvites)) {
+          state.room.joinedInvites.forEach((ic) => {
+            if (ic && ic !== myInvNow) {
+              db.collection('invites').doc(ic).collection('friends').doc(uid).set({
+                name: myName, hasanat: myHasanat, updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+              }, { merge: true }).catch(() => {});
+            }
+          });
         }
 
         // Anonymous global community Hasanat counter (NEVER Sayyi'at!)
@@ -4440,8 +4724,9 @@
           }, () => {});
         }
 
-        if (unsubRef) unsubRef();
-        unsubRef = db.collection('referrals').doc(roomCode).onSnapshot((doc) => {
+        if (unsubRef) { unsubRef(); unsubRef = null; }
+        const myInvRef = getPersonalInviteCode();
+        unsubRef = db.collection('referrals').doc(myInvRef).onSnapshot((doc) => {
           if (!doc.exists) return;
           const d = doc.data() || {};
           if (!state.room.impact) state.room.impact = { invited: 0, acts: 0, hasanat: 0, lastNote: '' };
@@ -4451,8 +4736,178 @@
           if (d.lastNote) state.room.impact.lastNote = d.lastNote;
           renderFriendsRoom();
         }, () => {});
+
+        // Sync permanent invite profile & listen to everyone who joined via ?invite=MYCODE
+        const myName = (state.profile && state.profile.name) ? state.profile.name : 'Friend';
+        const myHasanat = getTotals().good;
+        window._connectedSingleFriends = window._connectedSingleFriends || [];
+        const friendMap = new Map();
+        const pushFriend = (fUid, fName, fPts) => {
+          if (!fUid || fUid === uid) return;
+          friendMap.set(fUid, { uid: fUid, name: fName || 'Friend', pts: Number(fPts) || 0 });
+          window._connectedSingleFriends = Array.from(friendMap.values());
+          renderFriendsRoom();
+        };
+
+        db.collection('invites').doc(myInvRef).set({
+          ownerUid: uid, ownerName: myName, ownerHasanat: myHasanat, updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true }).catch(() => {});
+
+        if (window._unsubMyInviteFriends) { window._unsubMyInviteFriends(); window._unsubMyInviteFriends = null; }
+        window._unsubMyInviteFriends = db.collection('invites').doc(myInvRef).collection('friends').onSnapshot((snap) => {
+          snap.forEach((doc) => {
+            const d = doc.data() || {};
+            pushFriend(doc.id, d.name || 'Friend', d.hasanat || 0);
+          });
+        }, () => {});
+
+        // Register myself under every invite code I joined & listen to its owner
+        const joinedInvites = Array.isArray(state.room && state.room.joinedInvites) ? state.room.joinedInvites : [];
+        if (Array.isArray(window._unsubJoinedInvites)) {
+          window._unsubJoinedInvites.forEach((u) => { try { u(); } catch (e) {} });
+        }
+        window._unsubJoinedInvites = [];
+        joinedInvites.forEach((invCode) => {
+          if (!invCode || invCode === myInvRef) return;
+          db.collection('invites').doc(invCode).collection('friends').doc(uid).set({
+            name: myName, hasanat: myHasanat, updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true }).catch(() => {});
+          const unsubOwner = db.collection('invites').doc(invCode).onSnapshot((doc) => {
+            if (!doc.exists) return;
+            const d = doc.data() || {};
+            if (d.ownerUid) pushFriend(d.ownerUid, d.ownerName || 'Friend', d.ownerHasanat || 0);
+          }, () => {});
+          window._unsubJoinedInvites.push(unsubOwner);
+        });
+      };
+
+      // 1-Hour Auto-Disappearing Chat Controller (Groups + Single Friends)
+      let unsubFsChat = null;
+      let fsPruneTimer = null;
+      let activeChatColRef = null;
+
+      window._unsubscribeFsChat = function () {
+        if (unsubFsChat) { unsubFsChat(); unsubFsChat = null; }
+        if (fsPruneTimer) { clearInterval(fsPruneTimer); fsPruneTimer = null; }
+        activeChatColRef = null;
+      };
+
+      window._subscribeFsChat = function (type, targetId) {
+        window._unsubscribeFsChat();
+        if (!db || !uid || !targetId) { renderFsMessages([]); return; }
+        if (type === 'group') {
+          activeChatColRef = db.collection('rooms').doc(String(targetId).toUpperCase()).collection('messages');
+        } else {
+          const pairId = [uid, String(targetId)].sort().join('_');
+          activeChatColRef = db.collection('directChats').doc(pairId).collection('messages');
+        }
+
+        unsubFsChat = activeChatColRef.orderBy('expiresAtMs', 'asc').limitToLast(100).onSnapshot((snap) => {
+          const now = Date.now();
+          const alive = [];
+          snap.forEach((doc) => {
+            const d = doc.data() || {};
+            if ((Number(d.expiresAtMs) || 0) <= now) {
+              doc.ref.delete().catch(() => {});
+            } else {
+              alive.push({ id: doc.id, ...d });
+            }
+          });
+          renderFsMessages(alive);
+        }, () => { renderFsMessages([]); });
+
+        fsPruneTimer = setInterval(() => {
+          if (fsChatState && fsChatState.open) renderFsMessages(fsChatState.messages);
+        }, 30000);
+      };
+
+      window._sendFsChatMessage = async function (text) {
+        if (!db || !uid || !activeChatColRef) {
+          showToast('Connect online to send disappearing messages.');
+          return;
+        }
+        const myName = (state.profile && state.profile.name) ? state.profile.name : 'Friend';
+        try {
+          await activeChatColRef.add({
+            senderUid: uid,
+            senderName: myName,
+            text: String(text || '').slice(0, 500),
+            createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+            expiresAtMs: Date.now() + 3600000
+          });
+        } catch (err) {
+          showToast('Could not send — publish the updated Firestore rules.');
+        }
       };
     })();
 </script>
+
+  <!-- FULL-SCREEN WHATSAPP-STYLE GROUP / 1-ON-1 CHAT OVERLAY -->
+  <div id="fullScreenChatModal" class="fixed inset-0 z-[70] hidden flex flex-col bg-[#efeae2]">
+    <!-- Top Header Bar -->
+    <div class="flex items-center justify-between gap-2 bg-[#06241c] px-3 py-3 text-white shadow-md shrink-0">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button id="fsChatBackBtn" type="button" class="shrink-0 rounded-xl border border-amber-300/30 bg-emerald-900/90 px-2.5 py-1.5 text-xs font-bold text-amber-100 hover:bg-emerald-800">← Back</button>
+        <div class="min-w-0">
+          <div id="fsChatTitle" class="truncate text-sm font-bold text-amber-200">Chat</div>
+          <div id="fsChatSub" class="truncate text-[10px] text-emerald-200/90">⏱ Messages auto-clear after 1 hour</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <span id="fsChatPartnerPts" class="hidden rounded-full bg-emerald-800 px-2.5 py-1 font-mono text-[10px] font-bold text-amber-200">+0</span>
+        <button id="fsGroupInviteBtn" type="button" class="hidden rounded-xl bg-amber-400 px-2.5 py-1.5 text-[11px] font-bold text-emerald-950 hover:bg-amber-300">Invite</button>
+        <button id="fsGroupLeaveBtn" type="button" class="hidden rounded-xl border border-rose-300/60 bg-rose-900/50 px-2.5 py-1.5 text-[11px] font-bold text-rose-100 hover:bg-rose-800">Leave</button>
+      </div>
+    </div>
+
+    <!-- Group Mode Sub-Tabs (Chat / Members) -->
+    <div id="fsGroupTabsBar" class="hidden grid grid-cols-2 bg-[#0a3629] text-xs font-bold text-emerald-100 shrink-0 border-t border-amber-300/15">
+      <button id="fsTabChatBtn" type="button" class="border-b-2 border-amber-300 py-2.5 text-amber-200">Chat</button>
+      <button id="fsTabMembersBtn" type="button" class="border-b-2 border-transparent py-2.5 text-emerald-200/80 hover:text-white">Members</button>
+    </div>
+
+    <!-- Chat Pane -->
+    <div id="fsChatPane" class="flex-1 flex flex-col min-h-0">
+      <div class="bg-amber-50 border-b border-amber-200 px-3 py-1.5 text-center text-[10px] font-semibold text-amber-900 shrink-0">
+        🔒 <span id="fsAutoClearNotice">Messages auto-clear after 1 hour · Hasanat &amp; kind reminders only</span>
+      </div>
+      <div id="fsMessagesList" class="flex-1 overflow-y-auto px-3 py-3 space-y-2"></div>
+      <form id="fsChatForm" class="flex items-center gap-2 bg-[#f0f2f5] border-t border-stone-300 px-3 py-2.5 shrink-0">
+        <input id="fsChatInput" type="text" maxlength="500" autocomplete="off" placeholder="Write a kind message or reminder…" class="flex-1 rounded-full border border-stone-300 bg-white px-4 py-2 text-xs text-stone-900 focus:border-emerald-700 focus:outline-none" />
+        <button id="fsChatSendBtn" type="submit" class="shrink-0 rounded-full bg-emerald-900 px-4 py-2 text-xs font-bold text-amber-200 hover:bg-emerald-800">Send</button>
+      </form>
+    </div>
+
+    <!-- Group Members & Challenges Pane -->
+    <div id="fsMembersPane" class="hidden flex-1 overflow-y-auto bg-[#f6f3ea] p-4 space-y-3">
+      <div id="fsGroupInviteCard" class="rounded-2xl border border-emerald-700/25 bg-emerald-50 p-3 flex flex-wrap items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-800">Group Invite Link (Unique to This Group)</div>
+          <div id="fsGroupCodeDisplay" class="truncate font-mono text-xs font-bold text-emerald-950">Code: —</div>
+        </div>
+        <button id="fsCopyGroupLinkBtn" type="button" class="rounded-xl bg-emerald-900 px-3 py-1.5 text-[11px] font-bold text-amber-200 hover:bg-emerald-800">Copy Group Link</button>
+      </div>
+      <div id="fsPendingSelfBanner" class="hidden rounded-2xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950">
+        <strong>Waiting for Admin Approval:</strong> Once the Group Admin approves you, you will appear on the live leaderboard and chat.
+      </div>
+      <div id="fsPendingRequestsCard" class="hidden rounded-2xl border border-amber-400/50 bg-amber-50/80 p-3.5">
+        <div class="flex items-center justify-between gap-2">
+          <h4 class="text-xs font-bold text-amber-950">Pending Join Requests (Admin Only)</h4>
+          <span id="fsPendingCountBadge" class="rounded-full bg-amber-200 px-2 py-0.5 text-[10px] font-bold text-amber-950">0</span>
+        </div>
+        <div id="fsPendingRequestsList" class="mt-2 space-y-1.5"></div>
+      </div>
+      <div class="rounded-2xl border border-emerald-900/15 bg-white p-3.5">
+        <h4 class="text-xs font-bold text-emerald-950">Members &amp; Leaderboard (Hasanat Only)</h4>
+        <p id="fsRoleNote" class="text-[10px] text-stone-500 mt-0.5">Approved members appear live.</p>
+        <div id="fsMembersList" class="mt-2.5 space-y-2"></div>
+      </div>
+      <div class="rounded-2xl border border-emerald-900/15 bg-white p-3.5">
+        <h4 class="text-xs font-bold text-emerald-950">Shared Daily Challenge</h4>
+        <div id="fsChallengesList" class="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2"></div>
+      </div>
+    </div>
+  </div>
+
 </body>
 </html>
