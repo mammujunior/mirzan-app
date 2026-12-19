@@ -74,7 +74,10 @@
 <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#061d17" />
   <link rel="apple-touch-icon" href="icon-192.png" />
-  </head>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+</head>
 <body class="islamic-pattern antialiased">
 
   <!-- Opening Splash Screen: Mirzan App designed by Mammu Jr -->
@@ -622,7 +625,10 @@
       <div class="card-light rounded-3xl p-5 sm:p-6">
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <span class="inline-block rounded-full bg-emerald-100 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-900">100% Free · Suhbah Circle</span>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="inline-block rounded-full bg-emerald-100 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-900">100% Free · Suhbah Circle</span>
+              <span id="fbSyncBadge" class="inline-block rounded-full bg-stone-200 px-2.5 py-0.5 text-[10px] font-bold text-stone-700">Connecting Sync…</span>
+            </div>
             <h2 class="serif-display mt-1 text-2xl font-bold text-emerald-950">Friends &amp; Group — Path to Jannah</h2>
             <p class="mt-0.5 text-xs text-stone-600">Switch between a private 1-on-1 accountability friend or a multi-member group circle to encourage each other in good deeds.</p>
           </div>
@@ -1310,7 +1316,8 @@
 
     function addDeedLog({ category, title, choiceLabel, verdict, ruling, points, reason, requiresHaqq = false }) {
       const entry = { id: state.nextId++, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), category, title, choiceLabel, verdict, ruling, points, reason, requiresHaqq, repented: false };
-      state.logs.push(entry); saveState(); updateHUD(); return entry;
+      state.logs.push(entry); saveState(); updateHUD(); if (entry.verdict === 'good' && typeof window._syncHasanatToFirebase === 'function') window._syncHasanatToFirebase(entry.points, entry.title);
+      return entry;
     }
 
     function getTotals() {
@@ -1781,9 +1788,11 @@
 
     function shareMizanApp(includeRoom = false) {
       const t = getTotals();
+      const refCode = (includeRoom ? (state.room.code || 'JANNAH1') : ((state.room.single && state.room.single.code) || state.room.code || 'JANNAH1')).toUpperCase();
+      const liveUrl = `https://mammujunior.github.io/mirzan-app/?ref=${encodeURIComponent(refCode)}`;
       const msg = includeRoom
-        ? `Join my free Islamic Good-Deeds Circle "${state.room.name}" (Room Code: ${state.room.code}) in Mizan: Live! My Hasanat today: +${t.good}. 100% Free — let's encourage each other toward Jannah.`
-        : `Check out Mizan: Live — a 100% free Islamic daily companion with Namaz times, Azan alerts, Full 114-Surah Quran, Dhikr, Tawbah Duas, and daily guidance to Jannah. My Hasanat today: +${t.good}.`;
+        ? `Join my free Islamic Good-Deeds Circle "${state.room.name}" (Room Code: ${state.room.code}) in Mirzan App! My Hasanat today: +${t.good}. Open: ${liveUrl}`
+        : `Check out Mirzan App (designed by Mammu Jr) — 100% free Islamic daily companion with Namaz, Sunnah, real Azan, full 114-Surah Quran, Dhikr & Tawbah. My Hasanat today: +${t.good}. Open: ${liveUrl}`;
       const rewardKind = includeRoom ? 'group_invite' : 'app_share';
       const rewardLabel = includeRoom ? `Invited friends to "${state.room.name}"` : 'Shared Mizan: Live (free app)';
       const onDone = (fallbackText) => {
@@ -2136,7 +2145,7 @@
         state.room.single.name = $('singleFriendNameInput').value.trim() || 'Friend';
         state.room.single.relation = $('singleFriendRelationSelect').value;
         state.room.single.code = ($('singleFriendCodeInput').value.trim() || 'BUDDY1').toUpperCase();
-        saveState(); renderFriendsRoom();
+        saveState(); renderFriendsRoom(); if (window._attachFirebaseListeners) window._attachFirebaseListeners(); if (window._syncHasanatToFirebase) window._syncHasanatToFirebase(0, '');
         showToast(`1-on-1 pair with ${state.room.single.name} saved!`);
       });
       $('logPartnerCheckinBtn').addEventListener('click', () => {
@@ -2147,7 +2156,9 @@
       });
       $('copySingleInviteBtn').addEventListener('click', () => {
         const s = state.room.single || { name: 'Friend', code: 'BUDDY1' };
-        const msg = `Assalamu Alaikum! Join me 1-on-1 on Mizan: Live (100% free Islamic companion). Pair Code: ${s.code || 'BUDDY1'} — let's keep each other consistent on Salah, Quran, and good deeds!`;
+        const pCode = (s.code || 'BUDDY1').toUpperCase();
+        const pairUrl = `https://mammujunior.github.io/mirzan-app/?ref=${encodeURIComponent(pCode)}&pair=${encodeURIComponent(pCode)}`;
+        const msg = `Assalamu Alaikum! Join me 1-on-1 on Mirzan App (100% free Islamic companion). Pair Code: ${pCode} — let's keep each other consistent on Salah & good deeds! Open: ${pairUrl}`;
         const onSingleDone = (txt) => {
           const rewarded = awardShareHasanat('single_invite', `Invited ${s.name || 'a friend'} 1-on-1`);
           showToast(rewarded ? `${txt} (+10 Hasanat!)` : txt);
@@ -2190,7 +2201,7 @@
         const nm = $('roomNameInput').value.trim() || 'Good Deeds Circle';
         const cd = ($('roomCodeInput').value.trim() || 'JANNAH1').toUpperCase();
         state.room.name = nm; state.room.code = cd;
-        saveState(); renderFriendsRoom();
+        saveState(); renderFriendsRoom(); if (window._attachFirebaseListeners) window._attachFirebaseListeners(); if (window._syncHasanatToFirebase) window._syncHasanatToFirebase(0, '');
         showToast(`Room "${nm}" (${cd}) saved!`);
       });
       $('addFriendForm').addEventListener('submit', (e) => {
@@ -2284,6 +2295,151 @@
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       }
     });
-  </script>
+  
+    // ---- Firebase Live Hasanat-Only Sync (Satr-Safe: Sayyi'at NEVER leave this device) ----
+    (function initMirzanFirebase() {
+      const firebaseConfig = {
+        apiKey: "AIzaSyDAMxAtlleo5cl52IIBhR4sJ5_om97XasI",
+        authDomain: "mirzan-app-34163.firebaseapp.com",
+        databaseURL: "https://mirzan-app-34163-default-rtdb.asia-southeast1.firebasedatabase.app",
+        projectId: "mirzan-app-34163",
+        storageBucket: "mirzan-app-34163.firebasestorage.app",
+        messagingSenderId: "552583524390",
+        appId: "1:552583524390:web:4929690e8665fc9ca8f6e7",
+        measurementId: "G-55M9SL2XED"
+      };
+
+      const setBadge = (text, ok) => {
+        const b = document.getElementById('fbSyncBadge');
+        if (!b) return;
+        b.textContent = text;
+        b.className = ok
+          ? 'inline-block rounded-full bg-emerald-700 px-2.5 py-0.5 text-[10px] font-bold text-amber-100'
+          : 'inline-block rounded-full bg-stone-200 px-2.5 py-0.5 text-[10px] font-bold text-stone-700';
+      };
+
+      // Capture ?ref= and ?pair= URL params
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const refParam = (params.get('ref') || '').trim().toUpperCase();
+        const pairParam = (params.get('pair') || '').trim().toUpperCase();
+        if (refParam && !localStorage.getItem('mirzan_ref_inviter')) {
+          localStorage.setItem('mirzan_ref_inviter', refParam);
+        }
+        if (pairParam && state.room) {
+          if (!state.room.single) state.room.single = { name: 'Friend', relation: 'Best Friend', code: pairParam, pts: 0, deedsDone: {} };
+          state.room.single.code = pairParam;
+          saveState();
+        }
+      } catch (e) {}
+
+      if (typeof firebase === 'undefined' || !firebase.initializeApp) {
+        setBadge('Offline (Local Mode)', false);
+        return;
+      }
+
+      let db = null, uid = null;
+      let unsubRoom = null, unsubPair = null, unsubRef = null;
+
+      try {
+        const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(firebaseConfig);
+        db = firebase.firestore();
+        firebase.auth().signInAnonymously().then((cred) => {
+          uid = cred.user.uid;
+          setBadge('Live Sync: On (Hasanat Only)', true);
+
+          // Increment inviter's invited count once per device
+          const inviter = localStorage.getItem('mirzan_ref_inviter');
+          if (inviter && !localStorage.getItem('mirzan_ref_counted')) {
+            db.collection('referrals').doc(inviter).set({
+              invited: firebase.firestore.FieldValue.increment(1),
+              updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            }, { merge: true }).then(() => localStorage.setItem('mirzan_ref_counted', '1')).catch(() => {});
+          }
+
+          window._attachFirebaseListeners();
+          window._syncHasanatToFirebase(0, '');
+        }).catch(() => setBadge('Local Mode (Enable Auth)', false));
+      } catch (e) {
+        setBadge('Offline (Local Mode)', false);
+        return;
+      }
+
+      window._syncHasanatToFirebase = function (deltaPts, deedTitle) {
+        if (!db || !uid) return;
+        const myName = (state.profile && state.profile.name) ? state.profile.name : 'Friend';
+        const myHasanat = getTotals().good; // ONLY Hasanat! Never Sayyi'at!
+        const roomCode = ((state.room && state.room.code) || 'JANNAH1').toUpperCase();
+        const pairCode = ((state.room && state.room.single && state.room.single.code) || 'BUDDY1').toUpperCase();
+
+        // Update Group Circle leaderboard (Hasanat only)
+        db.collection('rooms').doc(roomCode).collection('members').doc(uid).set({
+          name: myName, hasanat: myHasanat, updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true }).catch(() => {});
+
+        // Update Single Friend 1-on-1 pair (Hasanat only)
+        db.collection('pairs').doc(pairCode).collection('members').doc(uid).set({
+          name: myName, hasanat: myHasanat, updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true }).catch(() => {});
+
+        // Sadaqah Jariyah / Ad-Dall 'ala al-Khayr echo to inviter (Hasanat only)
+        const inviter = localStorage.getItem('mirzan_ref_inviter');
+        if (inviter && deltaPts > 0 && inviter !== roomCode && inviter !== pairCode) {
+          db.collection('referrals').doc(inviter).set({
+            acts: firebase.firestore.FieldValue.increment(1),
+            hasanat: firebase.firestore.FieldValue.increment(deltaPts),
+            lastNote: `${myName} completed a good deed (+${deltaPts} Hasanat echo).`,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true }).catch(() => {});
+        }
+      };
+
+      window._attachFirebaseListeners = function () {
+        if (!db || !uid) return;
+        const roomCode = ((state.room && state.room.code) || 'JANNAH1').toUpperCase();
+        const pairCode = ((state.room && state.room.single && state.room.single.code) || 'BUDDY1').toUpperCase();
+
+        if (unsubRoom) unsubRoom();
+        unsubRoom = db.collection('rooms').doc(roomCode).collection('members').onSnapshot((snap) => {
+          const remote = [];
+          snap.forEach((doc) => {
+            if (doc.id !== uid) {
+              const d = doc.data() || {};
+              remote.push({ name: d.name || 'Friend', pts: Number(d.hasanat) || 0 });
+            }
+          });
+          if (remote.length > 0) {
+            state.room.friends = remote;
+            renderFriendsRoom();
+          }
+        }, () => {});
+
+        if (unsubPair) unsubPair();
+        unsubPair = db.collection('pairs').doc(pairCode).collection('members').onSnapshot((snap) => {
+          snap.forEach((doc) => {
+            if (doc.id !== uid) {
+              const d = doc.data() || {};
+              if (!state.room.single) state.room.single = { name: 'Friend', relation: 'Best Friend', code: pairCode, pts: 0, deedsDone: {} };
+              if (d.name) state.room.single.name = d.name;
+              state.room.single.pts = Number(d.hasanat) || 0;
+              renderFriendsRoom();
+            }
+          });
+        }, () => {});
+
+        if (unsubRef) unsubRef();
+        unsubRef = db.collection('referrals').doc(roomCode).onSnapshot((doc) => {
+          if (!doc.exists) return;
+          const d = doc.data() || {};
+          if (!state.room.impact) state.room.impact = { invited: 0, acts: 0, hasanat: 0, lastNote: '' };
+          state.room.impact.invited = Number(d.invited) || 0;
+          state.room.impact.acts = Number(d.acts) || 0;
+          state.room.impact.hasanat = Number(d.hasanat) || 0;
+          if (d.lastNote) state.room.impact.lastNote = d.lastNote;
+          renderFriendsRoom();
+        }, () => {});
+      };
+    })();
+</script>
 </body>
 </html>
