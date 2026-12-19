@@ -2358,7 +2358,15 @@
           const win = getSunnahTimeWindow(sp.id);
           c.innerHTML = `<div><div class="text-xs font-bold text-emerald-950">${sp.name}</div><div class="mt-0.5 inline-block rounded-md bg-emerald-900/5 px-1.5 py-0.5 font-mono text-[10px] font-bold text-emerald-900">${win}</div><div class="mt-0.5 text-[10px] text-stone-500">${sp.rakat} · ${sp.type} · +${sp.pts}</div><div class="mt-0.5 text-[9px] leading-tight text-amber-900">${(sp.id.includes('fajr') && sp.timing==='before') ? 'Better than the world & all in it (Muslim)' : sp.id.includes('witr') ? 'Allah is Witr & loves Witr (Bukhari)' : sp.id.includes('tahajjud') ? 'Closest time to Allah; answered Duas' : (sp.id.includes('duha') || sp.id.includes('ishraq')) ? 'Sadaqah for every joint (Muslim)' : '12 Rawatib daily = house in Jannah (Muslim)'}</div></div><button type="button" class="shrink-0 rounded-lg px-2.5 py-1 text-[10px] font-bold ${done ? 'bg-amber-700 text-amber-50' : 'bg-emerald-900 text-amber-200 hover:bg-emerald-800'}">${done ? 'Done' : 'Log'}</button>`;
           c.querySelector('button').addEventListener('click', () => {
-            if (done) return;
+            if (done) {
+              delete state.sunnahStatus[sp.id];
+              state.logs = state.logs.filter((l) => !(l.category === 'Sunnah' && l.title === sp.name));
+              saveState(); updateHUD(); renderSunnahGrid();
+              if (state.activeNav === 'ledger') renderLedger();
+              if (typeof window._syncHasanatToFirebase === 'function') window._syncHasanatToFirebase(0, '');
+              showToast(`Undid ${sp.name}`);
+              return;
+            }
             state.sunnahStatus[sp.id] = true;
             playSound('good');
             addDeedLog({ category: 'Sunnah', title: sp.name, choiceLabel: `${sp.rakat} (${sp.type})`, verdict: 'good', ruling: 'Sunnah', points: sp.pts, reason: 'Sunnah/Nafl prayer logged separately.' });
@@ -2375,10 +2383,30 @@
     function logPrayer(name, st) {
       if (isCycleLocked() && st === 'missed') { showToast('Excused during Hayd / Nifas — zero Sayyi’at logged.'); return; }
       if (state.prayerStatus[name] === st) return;
+      const prevSt = state.prayerStatus[name];
       state.prayerStatus[name] = st;
-      if (st === 'prayed') { playSound('good'); addDeedLog({ category: 'Namaz', title: `${name} Prayer`, choiceLabel: 'Prayed on time', verdict: 'good', ruling: 'Fard', points: 20, reason: `${name} prayer.` }); showToast(`${name} prayed (+20)`); }
-      else { playSound('bad'); const e = addDeedLog({ category: 'Namaz', title: `Missed ${name}`, choiceLabel: 'Missed prayer', verdict: 'bad', ruling: 'Haram', points: 20, reason: `Missed ${name}.` }); openTawbahModal(e.id); }
+      if (st === 'prayed') {
+        // Remove any mistaken "Missed <name>" bad entry (and its recovery bonus if any)
+        state.logs = state.logs.filter((l) => !(l.category === 'Namaz' && l.title === `Missed ${name}` && l.verdict === 'bad'));
+        state.logs = state.logs.filter((l) => !(l.category === 'Tawbah' && l.title === `Tawbah Recovery: Missed ${name}`));
+        const alreadyGood = state.logs.some((l) => l.category === 'Namaz' && l.title === `${name} Prayer` && l.verdict === 'good');
+        if (!alreadyGood) {
+          addDeedLog({ category: 'Namaz', title: `${name} Prayer`, choiceLabel: 'Prayed on time', verdict: 'good', ruling: 'Fard', points: 20, reason: `${name} prayer.` });
+        }
+        playSound('good');
+        showToast(prevSt === 'missed' ? `Corrected ${name} to Prayed — Sayyi’at removed (+20)` : `${name} prayed (+20)`);
+      } else {
+        // Remove any mistaken "<name> Prayer" good entry before recording Missed
+        state.logs = state.logs.filter((l) => !(l.category === 'Namaz' && l.title === `${name} Prayer` && l.verdict === 'good'));
+        playSound('bad');
+        const e = addDeedLog({ category: 'Namaz', title: `Missed ${name}`, choiceLabel: 'Missed prayer', verdict: 'bad', ruling: 'Haram', points: 20, reason: `Missed ${name}.` });
+        openTawbahModal(e.id);
+      }
+      saveState();
+      updateHUD();
       renderPrayerCards();
+      if (state.activeNav === 'ledger') renderLedger();
+      if (typeof window._syncHasanatToFirebase === 'function') window._syncHasanatToFirebase(0, '');
     }
 
     function showAlarmBanner({ eyebrow, title, sub, arabic, type, prayerName, repeat = true }) {
@@ -2486,8 +2514,27 @@
         const g = i.verdict === 'good', r = i.verdict === 'bad' && i.repented;
         const c = document.createElement('div');
         c.className = `rounded-2xl border p-3.5 ${g ? 'bg-emerald-50/70 border-emerald-700/20' : r ? 'bg-amber-50/80 border-amber-500/30' : 'bg-red-50/80 border-red-700/25'}`;
-        c.innerHTML = `<div class="flex flex-wrap justify-between gap-2"><span class="text-xs font-bold ${g ? 'text-emerald-900' : r ? 'text-amber-900' : 'text-red-900'}">${g ? `Good +${i.points}` : r ? 'Tawbah Accepted' : `Bad -${i.points}`} · ${i.ruling}</span>${!g && !r ? `<button type="button" class="rounded-lg bg-amber-200 px-2.5 py-1 text-[11px] font-bold text-amber-950">Make Tawbah</button>` : `<span class="text-[11px] text-stone-500">${i.time}</span>`}</div><div class="mt-1 text-sm font-bold text-stone-900">${i.title}</div><div class="text-xs text-stone-600">${i.choiceLabel}</div>`;
-        const b = c.querySelector('button'); if (b) b.addEventListener('click', () => openTawbahModal(i.id));
+        c.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2"><span class="text-xs font-bold ${g ? 'text-emerald-900' : r ? 'text-amber-900' : 'text-red-900'}">${g ? `Good +${i.points}` : r ? 'Tawbah Accepted' : `Bad -${i.points}`} · ${i.ruling}</span><span class="flex items-center gap-1.5">${!g && !r ? `<button type="button" data-tawbah="${i.id}" class="rounded-lg bg-amber-200 px-2.5 py-1 text-[11px] font-bold text-amber-950">Make Tawbah</button>` : `<span class="text-[11px] text-stone-500">${i.time}</span>`}<button type="button" data-del="${i.id}" class="rounded-lg border border-stone-300 bg-white px-2 py-1 text-[10px] font-bold text-stone-600 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-300 transition">Remove</button></span></div><div class="mt-1 text-sm font-bold text-stone-900">${i.title}</div><div class="text-xs text-stone-600">${i.choiceLabel}</div>`;
+        const tb = c.querySelector('[data-tawbah]'); if (tb) tb.addEventListener('click', () => openTawbahModal(i.id));
+        const db = c.querySelector('[data-del]'); if (db) db.addEventListener('click', () => {
+          state.logs = state.logs.filter((x) => x.id !== i.id);
+          // Reset Namaz or Sunnah button status if this was a prayer entry
+          if (i.category === 'Namaz') {
+            ['Fajr','Dhuhr','Asr','Maghrib','Isha'].forEach((p) => {
+              if (i.title === `${p} Prayer` || i.title === `Missed ${p}`) delete state.prayerStatus[p];
+            });
+            renderPrayerCards();
+          }
+          if (i.category === 'Sunnah') {
+            SUNNAH_PRAYERS.forEach((sp) => { if (i.title === sp.name) delete state.sunnahStatus[sp.id]; });
+            renderSunnahGrid();
+          }
+          saveState();
+          updateHUD();
+          renderLedger();
+          if (typeof window._syncHasanatToFirebase === 'function') window._syncHasanatToFirebase(0, '');
+          showToast('Entry removed & counts updated.');
+        });
         list.appendChild(c);
       });
     }
@@ -3024,7 +3071,34 @@
       $('cancelTawbahBtn').addEventListener('click', () => { $('tawbahModal').classList.add('hidden'); $('tawbahModal').classList.remove('flex'); });
       document.querySelectorAll('.tawbah-step').forEach((c) => c.addEventListener('change', syncTawbah));
       $('tawbahHaqqCheckbox').addEventListener('change', syncTawbah);
-      $('confirmTawbahBtn').addEventListener('click', () => { const i = state.logs.find((x) => x.id === state.tawbahTargetId); if (i) i.repented = true; playSound('tawbah'); saveState(); $('tawbahModal').classList.add('hidden'); $('tawbahModal').classList.remove('flex'); updateHUD(); renderLedger(); showToast('Tawbah accepted!'); });
+      $('confirmTawbahBtn').addEventListener('click', () => {
+        const i = state.logs.find((x) => x.id === state.tawbahTargetId);
+        let recovered = false;
+        if (i) {
+          i.repented = true;
+          if (!i.tawbahRewarded) {
+            i.tawbahRewarded = true;
+            recovered = true;
+            addDeedLog({
+              category: 'Tawbah',
+              title: `Tawbah Recovery: ${i.title}`,
+              choiceLabel: 'Sincere repentance & Istighfar',
+              verdict: 'good',
+              ruling: 'Mercy (Quran 25:70)',
+              points: 5,
+              reason: 'Allah forgives sincere Tawbah and grants mercy & reward.'
+            });
+          }
+        }
+        playSound('tawbah');
+        saveState();
+        $('tawbahModal').classList.add('hidden');
+        $('tawbahModal').classList.remove('flex');
+        updateHUD();
+        renderLedger();
+        if (typeof window._syncHasanatToFirebase === 'function') window._syncHasanatToFirebase(recovered ? 5 : 0, 'Tawbah Recovery');
+        showToast(recovered ? 'Tawbah accepted! Sayyi’at cleared (+5 Mercy Recovery).' : 'Tawbah accepted!');
+      });
 
       if ($('headerMoreBtn') && $('headerMoreMenu')) {
         $('headerMoreBtn').addEventListener('click', (e) => {
@@ -3210,7 +3284,7 @@
         splash.classList.add('opacity-0', 'pointer-events-none');
         setTimeout(() => {
           splash.classList.add('hidden');
-          if (!localStorage.getItem('mirzan_profile_onboarded')) {
+          if (!localStorage.getItem('mirzan_profile_onboarded') && !(state.profile && (state.profile.name || state.profile.gender))) {
             openWelcomeProfilePopup();
           }
         }, 420);
@@ -3899,8 +3973,13 @@
       try {
         const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(firebaseConfig);
         db = firebase.firestore();
-        const curU = firebase.auth().currentUser; (curU ? Promise.resolve({ user: curU }) : firebase.auth().signInAnonymously()).then((cred) => {
-          uid = cred.user.uid; window._mirzanUid = uid;
+        try { firebase.auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {}); } catch (e) {}
+        let _bootedAuth = false;
+        let _statsAttached = false;
+        function _onReadyAuthUser(user) {
+          if (!user) return;
+          uid = user.uid;
+          window._mirzanUid = uid;
           setBadge('Live Sync: On (Hasanat Only)', true);
 
           // Increment anonymous global community user count once per device
@@ -3930,9 +4009,25 @@
             }, { merge: true }).then(() => localStorage.setItem('mirzan_ref_counted', '1')).catch(() => {});
           }
 
-          window._attachFirebaseListeners();
-          window._syncHasanatToFirebase(0, '');
-        }).catch(() => setBadge('Offline Mode', false));
+          if (typeof window._attachFirebaseListeners === 'function') window._attachFirebaseListeners();
+          if (typeof window._syncHasanatToFirebase === 'function') window._syncHasanatToFirebase(0, '');
+        }
+        firebase.auth().onAuthStateChanged((user) => {
+          if (!user) {
+            if (!_bootedAuth) {
+              _bootedAuth = true;
+              firebase.auth().signInAnonymously().catch(() => setBadge('Offline Mode', false));
+            }
+            return;
+          }
+          _bootedAuth = true;
+          updateAccountUI(user);
+          if (!_statsAttached) { _statsAttached = true; _onReadyAuthUser(user); }
+          else { uid = user.uid; window._mirzanUid = uid; if (typeof window._attachFirebaseListeners === 'function') window._attachFirebaseListeners(); }
+          if (typeof isSignedInEmailUser === 'function' && isSignedInEmailUser(user)) {
+            loadPrivateAccountState(user);
+          }
+        });
       } catch (e) {
         setBadge('Offline Mode', false);
         return;
@@ -4047,15 +4142,7 @@
         } catch (e) {}
       }
 
-      try {
-        firebase.auth().onAuthStateChanged((user) => {
-          updateAccountUI(user);
-          if (user) {
-            uid = user.uid;
-            if (isSignedInEmailUser(user)) loadPrivateAccountState(user);
-          }
-        });
-      } catch (e) {}
+
 
       const elCreate = document.getElementById('authCreateBtn');
       const elSignIn = document.getElementById('authSignInBtn');
