@@ -359,6 +359,24 @@
     </div>
   </header>
 
+  <!-- Smart Install App Banner (Always shown when opened via any invite/room/ref link unless already installed) -->
+  <div id="installLinkBanner" class="hidden sticky top-[57px] z-20 border-b border-amber-300/40 bg-gradient-to-r from-emerald-950 via-[#0a3c2d] to-emerald-950 px-3 py-2 text-white shadow-md">
+    <div class="mx-auto flex max-w-6xl items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-300 text-emerald-950 font-extrabold text-xs shadow">M</div>
+        <div class="min-w-0">
+          <div class="truncate text-xs font-bold text-amber-200">Install Mizan App (100% Free)</div>
+          <div class="truncate text-[10px] text-emerald-100/85">Get Azan alerts, save your name &amp; chat with friends</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="installBannerBtn" type="button" class="rounded-full bg-amber-300 px-3.5 py-1.5 text-[11px] font-extrabold text-emerald-950 shadow hover:bg-amber-200 active:scale-95 transition">Install App</button>
+        <button id="installBannerCloseBtn" type="button" aria-label="Dismiss" class="rounded-full px-1.5 py-1 text-xs text-emerald-200/80 hover:text-white">✕</button>
+      </div>
+    </div>
+  </div>
+
+
   <!-- Live Pulsing Alarm Overlay -->
   <div id="alarmBanner" class="alarm-pulsing fixed top-16 left-1/2 z-50 hidden w-[94%] max-w-lg -translate-x-1/2 rounded-3xl border-2 border-amber-300 bg-[#0a3629] p-5 text-white">
     <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
@@ -3020,6 +3038,28 @@
       return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
+    function getAvatarColor(seed) {
+      const palette = ['#047857', '#b45309', '#1d4ed8', '#6d28d9', '#be123c', '#0f766e', '#a16207', '#4338ca'];
+      const s = String(seed || 'M');
+      let h = 0;
+      for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % palette.length;
+      return palette[Math.abs(h) % palette.length];
+    }
+
+    function getInitials(name) {
+      const parts = String(name || 'M').replace(/\(You\)/gi, '').trim().split(/\s+/).filter(Boolean);
+      if (!parts.length) return 'M';
+      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+      return (parts[0][0] + parts[1][0]).toUpperCase();
+    }
+
+    function formatMsgTime(ms) {
+      if (!ms) return '';
+      try {
+        return new Date(ms).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+      } catch (e) { return ''; }
+    }
+
     function openGroupRoom(code) {
       ensureRoomGroupsState();
       const g = state.room.groups.find((x) => x.code === code);
@@ -3046,7 +3086,12 @@
 
       const isGroup = type === 'group';
       if ($('fsChatTitle')) $('fsChatTitle').textContent = fsChatState.title;
-      if ($('fsChatSub')) $('fsChatSub').textContent = isGroup ? `Code: ${targetId} · ⏱ Auto-clears after 1 hour` : '⏱ Messages auto-clear after 1 hour';
+      if ($('fsChatSub')) $('fsChatSub').textContent = isGroup ? `Group · ${targetId} · ⏱ 1h auto-clear` : '⏱ Messages auto-clear after 1 hour';
+      if ($('fsChatHeaderAvatar')) {
+        $('fsChatHeaderAvatar').textContent = getInitials(fsChatState.title);
+        $('fsChatHeaderAvatar').style.background = getAvatarColor(fsChatState.title);
+        $('fsChatHeaderAvatar').style.color = '#fff';
+      }
       if ($('fsGroupInviteBtn')) $('fsGroupInviteBtn').classList.toggle('hidden', !isGroup);
       if ($('fsGroupLeaveBtn')) $('fsGroupLeaveBtn').classList.toggle('hidden', !isGroup);
       if ($('fsGroupTabsBar')) $('fsGroupTabsBar').classList.toggle('hidden', !isGroup);
@@ -3089,19 +3134,37 @@
       const now = Date.now();
       const alive = fsChatState.messages.filter((m) => (Number(m.expiresAtMs) || 0) > now);
       wrap.innerHTML = '';
+
+      // Top encrypted/auto-clear pill inside chat canvas
+      const pill = document.createElement('div');
+      pill.className = 'flex justify-center mb-2';
+      pill.innerHTML = `<span class="inline-flex items-center gap-1 rounded-full bg-amber-100/95 border border-amber-300/60 px-3 py-1 text-[10px] font-semibold text-amber-950 shadow-sm">🔒 ${tUi('autoClearBadge')} · Hasanat &amp; kind reminders only</span>`;
+      wrap.appendChild(pill);
+
       if (!alive.length) {
-        wrap.innerHTML = '<div class="my-10 text-center text-xs text-stone-500">No active messages.<br/><span class="text-[10px]">Messages you send auto-clear after 1 hour.</span></div>';
+        const empty = document.createElement('div');
+        empty.className = 'my-10 text-center text-xs text-stone-600 bg-white/70 rounded-2xl mx-auto max-w-xs px-4 py-5 border border-stone-200/80 shadow-sm';
+        empty.innerHTML = '<div class="text-lg mb-1">🤲</div><div class="font-bold text-emerald-950">Start with Salaam</div><div class="mt-0.5 text-[11px] text-stone-500">Tap a quick chip below or type a kind reminder. Messages disappear after 1 hour.</div>';
+        wrap.appendChild(empty);
         return;
       }
       alive.forEach((m) => {
         const isMe = Boolean(myUid && m.senderUid === myUid);
-        const minsLeft = Math.max(1, Math.ceil(((Number(m.expiresAtMs) || now) - now) / 60000));
+        const expMs = Number(m.expiresAtMs) || now;
+        const sentMs = expMs - 3600000;
+        const minsLeft = Math.max(1, Math.ceil((expMs - now) / 60000));
+        const sName = m.senderName || 'Friend';
+        const sColor = getAvatarColor(m.senderUid || sName);
         const row = document.createElement('div');
-        row.className = `flex ${isMe ? 'justify-end' : 'justify-start'}`;
-        row.innerHTML = `<div class="max-w-[82%] rounded-2xl px-3.5 py-2 shadow-sm ${isMe ? 'bg-[#d9fdd3] text-emerald-950 rounded-tr-sm' : 'bg-white text-stone-900 rounded-tl-sm'}">
-          ${!isMe && fsChatState.type === 'group' ? `<div class="text-[10px] font-bold text-emerald-800 mb-0.5">${escapeHtmlSafe(m.senderName || 'Friend')}</div>` : ''}
-          <div class="text-xs leading-relaxed break-words">${escapeHtmlSafe(m.text)}</div>
-          <div class="mt-1 text-right text-[9px] text-stone-500">clears in ~${minsLeft}m</div>
+        row.className = `flex items-end gap-1.5 ${isMe ? 'justify-end' : 'justify-start'}`;
+        const avatarHtml = (!isMe && fsChatState.type === 'group')
+          ? `<div class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[9px] font-extrabold text-white shadow-sm mb-0.5" style="background:${sColor}">${escapeHtmlSafe(getInitials(sName))}</div>`
+          : '';
+        const tickHtml = isMe ? ' <span class="text-sky-600 font-bold">✓✓</span>' : '';
+        row.innerHTML = `${avatarHtml}<div class="max-w-[80%] rounded-2xl px-3.5 py-2 shadow-sm ${isMe ? 'bg-[#d9fdd3] text-emerald-950 rounded-br-sm border border-emerald-600/15' : 'bg-white text-stone-900 rounded-bl-sm border border-stone-200/80'}">
+          ${!isMe && fsChatState.type === 'group' ? `<div class="text-[10px] font-extrabold mb-0.5" style="color:${sColor}">${escapeHtmlSafe(sName)}</div>` : ''}
+          <div class="text-[13px] leading-snug break-words">${escapeHtmlSafe(m.text)}</div>
+          <div class="mt-1 flex items-center justify-end gap-1.5 text-[9px] text-stone-500"><span>${minsLeft}m left</span><span>·</span><span>${formatMsgTime(sentMs)}</span>${tickHtml}</div>
         </div>`;
         wrap.appendChild(row);
       });
@@ -3213,7 +3276,7 @@
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'w-full flex items-center justify-between gap-2 rounded-2xl border border-emerald-900/15 bg-emerald-50/40 px-3.5 py-3 text-left hover:bg-emerald-50 transition';
-            btn.innerHTML = `<div class="min-w-0"><div class="text-xs font-bold text-emerald-950 truncate">${escapeHtmlSafe(f.name || 'Friend')}</div><div class="text-[10px] text-stone-500">Tap to open 1-hour auto-clearing chat →</div></div><span class="shrink-0 rounded-full bg-emerald-900 px-2.5 py-1 font-mono text-[11px] font-bold text-amber-200">+${Number(f.pts) || 0}</span>`;
+            btn.innerHTML = `<div class="flex items-center gap-2.5 min-w-0"><div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-extrabold text-white shadow-sm" style="background:${getAvatarColor(f.uid || f.name)}">${escapeHtmlSafe(getInitials(f.name || 'Friend'))}</div><div class="min-w-0"><div class="text-xs font-bold text-emerald-950 truncate">${escapeHtmlSafe(f.name || 'Friend')}</div><div class="text-[10px] text-stone-500">Tap to open 1-hour auto-clearing chat →</div></div></div><span class="shrink-0 rounded-full bg-emerald-900 px-2.5 py-1 font-mono text-[11px] font-bold text-amber-200">+${Number(f.pts) || 0}</span>`;
             btn.addEventListener('click', () => openFullScreenChat('direct', f.uid, f.name || 'Friend', f.pts || 0));
             sfList.appendChild(btn);
           });
@@ -3453,6 +3516,51 @@
           if (!txt) return;
           inp.value = '';
           if (typeof window._sendFsChatMessage === 'function') await window._sendFsChatMessage(txt);
+        });
+      }
+      if ($('fsQuickReplies')) {
+        $('fsQuickReplies').querySelectorAll('[data-qmsg]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const txt = btn.getAttribute('data-qmsg') || '';
+            if (txt && typeof window._sendFsChatMessage === 'function') await window._sendFsChatMessage(txt);
+          });
+        });
+      }
+
+      // Smart Install App Banner on every shared link (?invite=, ?room=, ?ref=, ?pair=)
+      let _deferredInstallPrompt = null;
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        _deferredInstallPrompt = e;
+        if ($('installLinkBanner') && !isStandaloneInstalled()) $('installLinkBanner').classList.remove('hidden');
+      });
+      function isStandaloneInstalled() {
+        return Boolean(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+      }
+      try {
+        const lp = new URLSearchParams(window.location.search);
+        const openedViaLink = Boolean(lp.get('invite') || lp.get('room') || lp.get('ref') || lp.get('pair'));
+        if (openedViaLink && !isStandaloneInstalled() && $('installLinkBanner')) {
+          $('installLinkBanner').classList.remove('hidden');
+        }
+      } catch (e) {}
+      if ($('installBannerBtn')) {
+        $('installBannerBtn').addEventListener('click', async () => {
+          if (_deferredInstallPrompt) {
+            try {
+              _deferredInstallPrompt.prompt();
+              await _deferredInstallPrompt.userChoice;
+              _deferredInstallPrompt = null;
+              if ($('installLinkBanner')) $('installLinkBanner').classList.add('hidden');
+              return;
+            } catch (e) {}
+          }
+          if ($('openDownloadAppBtn')) $('openDownloadAppBtn').click();
+        });
+      }
+      if ($('installBannerCloseBtn')) {
+        $('installBannerCloseBtn').addEventListener('click', () => {
+          if ($('installLinkBanner')) $('installLinkBanner').classList.add('hidden');
         });
       }
       if ($('simRippleBtn')) {
@@ -4449,9 +4557,12 @@
           try {
             const cred = await firebase.auth().signInWithEmailAndPassword(email, pass);
             uid = cred.user.uid;
+            resolveBestDisplayName(cred.user);
             updateAccountUI(cred.user);
             await loadPrivateAccountState(cred.user);
+            resolveBestDisplayName(cred.user);
             if (window._attachFirebaseListeners) window._attachFirebaseListeners();
+            if (window._syncHasanatToFirebase) window._syncHasanatToFirebase(0, '');
           } catch (err) {
             showToast((err && err.message) ? err.message.replace('Firebase: ', '') : 'Sign-in failed.');
           }
@@ -4475,12 +4586,12 @@
           try {
             const cred = await firebase.auth().signInWithPopup(provider);
             uid = cred.user.uid;
-            if (cred.user.displayName && !state.profile.name) {
-              state.profile.name = cred.user.displayName.split(' ')[0];
-            }
+            resolveBestDisplayName(cred.user);
             updateAccountUI(cred.user);
             await loadPrivateAccountState(cred.user);
+            resolveBestDisplayName(cred.user);
             if (window._attachFirebaseListeners) window._attachFirebaseListeners();
+            if (window._syncHasanatToFirebase) window._syncHasanatToFirebase(0, '');
             showToast('Signed in with Google!');
           } catch (err) {
             if (err && (err.code === 'auth/popup-blocked' || err.code === 'auth/popup-closed-by-user')) {
@@ -4518,9 +4629,31 @@
         });
       }
 
+      function resolveBestDisplayName(authUser) {
+        const pName = (state.profile && state.profile.name) ? String(state.profile.name).trim() : '';
+        if (pName && pName.toLowerCase() !== 'friend') return pName;
+        const u = authUser || (typeof firebase !== 'undefined' && firebase.auth ? firebase.auth().currentUser : null);
+        if (u && u.displayName && String(u.displayName).trim()) {
+          const dn = String(u.displayName).trim();
+          state.profile.name = dn;
+          try { saveState(); } catch (e) {}
+          return dn;
+        }
+        if (u && u.email && String(u.email).includes('@')) {
+          const prefix = String(u.email).split('@')[0].replace(/[._-]+/g, ' ').trim();
+          if (prefix) {
+            const cap = prefix.replace(/\b\w/g, (c) => c.toUpperCase());
+            state.profile.name = cap;
+            try { saveState(); } catch (e) {}
+            return cap;
+          }
+        }
+        return pName || 'Friend';
+      }
+
       window._syncHasanatToFirebase = function (deltaPts, deedTitle) {
         if (!db || !uid) return;
-        const myName = (state.profile && state.profile.name) ? state.profile.name : 'Friend';
+        const myName = resolveBestDisplayName();
         const myHasanat = getTotals().good; // ONLY Hasanat! Never Sayyi'at!
         const roomCode = (state.room && state.room.code) ? state.room.code.toUpperCase() : '';
         const pairCode = (state.room && state.room.single && state.room.single.code) ? state.room.single.code.toUpperCase() : '';
@@ -4738,7 +4871,7 @@
         }, () => {});
 
         // Sync permanent invite profile & listen to everyone who joined via ?invite=MYCODE
-        const myName = (state.profile && state.profile.name) ? state.profile.name : 'Friend';
+        const myName = resolveBestDisplayName();
         const myHasanat = getTotals().good;
         window._connectedSingleFriends = window._connectedSingleFriends || [];
         const friendMap = new Map();
@@ -4826,7 +4959,7 @@
           showToast('Connect online to send disappearing messages.');
           return;
         }
-        const myName = (state.profile && state.profile.name) ? state.profile.name : 'Friend';
+        const myName = resolveBestDisplayName();
         try {
           await activeChatColRef.add({
             senderUid: uid,
@@ -4843,49 +4976,61 @@
 </script>
 
   <!-- FULL-SCREEN WHATSAPP-STYLE GROUP / 1-ON-1 CHAT OVERLAY -->
-  <div id="fullScreenChatModal" class="fixed inset-0 z-[70] hidden flex flex-col bg-[#efeae2]">
+  <div id="fullScreenChatModal" class="fixed inset-0 z-[70] hidden flex flex-col bg-[#ebe5dc]">
     <!-- Top Header Bar -->
-    <div class="flex items-center justify-between gap-2 bg-[#06241c] px-3 py-3 text-white shadow-md shrink-0">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <button id="fsChatBackBtn" type="button" class="shrink-0 rounded-xl border border-amber-300/30 bg-emerald-900/90 px-2.5 py-1.5 text-xs font-bold text-amber-100 hover:bg-emerald-800">← Back</button>
+    <div class="flex items-center justify-between gap-2 bg-gradient-to-r from-[#052019] via-[#073126] to-[#052019] px-3 py-2.5 text-white shadow-lg shrink-0 border-b border-amber-300/20">
+      <div class="flex items-center gap-2 min-w-0">
+        <button id="fsChatBackBtn" type="button" aria-label="Back" class="shrink-0 flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-amber-100 hover:bg-white/20 transition text-sm font-bold">←</button>
+        <div id="fsChatHeaderAvatar" class="shrink-0 flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-amber-300 to-emerald-400 text-xs font-extrabold text-emerald-950 shadow-inner">M</div>
         <div class="min-w-0">
-          <div id="fsChatTitle" class="truncate text-sm font-bold text-amber-200">Chat</div>
-          <div id="fsChatSub" class="truncate text-[10px] text-emerald-200/90">⏱ Messages auto-clear after 1 hour</div>
+          <div id="fsChatTitle" class="truncate text-sm font-bold text-amber-100 leading-tight">Chat</div>
+          <div id="fsChatSub" class="truncate text-[10px] text-emerald-200/90 leading-tight">⏱ Auto-clears after 1 hour</div>
         </div>
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
-        <span id="fsChatPartnerPts" class="hidden rounded-full bg-emerald-800 px-2.5 py-1 font-mono text-[10px] font-bold text-amber-200">+0</span>
-        <button id="fsGroupInviteBtn" type="button" class="hidden rounded-xl bg-amber-400 px-2.5 py-1.5 text-[11px] font-bold text-emerald-950 hover:bg-amber-300">Invite</button>
-        <button id="fsGroupLeaveBtn" type="button" class="hidden rounded-xl border border-rose-300/60 bg-rose-900/50 px-2.5 py-1.5 text-[11px] font-bold text-rose-100 hover:bg-rose-800">Leave</button>
+        <span id="fsChatPartnerPts" class="hidden rounded-full border border-amber-300/30 bg-emerald-900/90 px-2.5 py-1 font-mono text-[10px] font-bold text-amber-200">+0</span>
+        <button id="fsGroupInviteBtn" type="button" class="hidden rounded-full bg-amber-300 px-3 py-1.5 text-[11px] font-bold text-emerald-950 shadow hover:bg-amber-200 transition">Invite</button>
+        <button id="fsGroupLeaveBtn" type="button" class="hidden rounded-full border border-rose-300/50 bg-rose-900/60 px-2.5 py-1.5 text-[11px] font-bold text-rose-100 hover:bg-rose-800 transition">Leave</button>
       </div>
     </div>
 
     <!-- Group Mode Sub-Tabs (Chat / Members) -->
-    <div id="fsGroupTabsBar" class="hidden grid grid-cols-2 bg-[#0a3629] text-xs font-bold text-emerald-100 shrink-0 border-t border-amber-300/15">
-      <button id="fsTabChatBtn" type="button" class="border-b-2 border-amber-300 py-2.5 text-amber-200">Chat</button>
-      <button id="fsTabMembersBtn" type="button" class="border-b-2 border-transparent py-2.5 text-emerald-200/80 hover:text-white">Members</button>
+    <div id="fsGroupTabsBar" class="hidden grid grid-cols-2 bg-[#0a3629] text-xs font-bold text-emerald-100 shrink-0 border-b border-amber-300/15 shadow-sm">
+      <button id="fsTabChatBtn" type="button" class="border-b-2 border-amber-300 py-2.5 text-amber-200 tracking-wide">Chat</button>
+      <button id="fsTabMembersBtn" type="button" class="border-b-2 border-transparent py-2.5 text-emerald-200/75 hover:text-white tracking-wide">Members</button>
     </div>
 
     <!-- Chat Pane -->
     <div id="fsChatPane" class="flex-1 flex flex-col min-h-0">
-      <div class="bg-amber-50 border-b border-amber-200 px-3 py-1.5 text-center text-[10px] font-semibold text-amber-900 shrink-0">
-        🔒 <span id="fsAutoClearNotice">Messages auto-clear after 1 hour · Hasanat &amp; kind reminders only</span>
+      <!-- Subtle Islamic geometric wallpaper -->
+      <div id="fsMessagesList" class="flex-1 overflow-y-auto px-3 py-3 space-y-2.5" style="background-color:#ebe5dc;background-image:radial-gradient(rgba(6,78,59,0.065) 1px,transparent 1px),radial-gradient(rgba(180,130,30,0.05) 1px,transparent 1px);background-size:24px 24px;background-position:0 0,12px 12px;"></div>
+
+      <!-- Quick-Tap Islamic Replies -->
+      <div id="fsQuickReplies" class="flex items-center gap-1.5 overflow-x-auto bg-[#f4f1ea] px-3 py-1.5 border-t border-stone-200/80 shrink-0">
+        <button type="button" data-qmsg="Assalamu Alaikum! 🌙" class="shrink-0 rounded-full border border-emerald-800/20 bg-white px-2.5 py-1 text-[10px] font-semibold text-emerald-950 hover:bg-emerald-50">Assalamu Alaikum 🌙</button>
+        <button type="button" data-qmsg="Did you pray? 🕌" class="shrink-0 rounded-full border border-emerald-800/20 bg-white px-2.5 py-1 text-[10px] font-semibold text-emerald-950 hover:bg-emerald-50">Did you pray? 🕌</button>
+        <button type="button" data-qmsg="JazakAllah Khair 🤲" class="shrink-0 rounded-full border border-emerald-800/20 bg-white px-2.5 py-1 text-[10px] font-semibold text-emerald-950 hover:bg-emerald-50">JazakAllah Khair 🤲</button>
+        <button type="button" data-qmsg="MashaAllah! Keep going" class="shrink-0 rounded-full border border-emerald-800/20 bg-white px-2.5 py-1 text-[10px] font-semibold text-emerald-950 hover:bg-emerald-50">MashaAllah ✨</button>
+        <button type="button" data-qmsg="Ameen ya Rabb 🤲" class="shrink-0 rounded-full border border-emerald-800/20 bg-white px-2.5 py-1 text-[10px] font-semibold text-emerald-950 hover:bg-emerald-50">Ameen 🤲</button>
       </div>
-      <div id="fsMessagesList" class="flex-1 overflow-y-auto px-3 py-3 space-y-2"></div>
-      <form id="fsChatForm" class="flex items-center gap-2 bg-[#f0f2f5] border-t border-stone-300 px-3 py-2.5 shrink-0">
-        <input id="fsChatInput" type="text" maxlength="500" autocomplete="off" placeholder="Write a kind message or reminder…" class="flex-1 rounded-full border border-stone-300 bg-white px-4 py-2 text-xs text-stone-900 focus:border-emerald-700 focus:outline-none" />
-        <button id="fsChatSendBtn" type="submit" class="shrink-0 rounded-full bg-emerald-900 px-4 py-2 text-xs font-bold text-amber-200 hover:bg-emerald-800">Send</button>
+
+      <!-- Composer Bar -->
+      <form id="fsChatForm" class="flex items-center gap-2 bg-[#f0f2f5] border-t border-stone-300/80 px-2.5 py-2 shrink-0" style="padding-bottom: max(0.5rem, env(safe-area-inset-bottom));">
+        <input id="fsChatInput" type="text" maxlength="500" autocomplete="off" placeholder="Write a kind message or reminder…" class="flex-1 rounded-full border border-stone-300 bg-white px-4 py-2.5 text-xs text-stone-900 shadow-inner focus:border-emerald-700 focus:outline-none" />
+        <button id="fsChatSendBtn" type="submit" aria-label="Send message" class="shrink-0 flex h-10 w-10 items-center justify-center rounded-full bg-emerald-900 text-amber-200 shadow-md hover:bg-emerald-800 active:scale-95 transition">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+        </button>
       </form>
     </div>
 
     <!-- Group Members & Challenges Pane -->
     <div id="fsMembersPane" class="hidden flex-1 overflow-y-auto bg-[#f6f3ea] p-4 space-y-3">
-      <div id="fsGroupInviteCard" class="rounded-2xl border border-emerald-700/25 bg-emerald-50 p-3 flex flex-wrap items-center justify-between gap-2">
+      <div id="fsGroupInviteCard" class="rounded-2xl border border-emerald-700/25 bg-gradient-to-r from-emerald-50 to-amber-50/60 p-3.5 flex flex-wrap items-center justify-between gap-2 shadow-sm">
         <div class="min-w-0">
           <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-800">Group Invite Link (Unique to This Group)</div>
           <div id="fsGroupCodeDisplay" class="truncate font-mono text-xs font-bold text-emerald-950">Code: —</div>
         </div>
-        <button id="fsCopyGroupLinkBtn" type="button" class="rounded-xl bg-emerald-900 px-3 py-1.5 text-[11px] font-bold text-amber-200 hover:bg-emerald-800">Copy Group Link</button>
+        <button id="fsCopyGroupLinkBtn" type="button" class="rounded-full bg-emerald-900 px-3.5 py-1.5 text-[11px] font-bold text-amber-200 hover:bg-emerald-800 shadow-sm">Copy Group Link</button>
       </div>
       <div id="fsPendingSelfBanner" class="hidden rounded-2xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950">
         <strong>Waiting for Admin Approval:</strong> Once the Group Admin approves you, you will appear on the live leaderboard and chat.
@@ -4897,12 +5042,12 @@
         </div>
         <div id="fsPendingRequestsList" class="mt-2 space-y-1.5"></div>
       </div>
-      <div class="rounded-2xl border border-emerald-900/15 bg-white p-3.5">
+      <div class="rounded-2xl border border-emerald-900/15 bg-white p-3.5 shadow-sm">
         <h4 class="text-xs font-bold text-emerald-950">Members &amp; Leaderboard (Hasanat Only)</h4>
         <p id="fsRoleNote" class="text-[10px] text-stone-500 mt-0.5">Approved members appear live.</p>
         <div id="fsMembersList" class="mt-2.5 space-y-2"></div>
       </div>
-      <div class="rounded-2xl border border-emerald-900/15 bg-white p-3.5">
+      <div class="rounded-2xl border border-emerald-900/15 bg-white p-3.5 shadow-sm">
         <h4 class="text-xs font-bold text-emerald-950">Shared Daily Challenge</h4>
         <div id="fsChallengesList" class="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2"></div>
       </div>
