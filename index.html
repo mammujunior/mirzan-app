@@ -80,12 +80,12 @@
 </head>
 <body class="islamic-pattern antialiased">
 
-  <!-- Opening Splash Screen: Mirzan App designed by Mammu Jr -->
+  <!-- Opening Splash Screen: Mizan App designed by Mammu Jr -->
   <div id="appSplashOverlay" class="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#061d17] islamic-pattern px-6 text-center transition-opacity duration-500">
     <div class="max-w-sm w-full flex flex-col items-center">
       <!-- Custom SVG Logo Emblem -->
       <div class="flex h-24 w-24 items-center justify-center rounded-3xl border-2 border-amber-300/60 bg-gradient-to-br from-emerald-900 to-[#0a2f25] shadow-2xl shadow-amber-900/30">
-        <svg class="h-14 w-14 text-amber-300" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-label="Mirzan App Logo">
+        <svg class="h-14 w-14 text-amber-300" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-label="Mizan App Logo">
           <!-- Crescent moon top accent -->
           <path d="M40 10a7 7 0 1 1-7 10 8.5 8.5 0 0 0 7-10z" fill="currentColor" stroke="none" opacity="0.9"/>
           <!-- Central Mizan Scales -->
@@ -98,7 +98,7 @@
         </svg>
       </div>
 
-      <h1 class="serif-display mt-5 text-3xl font-bold tracking-wide text-amber-200 sm:text-4xl">Mirzan App</h1>
+      <h1 class="serif-display mt-5 text-3xl font-bold tracking-wide text-amber-200 sm:text-4xl">Mizan App</h1>
       <p class="mt-1.5 text-xs font-semibold uppercase tracking-[0.22em] text-emerald-200/90">designed by Mammu Jr</p>
       <p class="mt-3 text-xs text-emerald-100/70">100% Free Islamic Daily Companion · Path to Jannah</p>
 
@@ -117,7 +117,7 @@
     <div class="card-light w-full max-w-md rounded-3xl p-5 sm:p-6 shadow-2xl border border-amber-400/35">
       <div class="flex items-start justify-between gap-2">
         <div>
-          <span class="inline-block rounded-full bg-emerald-100 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-900">Mirzan App · Welcome</span>
+          <span class="inline-block rounded-full bg-emerald-100 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-900">Mizan App · Welcome</span>
           <h2 class="serif-display mt-1 text-xl font-bold text-emerald-950">Update Your Profile</h2>
           <p class="mt-0.5 text-xs text-stone-600">Personalize your daily Islamic guidance, alarms, and bad-habit accountability.</p>
         </div>
@@ -1804,8 +1804,8 @@
       const refCode = (includeRoom ? (state.room.code || 'JANNAH1') : ((state.room.single && state.room.single.code) || state.room.code || 'JANNAH1')).toUpperCase();
       const liveUrl = `https://mammujunior.github.io/mirzan-app/?ref=${encodeURIComponent(refCode)}`;
       const msg = includeRoom
-        ? `Join my free Islamic Good-Deeds Circle "${state.room.name}" (Room Code: ${state.room.code}) in Mirzan App! My Hasanat today: +${t.good}. Open: ${liveUrl}`
-        : `Check out Mirzan App (designed by Mammu Jr) — 100% free Islamic daily companion with Namaz, Sunnah, real Azan, full 114-Surah Quran, Dhikr & Tawbah. My Hasanat today: +${t.good}. Open: ${liveUrl}`;
+        ? `Join my free Islamic Good-Deeds Circle "${state.room.name}" (Room Code: ${state.room.code}) in Mizan App! My Hasanat today: +${t.good}. Open: ${liveUrl}`
+        : `Check out Mizan App (designed by Mammu Jr) — 100% free Islamic daily companion with Namaz, Sunnah, real Azan, full 114-Surah Quran, Dhikr & Tawbah. My Hasanat today: +${t.good}. Open: ${liveUrl}`;
       const rewardKind = includeRoom ? 'group_invite' : 'app_share';
       const rewardLabel = includeRoom ? `Invited friends to "${state.room.name}"` : 'Shared Mizan: Live (free app)';
       const onDone = (fallbackText) => {
@@ -2171,7 +2171,7 @@
         const s = state.room.single || { name: 'Friend', code: 'BUDDY1' };
         const pCode = (s.code || 'BUDDY1').toUpperCase();
         const pairUrl = `https://mammujunior.github.io/mirzan-app/?ref=${encodeURIComponent(pCode)}&pair=${encodeURIComponent(pCode)}`;
-        const msg = `Assalamu Alaikum! Join me 1-on-1 on Mirzan App (100% free Islamic companion). Pair Code: ${pCode} — let's keep each other consistent on Salah & good deeds! Open: ${pairUrl}`;
+        const msg = `Assalamu Alaikum! Join me 1-on-1 on Mizan App (100% free Islamic companion). Pair Code: ${pCode} — let's keep each other consistent on Salah & good deeds! Open: ${pairUrl}`;
         const onSingleDone = (txt) => {
           const rewarded = awardShareHasanat('single_invite', `Invited ${s.name || 'a friend'} 1-on-1`);
           showToast(rewarded ? `${txt} (+10 Hasanat!)` : txt);
@@ -2233,7 +2233,7 @@
       window._mizanTimer = setInterval(updateClock, 1000);
       updateClock();
 
-      // Opening Splash ("Mirzan App designed by Mammu Jr") -> Update Profile Popup
+      // Opening Splash ("Mizan App designed by Mammu Jr") -> Update Profile Popup
       const splash = $('appSplashOverlay');
       const wpModal = $('welcomeProfileModal');
       let splashDismissed = false;
