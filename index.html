@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Mizan App — designed by Mammu Jr</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <style>
@@ -70,6 +70,7 @@
     .toast-enter { animation: toastUp 0.24s ease both; }
     @keyframes toastUp { from { opacity: 0; transform: translate(-50%, 14px); } to { opacity: 1; transform: translate(-50%, 0); } }
     .tasbih-btn:active { transform: scale(0.95); }
+      html, body, button, a, label, [role="button"], .nav-btn { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
   </style>
 <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#061d17" />
@@ -5161,5 +5162,20 @@
     </div>
   </div>
 
+  <script>
+    (function () {
+      let lastTouchEnd = 0;
+      document.addEventListener('touchend', function (e) {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+        if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+        const now = Date.now();
+        if (now - lastTouchEnd <= 300) {
+          e.preventDefault();
+        }
+        lastTouchEnd = now;
+      }, { passive: false });
+      document.addEventListener('gesturestart', function (e) { e.preventDefault(); }, { passive: false });
+    })();
+  </script>
 </body>
 </html>
