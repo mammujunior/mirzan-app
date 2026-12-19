@@ -112,6 +112,38 @@
     </div>
   </div>
 
+  <!-- One-Time Update Modal for Existing Users Missing New Profile Fields (Gender & DOB) -->
+  <div id="profileUpgradeModal" class="fixed inset-0 z-[92] hidden items-center justify-center bg-black/70 backdrop-blur-sm p-3 sm:p-4">
+    <div class="card-light w-full max-w-md rounded-3xl p-5 sm:p-6 shadow-2xl border border-amber-400/35">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <span class="inline-block rounded-full bg-emerald-100 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-900">Mizan App · New Update</span>
+          <h2 class="serif-display mt-1 text-xl font-bold text-emerald-950">Quick Profile Update</h2>
+          <p class="mt-0.5 text-xs text-stone-600">We added tailored guidance based on your gender and age. Please fill in these missing details — kept 100% private on your device.</p>
+        </div>
+        <button id="closeUpgradeModalBtn" type="button" aria-label="Close" class="rounded-lg px-2 py-1 text-sm font-bold text-stone-500 hover:bg-stone-200/70">✕</button>
+      </div>
+      <form id="profileUpgradeForm" class="mt-4 space-y-3">
+        <div id="upgGenderWrap">
+          <label for="upgGender" class="block text-[11px] font-semibold text-stone-700 mb-1">Gender</label>
+          <select id="upgGender" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs text-stone-900">
+            <option value="">Select Gender</option>
+            <option value="male">Male</option>
+            <option value="female">Female</option>
+          </select>
+        </div>
+        <div id="upgDobWrap">
+          <label for="upgDob" class="block text-[11px] font-semibold text-stone-700 mb-1">Date of Birth</label>
+          <input id="upgDob" type="date" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs text-stone-900" />
+        </div>
+        <div class="pt-2 flex items-center justify-end gap-2">
+          <button id="skipUpgradeModalBtn" type="button" class="rounded-xl border border-stone-300 bg-white px-4 py-2 text-xs font-semibold text-stone-700 hover:bg-stone-100 transition">Later</button>
+          <button type="submit" class="rounded-xl bg-emerald-900 px-4 py-2 text-xs font-bold text-amber-200 hover:bg-emerald-800 transition">Save &amp; Update</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- One-Time Opening Onboarding Modal: Account Sign-In + Profile + Daily Routine -->
   <div id="welcomeProfileModal" class="fixed inset-0 z-[90] hidden items-center justify-center bg-black/70 backdrop-blur-sm p-3 sm:p-4">
     <div class="card-light w-full max-w-lg max-h-[92vh] overflow-y-auto rounded-3xl p-5 sm:p-6 shadow-2xl border border-amber-400/35">
@@ -149,6 +181,20 @@
         <div>
           <label for="wpName" class="block text-[11px] font-semibold text-stone-700 mb-1">Your Name</label>
           <input id="wpName" type="text" placeholder="e.g., Ameen / Ayesha" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs text-stone-900" />
+        </div>
+        <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+          <div>
+            <label for="wpGender" class="block text-[11px] font-semibold text-stone-700 mb-1">Gender</label>
+            <select id="wpGender" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs text-stone-900">
+              <option value="">Select Gender</option>
+              <option value="male">Male</option>
+              <option value="female">Female</option>
+            </select>
+          </div>
+          <div>
+            <label for="wpDob" class="block text-[11px] font-semibold text-stone-700 mb-1">Date of Birth</label>
+            <input id="wpDob" type="date" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs text-stone-900" />
+          </div>
         </div>
         <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
           <div>
@@ -423,6 +469,9 @@
         <div id="personalGuideCards" class="mt-3 grid grid-cols-1 gap-2.5 md:grid-cols-3"></div>
       </div>
 
+      <!-- First-Page Quick Cycle Control (Shown Privately for Female Users Only) -->
+      <div id="homeCycleQuickCard"></div>
+
       <!-- Prayer Schedule & Azan Picker -->
       <div class="card-light rounded-3xl p-5 sm:p-6">
         <div class="flex flex-wrap items-start justify-between gap-3">
@@ -668,11 +717,34 @@
           </div>
         </div>
 
+        <!-- Condensed Summary Bar (shown after saving profile) -->
+        <div id="profileSummaryBar" class="hidden mt-4 rounded-2xl border border-emerald-700/25 bg-emerald-50/75 p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="space-y-0.5 text-xs text-emerald-950">
+              <div id="profileSummaryLine1" class="font-bold text-sm"></div>
+              <div id="profileSummaryLine2" class="text-[11px] text-stone-700"></div>
+            </div>
+            <button id="editProfileExpandBtn" type="button" class="rounded-xl bg-emerald-900 px-4 py-2 text-xs font-bold text-amber-200 hover:bg-emerald-800 transition">Edit / Update Profile</button>
+          </div>
+        </div>
+
         <form id="profileForm" class="mt-4 space-y-4">
-          <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div>
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-5">
+            <div class="md:col-span-1">
               <label class="block text-[11px] font-semibold text-stone-600 mb-1" for="profName">Your Name</label>
               <input id="profName" type="text" placeholder="e.g., Ameen / Ayesha" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs text-stone-900" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-stone-600 mb-1" for="profGender">Gender</label>
+              <select id="profGender" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-semibold text-emerald-950">
+                <option value="">Select Gender</option>
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-stone-600 mb-1" for="profDob">Date of Birth</label>
+              <input id="profDob" type="date" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs text-stone-900" />
             </div>
             <div>
               <label class="block text-[11px] font-semibold text-stone-600 mb-1" for="profRole">Daily Role / Stage</label>
@@ -729,6 +801,9 @@
           </div>
         </form>
       </div>
+
+      <!-- Private Gender, Cycle & Age-Stage Islamic Support (100% Private / Satr-Safe) -->
+      <div id="genderSupportContainer" class="space-y-4"></div>
 
       <!-- Personalized Islamic Rules Summary for Relationship Status -->
       <div class="card-light rounded-3xl p-5 sm:p-6">
@@ -880,7 +955,10 @@
               <h3 class="text-sm font-bold text-emerald-950">Group Suhbah Circle</h3>
               <p class="text-[11px] text-stone-500">Create a group room for family, masjid friends, or study circles.</p>
             </div>
-            <button id="copyRoomInviteBtn" type="button" class="rounded-xl bg-emerald-900 px-4 py-2 text-xs font-bold text-amber-200 hover:bg-emerald-800 transition">Invite to Group</button>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button id="copyRoomInviteBtn" type="button" class="rounded-xl bg-emerald-900 px-3.5 py-2 text-xs font-bold text-amber-200 hover:bg-emerald-800 transition">Invite to Group</button>
+              <button id="leaveRoomBtn" type="button" class="rounded-xl border border-rose-300 bg-white px-3 py-2 text-xs font-bold text-rose-800 hover:bg-rose-50 transition">Leave Room</button>
+            </div>
           </div>
 
           <!-- Room Setup -->
@@ -910,11 +988,11 @@
           <!-- Circle Members Board -->
           <div class="rounded-2xl border border-amber-500/30 bg-white p-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <h3 class="text-sm font-bold text-emerald-950">Circle Leaderboard</h3>
-              <form id="addFriendForm" class="flex gap-1.5">
-                <input id="addFriendName" type="text" placeholder="Add friend's name…" class="rounded-lg border border-stone-300 px-2.5 py-1 text-xs text-stone-900" />
-                <button type="submit" class="rounded-lg bg-emerald-900 px-3 py-1 text-xs font-bold text-amber-200">+ Add</button>
-              </form>
+              <div>
+                <h3 class="text-sm font-bold text-emerald-950">Circle Leaderboard</h3>
+                <p id="roomRoleNote" class="text-[10px] text-stone-500">Share the Room Code or Invite link — members appear here live as they join.</p>
+              </div>
+              <form id="addFriendForm" class="hidden"></form>
             </div>
             <div id="friendsBoardList" class="mt-3 space-y-2"></div>
           </div>
@@ -1010,6 +1088,7 @@
           <p id="dhikrArabic" class="arabic-text text-3xl font-bold text-emerald-950"></p>
           <p id="dhikrTranslit" class="mt-1 text-sm font-semibold text-amber-800"></p>
           <p id="dhikrMeaning" class="text-xs text-stone-600"></p>
+          <p id="dhikrReward" class="mt-2 max-w-md rounded-xl border border-amber-200 bg-amber-50/80 px-3 py-1.5 text-[11px] font-medium text-amber-950"></p>
           <button id="tasbihTapBtn" type="button" class="tasbih-btn mt-5 flex h-36 w-36 flex-col items-center justify-center rounded-full border-4 border-amber-400 bg-gradient-to-b from-emerald-800 to-emerald-950 text-amber-100 shadow-2xl">
             <span id="tasbihCountNum" class="text-4xl font-bold">0</span>
             <span id="tasbihTargetText" class="text-[11px] uppercase tracking-wider text-emerald-200/90">of 33</span>
@@ -1106,6 +1185,7 @@
       </div>
       <div id="tawbahDeedPreview" class="mt-3 rounded-xl bg-red-50 border border-red-200 p-3 text-xs text-red-950"></div>
       <p class="arabic-text mt-3 text-center text-lg font-bold text-emerald-950">أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْهِ</p>
+      <p class="mt-2 rounded-xl border border-emerald-700/20 bg-emerald-50/80 px-3 py-2 text-center text-[11px] text-emerald-950"><strong>Reward of Sincere Tawbah:</strong> Allah rejoices in a servant who turns back sincerely, forgives the sin, and by His mercy can turn past sins into good deeds (Quran 25:70).</p>
       <div class="mt-3 space-y-2">
         <label class="flex gap-2 rounded-xl border bg-white p-2.5 text-xs"><input type="checkbox" class="tawbah-step accent-emerald-800" /> 1. Stop &amp; admit this was wrong.</label>
         <label class="flex gap-2 rounded-xl border bg-white p-2.5 text-xs"><input type="checkbox" class="tawbah-step accent-emerald-800" /> 2. Sincere regret (<em>Nadam</em>).</label>
@@ -1370,28 +1450,63 @@
     };
 
     const DHIKR_DATA = [
-      { id: 'subhan', label: 'SubhanAllah', arabic: 'سُبْحَانَ اللَّهِ', meaning: 'Glory be to Allah', target: 33, pts: 10 },
-      { id: 'hamd', label: 'Alhamdulillah', arabic: 'الْحَمْدُ لِلَّهِ', meaning: 'All praise is due to Allah', target: 33, pts: 10 },
-      { id: 'akbar', label: 'Allahu Akbar', arabic: 'اللَّهُ أَكْبَرُ', meaning: 'Allah is the Greatest', target: 34, pts: 12 },
-      { id: 'istighfar', label: 'Astaghfirullah', arabic: 'أَسْتَغْفِرُ اللَّهَ', meaning: 'I seek forgiveness from Allah', target: 100, pts: 20 },
-      { id: 'tahlil', label: 'La ilaha illallah', arabic: 'لَا إِلَهَ إِلَّا اللَّهُ', meaning: 'None worthy of worship except Allah', target: 33, pts: 15 },
-      { id: 'bihamdihi', label: 'SubhanAllahi wa bihamdihi', arabic: 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ', meaning: 'Glory and praise be to Allah', target: 33, pts: 15 },
-      { id: 'salawat', label: 'Durood / Salawat', arabic: 'اللَّهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ', meaning: 'Blessings upon Muhammad ﷺ', target: 10, pts: 12 },
-      { id: 'hawqala', label: 'La hawla wa la quwwata', arabic: 'لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ', meaning: 'No power except through Allah', target: 33, pts: 14 },
-      { id: 'hasbun', label: 'Hasbunallahu wa ni’mal wakeel', arabic: 'حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ', meaning: 'Allah is sufficient for us', target: 33, pts: 14 },
-      { id: 'hayyu', label: 'Ya Hayyu Ya Qayyum', arabic: 'يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ', meaning: 'In Your mercy I seek relief', target: 33, pts: 14 }
+      { id: 'subhan', label: 'SubhanAllah', arabic: 'سُبْحَانَ اللَّهِ', meaning: 'Glory be to Allah', target: 33, pts: 10, reward: 'Part of Tasbih Fatimah after Salah; fills the Mizan with light and erases minor sins.' },
+      { id: 'hamd', label: 'Alhamdulillah', arabic: 'الْحَمْدُ لِلَّهِ', meaning: 'All praise is due to Allah', target: 33, pts: 10, reward: 'Fills the scale of good deeds (Muslim); gratitude brings increased blessings.' },
+      { id: 'akbar', label: 'Allahu Akbar', arabic: 'اللَّهُ أَكْبَرُ', meaning: 'Allah is the Greatest', target: 34, pts: 12, reward: 'Completing 33-33-34 after Fard Salah forgives sins even like the foam of the sea (Muslim).' },
+      { id: 'istighfar', label: 'Astaghfirullah', arabic: 'أَسْتَغْفِرُ اللَّهَ', meaning: 'I seek forgiveness from Allah', target: 100, pts: 20, reward: 'Opens relief from distress, widens halal rizq, and erases sins.' },
+      { id: 'tahlil', label: 'La ilaha illallah', arabic: 'لَا إِلَهَ إِلَّا اللَّهُ', meaning: 'None worthy of worship except Allah', target: 33, pts: 15, reward: 'Best form of Dhikr (Tirmidhi); renews Iman and guards the heart.' },
+      { id: 'bihamdihi', label: 'SubhanAllahi wa bihamdihi', arabic: 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ', meaning: 'Glory and praise be to Allah', target: 100, pts: 15, reward: '100× daily erases minor sins even if like the foam of the sea (Bukhari & Muslim).' },
+      { id: 'salawat', label: 'Durood / Salawat', arabic: 'اللَّهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ', meaning: 'Blessings upon Muhammad ﷺ', target: 10, pts: 12, reward: 'For 1 Salawat, Allah sends 10 mercies, erases 10 sins, and raises 10 ranks (Nasa’i).' },
+      { id: 'hawqala', label: 'La hawla wa la quwwata', arabic: 'لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ', meaning: 'No power except through Allah', target: 33, pts: 14, reward: 'A treasure from the treasures of Paradise (Bukhari & Muslim).' },
+      { id: 'hasbun', label: 'Hasbunallahu wa ni’mal wakeel', arabic: 'حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ', meaning: 'Allah is sufficient for us', target: 33, pts: 14, reward: 'Said by Ibrahim (AS) and the Prophet ﷺ during trials; brings calm trust & protection.' },
+      { id: 'hayyu', label: 'Ya Hayyu Ya Qayyum', arabic: 'يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ', meaning: 'In Your mercy I seek relief', target: 33, pts: 14, reward: 'Prophetic refuge in moments of anxiety and hardship; invokes Allah’s direct mercy.' },
+      { id: 'istighfar_azim', label: 'Astaghfirullaha al-Azim', arabic: 'أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْهِ', meaning: 'I seek Allah’s immense forgiveness and repent to Him', target: 33, pts: 15, reward: 'Authentic formula of forgiveness; brings forgiveness even for grave slips with sincerity.' },
+      { id: 'fri_istighfar', label: 'Friday Night Istighfar', arabic: 'أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ الَّذِي لَا إِلَهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ وَأَتُوبُ إِلَيْهِ', meaning: 'Blessed Laylatul Jumu’ah (Thursday after Maghrib) forgiveness', target: 33, pts: 20, reward: 'Highly rewarded on Thursday night & Friday; opens the doors of mercy & acceptance.' },
+      { id: 'fri_salawat', label: 'Friday Night Salawat', arabic: 'اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَىٰ نَبِيِّنَا مُحَمَّدٍ', meaning: 'Abundant Salawat on Friday night & Friday', target: 100, pts: 25, reward: 'Closest people to the Prophet ﷺ on Judgment Day are those who send the most Salawat (Tirmidhi).' },
+      { id: 'subhan_azim', label: 'SubhanAllahil-Azim', arabic: 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ سُبْحَانَ اللَّهِ الْعَظِيمِ', meaning: 'Light on the tongue, heavy on the Mizan', target: 33, pts: 18, reward: 'Two phrases beloved to Ar-Rahman, light on the tongue, heavy on the Mizan (Bukhari).' },
+      { id: 'rabbighfir', label: 'Rabbighfir li wa tub ‘alayya', arabic: 'رَبِّ اغْفِرْ لِي وَتُبْ عَلَيَّ إِنَّكَ أَنْتَ التَّوَّابُ الرَّحِيمُ', meaning: 'My Lord, forgive me and accept my repentance', target: 100, pts: 20, reward: 'The Prophet ﷺ recited this 100× in a single sitting (Abu Dawud & Tirmidhi).' },
+      { id: 'istighfar_parents', label: 'Istighfar for Parents', arabic: 'رَبِّ اغْفِرْ لِي وَلِوَالِدَيَّ', meaning: 'My Lord, forgive me and my parents', target: 33, pts: 16, reward: 'A righteous child’s prayer continuously benefits parents in this life and the next (Muslim).' }
     ];
 
     const DUAS_DATA = [
-      { id: 'sayyidul', category: 'Tawbah', title: 'Sayyidul Istighfar', arabic: 'اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ خَلَقْتَنِي وَأَنَا عَبْدُكَ فَاغْفِرْ لِي', translit: 'Allahumma Anta Rabbi la ilaha illa Anta...', meaning: 'Master supplication for forgiveness.', pts: 12 },
-      { id: 'tawbah_s', category: 'Tawbah', title: 'Prophetic Dua of Tawbah', arabic: 'أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْهِ', translit: 'Astaghfirullaha al-Azim wa atubu ilayh.', meaning: 'I seek Allah’s forgiveness and turn in repentance.', pts: 8 },
-      { id: 'yunus', category: 'Tawbah', title: 'Dua of Prophet Yunus', arabic: 'لَا إِلَٰهَ إِلَّا أَنتَ سُبْحَانَكَ إِنِّي كُنتُ مِنَ الظَّالِمِينَ', translit: 'La ilaha illa Anta, Subhanaka inni kuntu minaz-zalimin.', meaning: 'Glory to You; indeed I was of the wrongdoers.', pts: 7 },
-      { id: 'spouse', category: 'Family', title: 'Dua for Spouse & Children', arabic: 'رَبَّنَا هَبْ لَنَا مِنْ أَزْوَاجِنَا وَذُرِّيَّاتِنَا قُرَّةَ أَعْيُنٍ', translit: 'Rabbana hab lana min azwajina wa dhurriyyatina qurrata a’yun.', meaning: 'Grant us from our spouses and offspring comfort to our eyes.', pts: 7 },
-      { id: 'parents', category: 'Family', title: 'Dua for Parents', arabic: 'رَّبِّ ارْحَمْهُمَا كَمَا رَبَّيَانِي صَغِيرًا', translit: 'Rabbir-hamhuma kama rabbayani saghira.', meaning: 'Have mercy on my parents as they raised me.', pts: 6 },
-      { id: 'wake', category: 'Daily', title: 'Upon Waking Up', arabic: 'الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ', translit: 'Alhamdulillahil-ladhi ahyana ba’da ma amatana...', meaning: 'Praise to Allah who gave us life after sleep.', pts: 6 },
-      { id: 'sleep', category: 'Daily', title: 'Before Sleeping', arabic: 'بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا', translit: 'Bismika Allahumma amutu wa ahya.', meaning: 'In Your name I die and I live.', pts: 6 },
-      { id: 'anxiety', category: 'Protection', title: 'Relief from Worry', arabic: 'اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ', translit: 'Allahumma inni a’udhu bika minal-hammi wal-hazan.', meaning: 'Refuge from anxiety and grief.', pts: 6 },
-      { id: 'jannah_d', category: 'Protection', title: 'Asking for Jannah', arabic: 'اللَّهُمَّ إِنِّي أَسْأَلُكَ الْجَنَّةَ وَأَعُوذُ بِكَ مِنَ النَّارِ', translit: 'Allahumma inni as’alukal-Jannah, wa a’udhu bika minan-Nar.', meaning: 'Ask for Jannah and refuge from Hellfire.', pts: 8 }
+      // TAWBAH & ISTIGHFAR
+      { id: 'sayyidul', category: 'Tawbah', title: 'Sayyidul Istighfar (Full)', arabic: 'اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ', translit: 'Allahumma Anta Rabbi la ilaha illa Anta, khalaqtani wa ana ‘abduka, wa ana ‘ala ‘ahdika wa wa‘dika mastata‘tu, a‘udhu bika min sharri ma sana‘tu, abu’u laka bi-ni‘matika ‘alayya, wa abu’u bi-dhanbi faghfir li fa-innahu la yaghfirudh-dhunuba illa Anta.', meaning: 'The master supplication for seeking forgiveness — acknowledging Allah as Lord, His favors, and our own sins.', reward: 'Whoever recites it with conviction in the morning/evening and dies that day/night enters Jannah (Sahih al-Bukhari).', pts: 25 },
+      { id: 'tawbah_s', category: 'Tawbah', title: 'Prophetic Istighfar (Al-Azim)', arabic: 'أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ الَّذِي لَا إِلَهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ وَأَتُوبُ إِلَيْهِ', translit: 'Astaghfirullaha al-Azim al-ladhi la ilaha illa Huwal-Hayyul-Qayyumu wa atubu ilayh.', meaning: 'I seek forgiveness from Allah the Almighty, the Ever-Living, the Sustainer, and turn to Him in repentance.', reward: 'Forgives sins sincerely, even major lapses of fleeing/weakness (Abu Dawud & Tirmidhi).', pts: 12 },
+      { id: 'yunus', category: 'Tawbah', title: 'Dua of Prophet Yunus (AS)', arabic: 'لَا إِلَٰهَ إِلَّا أَنتَ سُبْحَانَكَ إِنِّي كُنتُ مِنَ الظَّالِمِينَ', translit: 'La ilaha illa Anta, Subhanaka inni kuntu minaz-zalimin.', meaning: 'None has the right to be worshipped except You; glory to You, indeed I was of the wrongdoers.', reward: 'No Muslim calls upon Allah with this Dua in any difficulty except that Allah responds (Tirmidhi).', pts: 12 },
+      { id: 'istighfar_all', category: 'Tawbah', title: 'Istighfar for All Believers', arabic: 'رَبَّنَا اغْفِرْ لِي وَلِوَالِدَيَّ وَلِلْمُؤْمِنِينَ يَوْمَ يَقُومُ الْحِسَابُ', translit: 'Rabbana-ghfir li wa li-walidayya wa lil-mu’minina yawma yaqumul-hisab.', meaning: 'Our Lord, forgive me, my parents, and the believers on the Day the account is established.', reward: 'Asking forgiveness for believers earns a good deed for every believing man and woman (Tabarani).', pts: 15 },
+      { id: 'istighfar_all_sins', category: 'Tawbah', title: 'Forgiveness for Known & Hidden Sins', arabic: 'اللَّهُمَّ اغْفِرْ لِي ذَنْبِي كُلَّهُ دِقَّهُ وَجِلَّهُ وَأَوَّلَهُ وَآخِرَهُ وَعَلَانِيَتَهُ وَسِرَّهُ', translit: 'Allahumma-ghfir li dhanbi kullahu, diqqahu wa jillahu, wa awwalahu wa akhirahu, wa ‘alaniyatahu wa sirrahu.', meaning: 'O Allah, forgive all my sins — small and great, first and last, open and secret.', reward: 'Recited by the Prophet ﷺ in prostration (Sujud); covers every slip we forget (Muslim).', pts: 12 },
+
+      // SALAWAT (IBRAHIMIYYAH, NARIYAH, FATIH, MUNJIYAH, TIBBIYYAH)
+      { id: 'ibrahimiyyah', category: 'Salawat', title: 'Salawat Ibrahimiyyah (Durood Ibrahim — Full)', arabic: 'اللَّهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ وَعَلَىٰ آلِ مُحَمَّدٍ كَمَا صَلَّيْتَ عَلَىٰ إِبْرَاهِيمَ وَعَلَىٰ آلِ إِبْرَاهِيمَ إِنَّكَ حَمِيدٌ مَجِيدٌ، اللَّهُمَّ بَارِكْ عَلَىٰ مُحَمَّدٍ وَعَلَىٰ آلِ مُحَمَّدٍ كَمَا بَارَكْتَ عَلَىٰ إِبْرَاهِيمَ وَعَلَىٰ آلِ إِبْرَاهِيمَ إِنَّكَ حَمِيدٌ مَجِيدٌ', translit: 'Allahumma salli ‘ala Muhammadin wa ‘ala ali Muhammad, kama sallayta ‘ala Ibrahima wa ‘ala ali Ibrahim, innaka Hamidum-Majid. Allahumma barik ‘ala Muhammadin wa ‘ala ali Muhammad, kama barakta ‘ala Ibrahima wa ‘ala ali Ibrahim, innaka Hamidum-Majid.', meaning: 'The authentic complete Salawat taught by the Prophet ﷺ for Salah and daily remembrance.', reward: 'Most authentic Salawat (Bukhari & Muslim). Each recitation brings 10 mercies, erases 10 sins, and raises 10 ranks.', pts: 20 },
+      { id: 'nariyah', category: 'Salawat', title: 'Salat al-Nariyah (Tafrijiyyah — Full)', arabic: 'اللَّهُمَّ صَلِّ صَلَاةً كَامِلَةً وَسَلِّمْ سَلَامًا تَامًّا عَلَىٰ سَيِّدِنَا مُحَمَّدِنِ الَّذِي تَنْحَلُّ بِهِ الْعُقَدُ، وَتَنْفَرِجُ بِهِ الْكُرَبُ، وَتُقْضَىٰ بِهِ الْحَوَائِجُ، وَتُنَالُ بِهِ الرَّغَائِبُ وَحُسْنُ الْخَوَاتِمِ، وَيُسْتَسْقَى الْغَمَامُ بِوَجْهِهِ الْكَرِيمِ، وَعَلَىٰ آلِهِ وَصَحْبِهِ فِي كُلِّ لَمْحَةٍ وَنَفَسٍ بِعَدَدِ كُلِّ مَعْلُومٍ لَكَ', translit: 'Allahumma salli salatan kamilatan wa sallim salaman tamman ‘ala Sayyidina Muhammadinil-ladhi tanhallu bihil-‘uqadu wa tanfariju bihil-kurabu wa tuqda bihil-hawa’iju wa tunalu bihir-ragha’ibu wa husnul-khawatimi wa yustasqal-ghamamu bi-wajhihil-karimi wa ‘ala alihi wa sahbihi fi kulli lamhatin wa nafasin bi-‘adadi kulli ma‘lumin lak.', meaning: 'Well-known Salawat asking Allah for complete blessings upon Prophet Muhammad ﷺ and relief from distress.', reward: 'Reward is for sending Salawat (10 mercies per recitation). Note: specific fixed-count claims (like 4444×) are pious custom, not from Sahih hadith.', pts: 18 },
+      { id: 'fatih', category: 'Salawat', title: 'Salat al-Fatih (Full)', arabic: 'اللَّهُمَّ صَلِّ عَلَىٰ سَيِّدِنَا مُحَمَّدٍ الْفَاتِحِ لِمَا أُغْلِقَ وَالْخَاتِمِ لِمَا سَبَقَ نَاصِرِ الْحَقِّ بِالْحَقِّ وَالْهَادِي إِلَىٰ صِرَاطِكَ الْمُسْتَقِيمِ وَعَلَىٰ آلِهِ حَقَّ قَدْرِهِ وَمِقْدَارِهِ الْعَظِيمِ', translit: 'Allahumma salli ‘ala Sayyidina Muhammadinil-fatihi lima ughliqa wal-khatimi lima sabaqa, nasiril-haqqi bil-haqqi, wal-hadi ila siratikal-mustaqim, wa ‘ala alihi haqqa qadrihi wa miqdarihil-‘azim.', meaning: 'Blessings upon the opener of what was closed, seal of the prophets, champion of truth, and guide to the straight path.', reward: 'General reward of sending Salawat upon the Prophet ﷺ (10 mercies per recitation). Authentic Sunnah Salawat Ibrahimiyyah remains best.', pts: 15 },
+      { id: 'munjiyah', category: 'Salawat', title: 'Salat al-Munjiyah / Tunajjina (Full)', arabic: 'اللَّهُمَّ صَلِّ عَلَىٰ سَيِّدِنَا مُحَمَّدٍ صَلَاةً تُنْجِينَا بِهَا مِنْ جَمِيعِ الْأَهْوَالِ وَالْآفَاتِ، وَتَقْضِي لَنَا بِهَا جَمِيعَ الْحَاجَاتِ، وَتُطَهِّرُنَا بِهَا مِنْ جَمِيعِ السَّيِّئَاتِ، وَتَرْفَعُنَا بِهَا عِنْدَكَ أَعْلَى الدَّرَجَاتِ، وَتُبَلِّغُنَا بِهَا أَقْصَى الْغَايَاتِ مِنْ جَمِيعِ الْخَيْرَاتِ فِي الْحَيَاةِ وَبَعْدَ الْمَمَاتِ', translit: 'Allahumma salli ‘ala Sayyidina Muhammadin salatan tunajjina biha min jami‘il-ahwali wal-afat, wa taqdi lana biha jami‘al-hajat, wa tutahhiruna biha min jami‘is-sayyi’at, wa tarfa‘una biha ‘indaka a‘lad-darajat, wa tuballighuna biha aqsal-ghayati min jami‘il-khayrati fil-hayati wa ba‘dal-mamat.', meaning: 'Traditional Salawat of deliverance — asking Allah for safety from fears, fulfillment of needs, and purification from sins.', reward: 'Carries the general reward of sending Salawat (10 mercies, 10 sins erased) as a heartfelt supplication.', pts: 15 },
+      { id: 'tibbiyyah', category: 'Salawat', title: 'Salat al-Tibbiyyah (Shifa / Healing)', arabic: 'اللَّهُمَّ صَلِّ عَلَىٰ سَيِّدِنَا مُحَمَّدٍ طِبِّ الْقُلُوبِ وَدَوَائِهَا، وَعَافِيَةِ الْأَبْدَانِ وَشِفَائِهَا، وَنُورِ الْأَبْصَارِ وَضِيَائِهَا، وَعَلَىٰ آلِهِ وَصَحْبِهِ وَسَلِّمْ', translit: 'Allahumma salli ‘ala Sayyidina Muhammadin tibbil-qulubi wa dawa’iha, wa ‘afiyatil-abdani wa shifa’iha, wa nuril-absari wa diya’iha, wa ‘ala alihi wa sahbihi wa sallim.', meaning: 'Blessings upon the Prophet ﷺ whose guidance is healing for hearts, wellness for bodies, and light for eyes.', reward: 'Carries the general reward of Salawat while remembering Allah as the ultimate Healer (Ash-Shafi).', pts: 14 },
+
+      // FRIDAY NIGHT (LAYLATUL JUMU'AH — AFTER THURSDAY MAGHRIB)
+      { id: 'fri_istighfar_dua', category: 'Friday Night', title: 'Friday Night Istighfar (After Thursday Maghrib)', arabic: 'أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ الَّذِي لَا إِلَهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ وَأَتُوبُ إِلَيْهِ', translit: 'Astaghfirullaha al-Azim al-ladhi la ilaha illa Huwal-Hayyul-Qayyumu wa atubu ilayh.', meaning: 'Recite abundantly from Thursday Maghrib through Friday night (Laylatul Jumu’ah).', reward: 'Blessed window of forgiveness & mercy leading into Jumu’ah; opens doors of acceptance.', pts: 18 },
+      { id: 'fri_salawat_short', category: 'Friday Night', title: 'Friday Salawat (100× Target)', arabic: 'اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَىٰ نَبِيِّنَا مُحَمَّدٍ', translit: 'Allahumma salli wa sallim ‘ala Nabiyyina Muhammad.', meaning: 'Easy, authentic Salawat to repeat abundantly on Thursday night & Friday.', reward: 'The Prophet ﷺ said to increase Salawat on Friday because it is presented directly to him (Abu Dawud).', pts: 20 },
+      { id: 'fri_accept', category: 'Friday Night', title: 'Comprehensive Jumu’ah Du’a (Last Hour)', arabic: 'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ', translit: 'Rabbana atina fid-dunya hasanatan wa fil-akhirati hasanatan wa qina ‘adhaban-nar.', meaning: 'Grant us good in this world, good in the Hereafter, and protect us from the Fire.', reward: 'The most frequently made Dua of the Prophet ﷺ (Bukhari & Muslim); ideal for Friday’s hour of acceptance.', pts: 12 },
+
+      // MERCY & HEALING (GOOD DURING HARD DAYS / CYCLE / ILLNESS)
+      { id: 'ease_dua', category: 'Mercy', title: 'Ease During Hard Days / Cycle / Illness', arabic: 'اللَّهُمَّ لَا سَهْلَ إِلَّا مَا جَعَلْتَهُ سَهْلًا وَأَنْتَ تَجْعَلُ الْحَزْنَ إِذَا شِئْتَ سَهْلًا', translit: 'Allahumma la sahla illa ma ja‘altahu sahla, wa Anta taj‘alul-hazna idha shi’ta sahla.', meaning: 'O Allah, nothing is easy except what You make easy, and You make difficulty easy when You will.', reward: 'Invokes calm relief and patience; brings reward for turning to Allah in every hardship (Ibn Hibban).', pts: 10 },
+      { id: 'afiyah', category: 'Mercy', title: 'Health & Well-Being (Afiyah)', arabic: 'اللَّهُمَّ عَافِنِي فِي بَدَنِي، اللَّهُمَّ عَافِنِي فِي سَمْعِي، اللَّهُمَّ عَافِنِي فِي بَصَرِي، لَا إِلَهَ إِلَّا أَنْتَ', translit: 'Allahumma ‘afini fi badani, Allahumma ‘afini fi sam‘i, Allahumma ‘afini fi basari, la ilaha illa Anta.', meaning: 'Grant me well-being in my body, hearing, and sight; none worthy of worship except You.', reward: 'Morning & evening Sunnah (Abu Dawud); asks for the greatest worldly gift after Iman — Afiyah.', pts: 10 },
+      { id: 'shifa_full', category: 'Mercy', title: 'Healing Dua (Ruqyah / For Sick)', arabic: 'اللَّهُمَّ رَبَّ النَّاسِ أَذْهِبِ الْبَأْسَ، اشْفِ أَنْتَ الشَّافِي، لَا شِفَاءَ إِلَّا شِفَاؤُكَ شِفَاءً لَا يُغَادِرُ سَقَمًا', translit: 'Allahumma Rabban-nas adhhibil-ba’s, ishfi Antash-Shafi, la shifa’a illa shifa’uka shifa’an la yughadiru saqama.', meaning: 'Remove the harm and heal, for You are the Healer; there is no cure except Your cure.', reward: 'Authentic Prophetic Dua for healing yourself, family, or loved ones (Bukhari & Muslim).', pts: 12 },
+
+      // FAMILY
+      { id: 'spouse', category: 'Family', title: 'Dua for Spouse & Children', arabic: 'رَبَّنَا هَبْ لَنَا مِنْ أَزْوَاجِنَا وَذُرِّيَّاتِنَا قُرَّةَ أَعْيُنٍ وَاجْعَلْنَا لِلْمُتَّقِينَ إِمَامًا', translit: 'Rabbana hab lana min azwajina wa dhurriyyatina qurrata a‘yunin waj‘alna lil-muttaqina imama.', meaning: 'Grant us from our spouses and offspring comfort to our eyes, and make us leaders of the righteous.', reward: 'Quranic Dua (25:74) of the Servants of Ar-Rahman; builds mercy and barakah in the home.', pts: 10 },
+      { id: 'parents', category: 'Family', title: 'Dua for Parents', arabic: 'رَّبِّ ارْحَمْهُمَا كَمَا رَبَّيَانِي صَغِيرًا', translit: 'Rabbir-hamhuma kama rabbayani saghira.', meaning: 'My Lord, have mercy upon them as they brought me up when I was small.', reward: 'Quranic command (17:24); honors living parents and sends ongoing mercy to deceased parents.', pts: 10 },
+
+      // DAILY
+      { id: 'wake', category: 'Daily', title: 'Upon Waking Up', arabic: 'الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ', translit: 'Alhamdulillahil-ladhi ahyana ba‘da ma amatana wa ilayhin-nushur.', meaning: 'Praise to Allah who gave us life after sleep, and to Him is the resurrection.', reward: 'Starts the day in gratitude and mindfulness of Akhirah (Bukhari).', pts: 8 },
+      { id: 'sleep', category: 'Daily', title: 'Before Sleeping', arabic: 'بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا', translit: 'Bismika Allahumma amutu wa ahya.', meaning: 'In Your name, O Allah, I die and I live.', reward: 'Closes the day in Sunnah remembrance and Allah’s protection (Bukhari).', pts: 8 },
+      { id: 'rizq_ilm', category: 'Daily', title: 'Useful Knowledge & Halal Rizq (Morning)', arabic: 'اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا وَرِزْقًا طَيِّبًا وَعَمَلًا مُتَقَبَّلًا', translit: 'Allahumma inni as’aluka ‘ilman nafi‘an wa rizqan tayyiban wa ‘amalan mutaqabbalan.', meaning: 'O Allah, I ask You for beneficial knowledge, pure halal provision, and accepted deeds.', reward: 'Recited by the Prophet ﷺ every morning after Fajr (Ibn Majah).', pts: 12 },
+      { id: 'leave_home', category: 'Daily', title: 'Leaving Home', arabic: 'بِسْمِ اللَّهِ تَوَكَّلْتُ عَلَى اللَّهِ وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ', translit: 'Bismillahi tawakkaltu ‘alallahi, wa la hawla wa la quwwata illa billah.', meaning: 'In Allah’s name, I place my trust in Allah; there is no power except through Allah.', reward: 'You are told: “You are guided, sufficed, and protected,” and Shaytan steps aside (Abu Dawud).', pts: 10 },
+
+      // PROTECTION
+      { id: 'anxiety', category: 'Protection', title: 'Relief from Worry & Grief', arabic: 'اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ، وَالْعَجْزِ وَالْكَسَلِ، وَالْجُبْنِ وَالْبُخْلِ، وَضَلَعِ الدَّيْنِ وَغَلَبَةِ الرِّجَالِ', translit: 'Allahumma inni a‘udhu bika minal-hammi wal-hazan, wal-‘ajzi wal-kasal, wal-jubni wal-bukhl, wa dala‘id-dayni wa ghalabatir-rijal.', meaning: 'Refuge from anxiety, grief, helplessness, laziness, cowardice, miserliness, debt, and oppression.', reward: 'Authentic Prophetic Dua taught to Abu Umamah (RA); removes distress and eases heavy debt (Abu Dawud).', pts: 12 },
+      { id: 'steadfast', category: 'Protection', title: 'Steadfast Heart', arabic: 'يَا مُقَلِّبَ الْقُلُوبِ ثَبِّتْ قَلْبِي عَلَىٰ دِينِكَ', translit: 'Ya Muqallibal-qulubi thabbit qalbi ‘ala dinik.', meaning: 'O Turner of hearts, keep my heart firm upon Your religion.', reward: 'The Prophet ﷺ recited this frequently to protect Iman from drifting (Tirmidhi).', pts: 10 },
+      { id: 'jannah_d', category: 'Protection', title: 'Asking for Jannah (3×)', arabic: 'اللَّهُمَّ إِنِّي أَسْأَلُكَ الْجَنَّةَ وَأَعُوذُ بِكَ مِنَ النَّارِ', translit: 'Allahumma inni as’alukal-Jannah, wa a‘udhu bika minan-Nar.', meaning: 'O Allah, I ask You for Paradise and seek refuge in You from the Fire.', reward: 'Whoever asks for Jannah 3×, Jannah itself says “O Allah, admit him” (Tirmidhi).', pts: 12 }
     ];
 
     const DAYS_DATA = [
@@ -1419,7 +1534,7 @@
       location: { lat: 25.2532, lng: 55.2972, label: 'Dubai, UAE' },
       method: 16, school: 0, autoAzan: true,
       wakeAlarm: { time: '05:15', enabled: true }, bedAlarm: { time: '22:30', enabled: true },
-      profile: { name: '', role: 'Working Professional', relation: 'single', wake: '05:15', workStart: '09:00', workEnd: '18:00', sleep: '22:30', activities: ['office', 'social'] },
+      profile: { name: '', gender: '', dob: '', role: 'Working Professional', relation: 'single', wake: '05:15', workStart: '09:00', workEnd: '18:00', sleep: '22:30', activities: ['office', 'social'], cycle: { status: 'pure', startDate: '', avgDays: 7, cycleLengthDays: 28, lastHaydStart: '', lastHaydEnd: '', lastReminderDate: '', maxHaydDays: 10, maxNifasDays: 40, autoFrom: '', autoDate: '', ghuslDone: {} } },
       alarmFiredToday: {}, azanTriggeredToday: {},
       prayerTimes: { Fajr: '05:37', Dhuhr: '12:18', Asr: '15:24', Maghrib: '17:38', Isha: '18:56' },
       prayerStatus: {}, sunnahStatus: {}, hijriLabel: 'Live',
@@ -1427,7 +1542,7 @@
       currentDhikrId: 'subhan', dhikrCounts: {}, dhikrTotalTaps: 0, duaFilter: 'All',
       dayIndex: 0, momentIndex: 0, journeyStarted: false, answeredCurrent: false, lastLogEntryId: null,
       ledgerFilter: 'all', logs: [], nextId: 1, tawbahTargetId: null, alarmActionType: null, alarmPrayerName: null,
-      room: { mode: 'single', name: 'Good Deeds Circle', code: 'JANNAH1', friends: [{ name: 'Ameen', pts: 85 }, { name: 'Fatima', pts: 110 }], challengesDone: {}, single: { name: 'Ameen', relation: 'Best Friend', code: 'BUDDY1', pts: 65, deedsDone: {} } }
+      room: { mode: 'single', name: 'Good Deeds Circle', code: 'JANNAH1', friends: [], adminUid: null, challengesDone: {}, single: { name: 'Ameen', relation: 'Best Friend', code: 'BUDDY1', pts: 65, deedsDone: {} } }
     };
 
     const $ = (id) => document.getElementById(id);
@@ -1457,7 +1572,7 @@
         if (p.autoAzan !== undefined) state.autoAzan = p.autoAzan;
         if (p.wakeAlarm) state.wakeAlarm = p.wakeAlarm;
         if (p.bedAlarm) state.bedAlarm = p.bedAlarm;
-        if (p.profile) state.profile = { ...state.profile, ...p.profile };
+        if (p.profile) { const prevCycle = state.profile.cycle; state.profile = { ...state.profile, ...p.profile }; state.profile.cycle = { ...prevCycle, ...(p.profile.cycle || {}) }; }
         if (p.savedDate === TODAY_KEY) {
           state.prayerStatus = p.prayerStatus || {};
           state.sunnahStatus = p.sunnahStatus || {};
@@ -1485,6 +1600,419 @@
       let good = 0, badUnrep = 0, badUnrepCount = 0, repCount = 0;
       for (const i of state.logs) { if (i.verdict === 'good') good += i.points; else if (i.repented) repCount += 1; else { badUnrep += i.points; badUnrepCount += 1; } }
       return { good, badUnrep, badUnrepCount, repCount, net: good - badUnrep };
+    }
+
+    function isCycleApplicable() {
+      const pr = state.profile || {};
+      if (pr.gender !== 'female') return false;
+      const age = getAgeFromDob(pr.dob);
+      if (age === null) return true; // show until DOB is entered
+      return age >= 9 && age <= 55; // Islamic applicable age range (Sinn al-Bulugh ~9 to Sinn al-Iyas ~55)
+    }
+
+    function isCycleLocked() {
+      const pr = state.profile || {};
+      if (!isCycleApplicable()) return false;
+      if (typeof enforceCycleIslamicAutoRules === 'function') {
+        enforceCycleIslamicAutoRules(true);
+        maybeNotifyNextCycle();
+      }
+      const st = (pr.cycle && pr.cycle.status) || 'pure';
+      return st === 'hayd' || st === 'nifas';
+    }
+
+    function getAgeFromDob(dob) {
+      if (!dob) return null;
+      const d = new Date(dob + 'T00:00:00');
+      if (isNaN(d.getTime())) return null;
+      const now = new Date();
+      let age = now.getFullYear() - d.getFullYear();
+      const m = now.getMonth() - d.getMonth();
+      if (m < 0 || (m === 0 && now.getDate() < d.getDate())) age--;
+      return age >= 0 && age <= 120 ? age : null;
+    }
+
+    function getAgeStage(age) {
+      if (age === null) return null;
+      if (age < 15) return { label: 'Young Learner (Under 15)', focus: 'Build gentle love for Salah, short Surahs, kindness to parents, and honest habits.', dua: 'رَبِّ زِدْنِي عِلْمًا — My Lord, increase me in knowledge.' };
+      if (age <= 25) return { label: 'Youth & Growth (15–25)', focus: 'Protect your eyes, heart, and time. Build daily Fard consistency and seek halal knowledge or livelihood.', dua: 'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ' };
+      if (age <= 45) return { label: 'Builder & Family Years (26–45)', focus: 'Balance halal provision, family mercy, patience, and regular Dhikr amid busy responsibilities.', dua: 'رَبَّنَا هَبْ لَنَا مِنْ أَزْوَاجِنَا وَذُرِّيَّاتِنَا قُرَّةَ أَعْيُنٍ' };
+      if (age <= 60) return { label: 'Wisdom & Mentorship (46–60)', focus: 'Deepen Quran reflection, settle any past obligations, mentor younger ones, and prioritize steady Sadaqah.', dua: 'رَبِّ أَوْزِعْنِي أَنْ أَشْكُرَ نِعْمَتَكَ الَّتِي أَنْعَمْتَ عَلَيَّ' };
+      return { label: 'Elder & Legacy (60+)', focus: 'Cherish calm Dhikr, Tahajjud, mercy toward family, forgiveness, and Sadaqah Jariyah.', dua: 'اللَّهُمَّ أَعِنِّي عَلَى ذِكْرِكَ وَشُكْرِكَ وَحُسْنِ عِبَادَتِكَ' };
+    }
+
+    function getCycleDayCount() {
+      const c = (state.profile && state.profile.cycle) || {};
+      if (!c.startDate) return 1;
+      const start = new Date(c.startDate + 'T00:00:00');
+      if (isNaN(start.getTime())) return 1;
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const diff = Math.floor((today - start) / 86400000) + 1;
+      return diff >= 1 ? diff : 1;
+    }
+
+    function getCycleMaxDays(status) {
+      const c = (state.profile && state.profile.cycle) || {};
+      if (status === 'hayd') return Number(c.maxHaydDays) === 15 ? 15 : 10;
+      if (status === 'nifas') return Number(c.maxNifasDays) === 60 ? 60 : 40;
+      return null;
+    }
+
+    function getNextCycleInfo() {
+      const c = (state.profile && state.profile.cycle) || {};
+      if (!c.lastHaydStart) return null;
+      const start = new Date(c.lastHaydStart + 'T00:00:00');
+      if (isNaN(start.getTime())) return null;
+      const len = Math.max(21, Math.min(45, Number(c.cycleLengthDays) || 28));
+      const expected = new Date(start.getTime() + len * 86400000);
+      // Islamic minimum Tuhr (purity) between two Hayd periods is 15 days
+      if (c.lastHaydEnd) {
+        const end = new Date(c.lastHaydEnd + 'T00:00:00');
+        if (!isNaN(end.getTime())) {
+          const minNext = new Date(end.getTime() + 15 * 86400000);
+          if (expected < minNext) expected.setTime(minNext.getTime());
+        }
+      }
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const daysUntil = Math.round((expected - today) / 86400000);
+      const lateDays = daysUntil < 0 ? Math.abs(daysUntil) : 0;
+      const maxDelay = 7; // alert if more than 7 days late past expected cycle
+      const fmt = expected.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+      return { expectedDate: fmt, daysUntil, lateDays, isLate: daysUntil < 0, isPastMax: lateDays > maxDelay, isUpcoming: daysUntil >= 0 && daysUntil <= 2, cycleLen: len, maxDelay };
+    }
+
+    function maybeNotifyNextCycle() {
+      const pr = state.profile || {};
+      if (!isCycleApplicable()) return;
+      const c = pr.cycle || {};
+      if (c.status !== 'pure') return;
+      if (c.lastReminderDate === TODAY_KEY) return;
+      const info = getNextCycleInfo();
+      if (!info) return;
+      if (!info.isUpcoming && !info.isPastMax) return;
+      c.lastReminderDate = TODAY_KEY;
+      saveState();
+      const msg = info.isPastMax
+        ? `Hayd is ${info.lateDays} days past your expected date (${info.expectedDate}). Please check your cycle.`
+        : info.daysUntil === 0
+          ? `Expected Hayd day is today (${info.expectedDate}).`
+          : `Upcoming Hayd reminder: expected in ${info.daysUntil} day(s) (${info.expectedDate}).`;
+      showToast(msg);
+      if ('Notification' in window && Notification.permission === 'granted') {
+        try { new Notification('Mizan App — Private Cycle Reminder', { body: msg }); } catch (e) {}
+      }
+    }
+
+    // Automatically transitions Hayd / Nifas to Istihadah if bleeding exceeds Islamic max days
+    function enforceCycleIslamicAutoRules(silent = false) {
+      const pr = state.profile || {};
+      if (pr.gender !== 'female') return false;
+      if (!pr.cycle) pr.cycle = { status: 'pure', startDate: '', avgDays: 7, maxHaydDays: 10, maxNifasDays: 40, autoFrom: '', autoDate: '', ghuslDone: {} };
+      const c = pr.cycle;
+      if (c.status !== 'hayd' && c.status !== 'nifas') return false;
+      if (!c.startDate) return false;
+      const dayCount = getCycleDayCount();
+      const maxDays = getCycleMaxDays(c.status);
+      if (maxDays && dayCount > maxDays) {
+        const prev = c.status;
+        c.status = 'istihadah';
+        c.autoFrom = prev;
+        c.autoDate = TODAY_KEY;
+        c.ghuslDone = {};
+        saveState();
+        if (typeof window._savePrivateAccountState === 'function') window._savePrivateAccountState();
+        if (!silent) {
+          showToast(`Day ${dayCount} exceeded ${prev === 'hayd' ? 'Hayd' : 'Nifas'} max (${maxDays} days) — switched to Istihadah. Prayers & Quran unlocked.`);
+        }
+        return true;
+      }
+      return false;
+    }
+
+    function setCycleStatus(next) {
+      if (!state.profile.cycle) state.profile.cycle = { status: 'pure', startDate: '', avgDays: 7, maxHaydDays: 10, maxNifasDays: 40, autoFrom: '', autoDate: '', ghuslDone: {} };
+      const c = state.profile.cycle;
+      const prevStatusForHistory = c.status;
+      c.status = next;
+      c.autoFrom = '';
+      c.autoDate = '';
+      if (next === 'hayd' || next === 'nifas' || next === 'istihadah') {
+        if (!c.startDate) c.startDate = TODAY_KEY;
+      }
+      if (next === 'pure') {
+        if (prevStatusForHistory === 'hayd' && c.startDate) {
+          c.lastHaydStart = c.startDate;
+          c.lastHaydEnd = TODAY_KEY;
+          c.lastReminderDate = '';
+        }
+        c.startDate = '';
+        c.ghuslDone = {};
+      }
+      const transitioned = enforceCycleIslamicAutoRules(true);
+      saveState();
+      renderHomeCycleQuickCard();
+      renderHomeCycleQuickCard();
+      renderGenderSupportCard();
+      renderPrayerCards();
+      if (state.surahList && state.surahList.length) loadSurahFull(state.currentSurahNum);
+      if (typeof window._savePrivateAccountState === 'function') window._savePrivateAccountState();
+      if (transitioned) {
+        showToast('Start date exceeds max Islamic days — automatically set to Istihadah. Worship unlocked.');
+      } else if (next === 'hayd' || next === 'nifas') {
+        showToast(`${next === 'hayd' ? 'Hayd' : 'Nifas'} started — prayers excused & Arabic Quran locked.`);
+      } else if (next === 'istihadah') {
+        showToast('Istihadah active — keep fresh Wudu per prayer. Worship unlocked.');
+      } else {
+        showToast('Status set to Pure — all worship unlocked.');
+      }
+    }
+
+    function renderHomeCycleQuickCard() {
+      const wrap = $('homeCycleQuickCard');
+      if (!wrap) return;
+      wrap.classList.remove('hidden');
+      wrap.innerHTML = '';
+      const pr = state.profile || {};
+      if (pr.gender !== 'female') return;
+      if (!pr.cycle) pr.cycle = { status: 'pure', startDate: '', avgDays: 7, maxHaydDays: 10, maxNifasDays: 40, autoFrom: '', autoDate: '', ghuslDone: {} };
+      enforceCycleIslamicAutoRules(true);
+      const c = pr.cycle;
+      const st = c.status || 'pure';
+      const locked = st === 'hayd' || st === 'nifas';
+      const dayCount = getCycleDayCount();
+      const maxDays = getCycleMaxDays(st);
+      const remaining = maxDays ? Math.max(0, maxDays - dayCount) : 0;
+
+      const card = document.createElement('div');
+      card.className = `card-light rounded-3xl p-4 sm:p-5 border ${locked ? 'border-amber-300 bg-amber-50/70' : st === 'istihadah' ? 'border-emerald-600/35 bg-emerald-50/60' : 'border-emerald-700/20'}`;
+
+      const pill = (val, label) => {
+        const active = st === val;
+        return `<button type="button" data-home-cycle="${val}" class="rounded-xl border px-3 py-2 text-[11px] font-bold transition ${active ? 'border-emerald-900 bg-emerald-900 text-amber-200' : 'border-stone-300 bg-white text-stone-700 hover:bg-stone-50'}">${label}</button>`;
+      };
+
+      let statusLine = '';
+      if (locked) {
+        statusLine = `<div class="mt-2.5 rounded-2xl border border-amber-300 bg-white px-3.5 py-2.5 text-xs text-amber-950 space-y-1">
+          <div class="font-bold">Day ${dayCount} of max ${maxDays} (${st === 'hayd' ? 'Hayd' : 'Nifas'}) · ${remaining} day${remaining === 1 ? '' : 's'} remaining before auto-Istihadah</div>
+          <p class="text-[11px] text-stone-700">Prayers excused (zero Sayyi’at) &amp; Arabic Quran locked. Quran audio, Dhikr &amp; Duas stay open. If still bleeding after Day ${maxDays}, Mizan switches to <strong>Istihadah</strong> automatically and unlocks prayers &amp; Quran.</p>
+          <div class="pt-1 flex flex-wrap gap-1.5">
+            <button type="button" onclick="switchNav('quran')" class="rounded-lg bg-emerald-900 px-2.5 py-1 text-[10px] font-bold text-amber-200">▶ Quran Audio</button>
+            <button type="button" onclick="switchNav('dhikr')" class="rounded-lg border border-emerald-900/20 bg-emerald-50 px-2.5 py-1 text-[10px] font-bold text-emerald-900">Dhikr</button>
+            <button type="button" onclick="switchNav('duas')" class="rounded-lg border border-emerald-900/20 bg-emerald-50 px-2.5 py-1 text-[10px] font-bold text-emerald-900">Daily Duas</button>
+          </div>
+        </div>
+        <div class="mt-2.5 rounded-2xl border border-emerald-900/15 bg-white p-3 space-y-1.5">
+          <div class="text-xs font-bold text-emerald-950">Ghusl Purity Checklist (When Bleeding Ends)</div>
+          <label class="flex items-center gap-2 text-[11px] text-stone-700"><input type="checkbox" data-home-ghusl="niyyah" ${(c.ghuslDone && c.ghuslDone.niyyah) ? 'checked' : ''} class="h-3.5 w-3.5 accent-emerald-800" /> Make sincere intention (Niyyah) for Ghusl</label>
+          <label class="flex items-center gap-2 text-[11px] text-stone-700"><input type="checkbox" data-home-ghusl="washHands" ${(c.ghuslDone && c.ghuslDone.washHands) ? 'checked' : ''} class="h-3.5 w-3.5 accent-emerald-800" /> Wash hands &amp; private areas cleanly</label>
+          <label class="flex items-center gap-2 text-[11px] text-stone-700"><input type="checkbox" data-home-ghusl="rinseMouthNose" ${(c.ghuslDone && c.ghuslDone.rinseMouthNose) ? 'checked' : ''} class="h-3.5 w-3.5 accent-emerald-800" /> Rinse mouth and nose thoroughly</label>
+          <label class="flex items-center gap-2 text-[11px] text-stone-700"><input type="checkbox" data-home-ghusl="fullBody" ${(c.ghuslDone && c.ghuslDone.fullBody) ? 'checked' : ''} class="h-3.5 w-3.5 accent-emerald-800" /> Wash entire body &amp; hair completely with water</label>
+          <button type="button" id="homeCycleGhuslBtn" class="mt-1 rounded-xl bg-emerald-900 px-3.5 py-1.5 text-[11px] font-bold text-amber-200 hover:bg-emerald-800 transition">Complete Ghusl &amp; Unlock Worship</button>
+        </div>`;
+      } else if (st === 'istihadah') {
+        const autoNote = c.autoFrom ? ` (automatically switched after exceeding ${c.autoFrom === 'hayd' ? 'Hayd' : 'Nifas'} max)` : '';
+        statusLine = `<div class="mt-2.5 rounded-2xl border border-emerald-700/25 bg-white px-3.5 py-2.5 text-xs text-emerald-950 space-y-1">
+          <div class="font-bold">Istihadah · Day ${dayCount}${autoNote}</div>
+          <p class="text-[11px] text-stone-700">Salah, fasting, and the Arabic Quran are <strong>unlocked</strong>. Perform fresh <strong>Wudu for each prayer time</strong>.</p>
+          <button type="button" id="homeCycleGhuslBtn" class="mt-1 rounded-lg bg-emerald-900 px-2.5 py-1 text-[10px] font-bold text-amber-200">Bleeding Stopped → Set Pure</button>
+        </div>`;
+      } else {
+        const nextInfo = getNextCycleInfo();
+        if (nextInfo) {
+          if (nextInfo.isPastMax) {
+            statusLine = `<div class="mt-2.5 rounded-2xl border border-red-300 bg-red-50 px-3.5 py-2.5 text-xs text-red-950 space-y-1">
+              <div class="font-bold">⚠️ Late to Max — ${nextInfo.lateDays} day${nextInfo.lateDays === 1 ? '' : 's'} past expected date (${nextInfo.expectedDate})</div>
+              <p class="text-[11px]">Your cycle is past the normal window (+${nextInfo.maxDelay} days). If bleeding started, tap <strong>Start Hayd</strong>. If not, consider a check-up if it remains delayed.</p>
+            </div>`;
+          } else if (nextInfo.isLate) {
+            statusLine = `<div class="mt-2.5 rounded-2xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-950 space-y-1">
+              <div class="font-bold">Late by ${nextInfo.lateDays} day${nextInfo.lateDays === 1 ? '' : 's'} (Expected: ${nextInfo.expectedDate})</div>
+              <p class="text-[11px]">Normal variation within ${nextInfo.maxDelay} days. Tap <strong>Start Hayd</strong> when bleeding begins.</p>
+            </div>`;
+          } else if (nextInfo.isUpcoming) {
+            statusLine = `<div class="mt-2.5 rounded-2xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-950">
+              <strong>Upcoming Hayd Reminder:</strong> Expected ${nextInfo.daysUntil === 0 ? 'today' : `in ${nextInfo.daysUntil} day${nextInfo.daysUntil === 1 ? '' : 's'}`} (<strong>${nextInfo.expectedDate}</strong>) · ${nextInfo.cycleLen}-day cycle.
+            </div>`;
+          } else {
+            statusLine = `<div class="mt-2.5 rounded-2xl border border-emerald-700/20 bg-emerald-50/70 px-3.5 py-2 text-xs text-emerald-950">
+              <strong>Next Expected Hayd:</strong> in <strong>${nextInfo.daysUntil} days</strong> (${nextInfo.expectedDate}) · ${nextInfo.cycleLen}-day cycle (min 15 days purity).
+            </div>`;
+          }
+        } else {
+          statusLine = `<p class="mt-2 text-[11px] text-stone-600">Tap above anytime to start <strong>Hayd</strong>, <strong>Nifas</strong>, or <strong>Istihadah</strong>. Once you close your first Hayd, your next cycle countdown &amp; late reminders appear here automatically.</p>`;
+        }
+      }
+
+      card.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-emerald-800">Private · Women's Purity (Satr-Safe)</p>
+            <h3 class="serif-display text-lg font-bold text-emerald-950">Hayd / Nifas / Istihadah</h3>
+          </div>
+          <span class="rounded-full ${locked ? 'bg-amber-200 text-amber-950' : st === 'istihadah' ? 'bg-emerald-200 text-emerald-950' : 'bg-emerald-100 text-emerald-900'} px-2.5 py-1 text-[10px] font-bold">${locked ? `${st.toUpperCase()} · Day ${dayCount}/${maxDays}` : st === 'istihadah' ? `ISTIHADAH · Day ${dayCount}` : 'Pure'}</span>
+        </div>
+        <div class="mt-2.5 grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+          ${pill('pure', 'Pure')}
+          ${pill('hayd', 'Start Hayd')}
+          ${pill('nifas', 'Start Nifas')}
+          ${pill('istihadah', 'Istihadah')}
+        </div>
+        <div class="mt-2.5 grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <div>
+            <label for="homeCycleStartDate" class="block text-[10px] font-semibold text-stone-600 mb-0.5">Start Date</label>
+            <input id="homeCycleStartDate" type="date" value="${c.startDate || ''}" class="w-full rounded-xl border border-stone-300 bg-white px-2.5 py-1.5 text-[11px] text-stone-900" />
+          </div>
+          <div>
+            <label for="homeMaxHaydSelect" class="block text-[10px] font-semibold text-stone-600 mb-0.5">Hayd Max Rule</label>
+            <select id="homeMaxHaydSelect" class="w-full rounded-xl border border-stone-300 bg-white px-2.5 py-1.5 text-[11px] text-stone-900">
+              <option value="10" ${Number(c.maxHaydDays) !== 15 ? 'selected' : ''}>10 Days (Hanafi)</option>
+              <option value="15" ${Number(c.maxHaydDays) === 15 ? 'selected' : ''}>15 Days (Shafi'i / Maliki / Hanbali)</option>
+            </select>
+          </div>
+          <div>
+            <label for="homeMaxNifasSelect" class="block text-[10px] font-semibold text-stone-600 mb-0.5">Nifas Max Rule</label>
+            <select id="homeMaxNifasSelect" class="w-full rounded-xl border border-stone-300 bg-white px-2.5 py-1.5 text-[11px] text-stone-900">
+              <option value="40" ${Number(c.maxNifasDays) !== 60 ? 'selected' : ''}>40 Days (Hanafi / Hanbali)</option>
+              <option value="60" ${Number(c.maxNifasDays) === 60 ? 'selected' : ''}>60 Days (Shafi'i / Maliki)</option>
+            </select>
+          </div>
+          <div>
+            <label for="homeCycleLenInput" class="block text-[10px] font-semibold text-stone-600 mb-0.5">Cycle Length (Days)</label>
+            <input id="homeCycleLenInput" type="number" min="21" max="45" value="${c.cycleLengthDays || 28}" class="w-full rounded-xl border border-stone-300 bg-white px-2.5 py-1.5 text-[11px] text-stone-900" />
+          </div>
+        </div>
+        ${statusLine}
+      `;
+      wrap.appendChild(card);
+
+      card.querySelectorAll('[data-home-cycle]').forEach((btn) => {
+        btn.addEventListener('click', () => setCycleStatus(btn.dataset.homeCycle));
+      });
+      const sd = card.querySelector('#homeCycleStartDate');
+      if (sd) sd.addEventListener('change', (e) => {
+        state.profile.cycle.startDate = e.target.value;
+        state.profile.cycle.autoFrom = '';
+        const tr = enforceCycleIslamicAutoRules(false);
+        saveState();
+        renderHomeCycleQuickCard();
+        renderGenderSupportCard();
+        renderPrayerCards();
+        if (state.surahList && state.surahList.length) loadSurahFull(state.currentSurahNum);
+      });
+      const mh = card.querySelector('#homeMaxHaydSelect');
+      if (mh) mh.addEventListener('change', (e) => {
+        state.profile.cycle.maxHaydDays = Number(e.target.value) === 15 ? 15 : 10;
+        enforceCycleIslamicAutoRules(false);
+        saveState();
+        renderHomeCycleQuickCard();
+        renderGenderSupportCard();
+        renderPrayerCards();
+        if (state.surahList && state.surahList.length) loadSurahFull(state.currentSurahNum);
+      });
+      const mn = card.querySelector('#homeMaxNifasSelect');
+      if (mn) mn.addEventListener('change', (e) => {
+        state.profile.cycle.maxNifasDays = Number(e.target.value) === 60 ? 60 : 40;
+        enforceCycleIslamicAutoRules(false);
+        saveState();
+        renderHomeCycleQuickCard();
+        renderGenderSupportCard();
+        renderPrayerCards();
+        if (state.surahList && state.surahList.length) loadSurahFull(state.currentSurahNum);
+      });
+      const clEl = card.querySelector('#homeCycleLenInput');
+      if (clEl) clEl.addEventListener('change', (e) => {
+        state.profile.cycle.cycleLengthDays = Math.max(21, Math.min(45, Number(e.target.value) || 28));
+        saveState();
+        renderHomeCycleQuickCard();
+        renderGenderSupportCard();
+      });
+      card.querySelectorAll('[data-home-ghusl]').forEach((cb) => {
+        cb.addEventListener('change', () => {
+          if (!state.profile.cycle.ghuslDone) state.profile.cycle.ghuslDone = {};
+          state.profile.cycle.ghuslDone[cb.dataset.homeGhusl] = cb.checked;
+          saveState();
+        });
+      });
+      const gb = card.querySelector('#homeCycleGhuslBtn');
+      if (gb) gb.addEventListener('click', () => {
+        setCycleStatus('pure');
+      });
+    }
+
+    function renderGenderSupportCard() {
+      const wrap = $('genderSupportContainer');
+      if (!wrap) return;
+      wrap.innerHTML = '';
+      const pr = state.profile || {};
+      if (!pr.cycle) pr.cycle = { status: 'pure', startDate: '', avgDays: 7, ghuslDone: {} };
+
+      // Note: Women's Purity / Hayd / Nifas / Istihadah tracker lives ONLY under Today & Azan (after Personal Islamic Guidance)
+      if (pr.gender === 'female' && !isCycleApplicable()) {
+        const ageVal = getAgeFromDob(pr.dob);
+        const noteCard = document.createElement('div');
+        noteCard.className = 'card-light rounded-3xl p-4 sm:p-5 border border-emerald-700/15 text-xs text-stone-700';
+        noteCard.innerHTML = `<strong>Cycle Tracker Hidden (Age ${ageVal}):</strong> In Islamic jurisprudence, <em>Hayd</em> and <em>Nifas</em> apply from about age <strong>9 to 55</strong>. All prayers and the Arabic Quran remain unlocked.`;
+        wrap.appendChild(noteCard);
+      }
+
+      // Male: Men's Islamic Support Card
+      if (pr.gender === 'male') {
+        const card = document.createElement('div');
+        card.className = 'card-light rounded-3xl p-5 sm:p-6 border border-emerald-700/20';
+        card.innerHTML = `
+          <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-emerald-800">Men's Islamic Support</p>
+          <h3 class="serif-display text-xl font-bold text-emerald-950">Masjid, Leadership &amp; Purity Reminders</h3>
+          <div class="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2 text-xs leading-relaxed text-stone-700">
+            <div class="rounded-2xl border border-emerald-900/10 bg-white p-3.5"><strong>Jama'ah Prayer (27× Reward):</strong> Aim to pray the 5 Fard prayers in congregation at the masjid whenever able, especially Fajr &amp; Isha.</div>
+            <div class="rounded-2xl border border-emerald-900/10 bg-white p-3.5"><strong>Friday Jumu'ah Checklist:</strong> Ghusl, clean clothes/attar, Miswak, Surah Al-Kahf, arrive early for the Khutbah, and send abundant Salawat.</div>
+            <div class="rounded-2xl border border-emerald-900/10 bg-white p-3.5"><strong>Qawwam Stewardship:</strong> Provide halal income, lead with gentle mercy, protect your family's dignity, and never use harshness at home.</div>
+            <div class="rounded-2xl border border-emerald-900/10 bg-white p-3.5"><strong>Purity &amp; Travel Fiqh:</strong> Perform Ghusl promptly when in <em>Janabah</em>; use <em>Tayammum</em> if water is unavailable/harmful; shorten 4-rak'ah prayers (<em>Qasr</em>) while traveling.</div>
+          </div>`;
+        wrap.appendChild(card);
+      }
+
+      // Age-Stage Guidance (for both Male & Female when DOB is set)
+      const age = getAgeFromDob(pr.dob);
+      const stage = getAgeStage(age);
+      if (stage) {
+        const ac = document.createElement('div');
+        ac.className = 'card-light rounded-3xl p-5 sm:p-6 border border-amber-400/25';
+        ac.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-amber-800">Age-Based Islamic Guidance</p>
+              <h3 class="serif-display text-lg font-bold text-emerald-950">${stage.label}</h3>
+            </div>
+            <span class="rounded-full bg-amber-100 px-3 py-1 text-[11px] font-bold text-amber-950">Age ${age}</span>
+          </div>
+          <p class="mt-2 text-xs leading-relaxed text-stone-700">${stage.focus}</p>
+          <p class="mt-2 rounded-xl border border-emerald-900/10 bg-emerald-50/70 px-3.5 py-2 text-xs font-semibold text-emerald-950">${stage.dua}</p>`;
+        wrap.appendChild(ac);
+      }
+    }
+
+    function setProfileCondensed(condensed) {
+      const form = $('profileForm');
+      const bar = $('profileSummaryBar');
+      if (!form || !bar) return;
+      const pr = state.profile || {};
+      const age = getAgeFromDob(pr.dob);
+      const genderLabel = pr.gender === 'male' ? 'Male' : pr.gender === 'female' ? 'Female' : 'Gender not set';
+      const relMap = { single: 'Single', engaged: 'Engaged', married: 'Married', married_ldr: 'Married (LDR)', separated: 'Separated', divorced: 'Divorced', widowed: 'Widowed', private: 'Private' };
+      const line1 = $('profileSummaryLine1');
+      const line2 = $('profileSummaryLine2');
+      if (line1) line1.textContent = `${pr.name || 'My Profile'} · ${genderLabel}${age !== null ? ` · Age ${age}` : ''}`;
+      if (line2) line2.textContent = `${pr.role || ''} · ${relMap[pr.relation] || pr.relation || ''} · Wake ${pr.wake || '05:15'} · Sleep ${pr.sleep || '22:30'}`;
+      if (condensed) {
+        form.classList.add('hidden');
+        bar.classList.remove('hidden');
+      } else {
+        form.classList.remove('hidden');
+        bar.classList.add('hidden');
+      }
     }
 
     function renderPersonalGuidance() {
@@ -1543,6 +2071,7 @@
         p.innerHTML = `<strong>${a.label}:</strong> ${a.tip}`;
         det.appendChild(p);
       });
+      renderGenderSupportCard();
     }
 
     function renderRoutineChips() {
@@ -1590,7 +2119,8 @@
       if (nav === 'ledger') renderLedger();
       if (nav === 'final') renderFinal();
       if (nav === 'journey') { $('journeyWelcomeCard').classList.toggle('hidden', state.journeyStarted); $('journeyPlayCard').classList.toggle('hidden', !state.journeyStarted); if (state.journeyStarted) renderScenario(); }
-      if (nav === 'profile') renderRoutineChips();
+      if (nav === 'prayer') renderHomeCycleQuickCard();
+      if (nav === 'profile') { renderRoutineChips(); const hasSaved = (() => { try { return localStorage.getItem('mirzan_profile_onboarded') === '1'; } catch(e){ return false; } })(); if (hasSaved && (state.profile.name || state.profile.gender)) setProfileCondensed(true); }
       if (nav === 'friends') renderFriendsRoom();
     }
 
@@ -1616,8 +2146,31 @@
     }
     async function loadSurahFull(num) {
       state.currentSurahNum = Number(num);
-      const wrap = $('ayahsContainer'); wrap.innerHTML = `<div class="rounded-2xl bg-white p-5 text-center text-xs text-stone-600">Loading all ayahs of Surah ${num}…</div>`;
+      const wrap = $('ayahsContainer');
       $('surahAudioPlayer').classList.add('hidden');
+      const logBtn = $('logQuranBtn');
+      if (isCycleLocked()) {
+        const stLabel = state.profile.cycle.status === 'nifas' ? 'Nifas (Postpartum)' : 'Hayd (Menstruation)';
+        $('surahMetaPill').textContent = `Surah ${num} · Audio Listening Only`;
+        $('surahTitleArabic').textContent = '🔒';
+        $('surahTitleEnglish').textContent = `Surah ${num} — Arabic Text Locked`;
+        $('quranStatusNote').textContent = `Arabic verses are strictly locked during ${stLabel}. Listening to audio remains open.`;
+        if (logBtn) logBtn.textContent = 'Log Listening (+25)';
+        wrap.innerHTML = `
+          <div class="rounded-3xl border-2 border-amber-300 bg-amber-50/90 p-6 text-center space-y-2.5">
+            <div class="text-3xl">🔒</div>
+            <h4 class="serif-display text-lg font-bold text-emerald-950">Arabic Quran Text Locked (${stLabel})</h4>
+            <p class="mx-auto max-w-md text-xs leading-relaxed text-stone-700">To follow the cautious majority view, the Arabic Quran wordings are strictly locked during ${stLabel}. You may freely tap <strong>▶ Audio (Alafasy)</strong> above to listen and earn reward, or continue with <strong>Dhikr</strong> &amp; <strong>Daily Duas</strong>.</p>
+            <div class="pt-1 flex flex-wrap justify-center gap-2">
+              <button type="button" onclick="switchNav('dhikr')" class="rounded-xl bg-emerald-900 px-4 py-2 text-xs font-bold text-amber-200">Go to Dhikr</button>
+              <button type="button" onclick="switchNav('duas')" class="rounded-xl border border-emerald-900/25 bg-white px-4 py-2 text-xs font-bold text-emerald-950">Go to Daily Duas</button>
+            </div>
+            <p class="pt-1 text-[10px] text-stone-500">To unlock when your cycle ends, complete the Ghusl checklist under <strong>Today &amp; Azan</strong>.</p>
+          </div>`;
+        return;
+      }
+      if (logBtn) logBtn.textContent = 'Mark Read (+25)';
+      wrap.innerHTML = `<div class="rounded-2xl bg-white p-5 text-center text-xs text-stone-600">Loading all ayahs of Surah ${num}…</div>`;
       try {
         const res = await fetch(`https://api.alquran.cloud/v1/surah/${num}/editions/quran-uthmani,${state.quranEdition}`);
         if (!res.ok) throw new Error('HTTP');
@@ -1677,13 +2230,26 @@
 
     function renderPrayerCards() {
       const g = $('prayerTimesGrid'); g.innerHTML = '';
+      const excused = isCycleLocked();
+      if (excused) {
+        const stLabel = state.profile.cycle.status === 'nifas' ? 'Nifas' : 'Hayd';
+        const banner = document.createElement('div');
+        banner.className = 'col-span-2 sm:col-span-3 lg:col-span-5 rounded-2xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-center text-xs text-amber-950';
+        banner.innerHTML = `<strong>Excused during ${stLabel} (Day ${getCycleDayCount()}):</strong> Fard prayers are paused with zero Sayyi’at penalty. Earn Hasanat through <strong>Dhikr</strong>, <strong>Duas</strong>, &amp; <strong>Quran Audio</strong>.`;
+        g.appendChild(banner);
+      }
       ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'].forEach((p) => {
         const st = state.prayerStatus[p];
         const c = document.createElement('div');
-        c.className = `rounded-2xl border p-3 text-center shadow-sm ${st === 'prayed' ? 'border-emerald-600/40 bg-emerald-50' : st === 'missed' ? 'border-red-500/35 bg-red-50' : 'border-stone-200 bg-white'}`;
-        c.innerHTML = `<div class="text-[11px] font-bold uppercase text-emerald-900">${p}</div><div class="mt-0.5 font-mono text-xl font-bold text-emerald-950">${state.prayerTimes[p]}</div><div class="mt-2 flex justify-center gap-1"><button type="button" data-p="${p}" class="rounded-lg bg-emerald-900 px-2 py-1 text-[10px] font-bold text-amber-200">Prayed</button><button type="button" data-m="${p}" class="rounded-lg border border-red-300 bg-red-50 px-2 py-1 text-[10px] font-bold text-red-900">Missed</button></div>`;
-        c.querySelector(`[data-p="${p}"]`).addEventListener('click', () => logPrayer(p, 'prayed'));
-        c.querySelector(`[data-m="${p}"]`).addEventListener('click', () => logPrayer(p, 'missed'));
+        c.className = `rounded-2xl border p-3 text-center shadow-sm ${excused ? 'border-amber-200 bg-amber-50/40 opacity-85' : st === 'prayed' ? 'border-emerald-600/40 bg-emerald-50' : st === 'missed' ? 'border-red-500/35 bg-red-50' : 'border-stone-200 bg-white'}`;
+        if (excused) {
+          c.innerHTML = `<div class="text-[11px] font-bold uppercase text-emerald-900">${p}</div><div class="mt-0.5 font-mono text-xl font-bold text-emerald-950">${state.prayerTimes[p]}</div><div class="mt-2 inline-block rounded-lg bg-amber-100 px-2.5 py-1 text-[10px] font-bold text-amber-900">Excused</div>`;
+        } else {
+          const fardReward = { Fajr: 'In Allah’s protection all day', Dhuhr: 'Expiates sins & opens mercy', Asr: 'Guarded by angels (Bukhari)', Maghrib: 'Sunset gratitude & light', Isha: 'Half-night Qiyam in Jama’ah' }[p] || '27× reward in Jama’ah';
+          c.innerHTML = `<div class="text-[11px] font-bold uppercase text-emerald-900">${p}</div><div class="mt-0.5 font-mono text-xl font-bold text-emerald-950">${state.prayerTimes[p]}</div><div class="mt-0.5 text-[9px] leading-tight text-emerald-800/90">${fardReward}</div><div class="mt-2 flex justify-center gap-1"><button type="button" data-p="${p}" class="rounded-lg bg-emerald-900 px-2 py-1 text-[10px] font-bold text-amber-200">Prayed</button><button type="button" data-m="${p}" class="rounded-lg border border-red-300 bg-red-50 px-2 py-1 text-[10px] font-bold text-red-900">Missed</button></div>`;
+          c.querySelector(`[data-p="${p}"]`).addEventListener('click', () => logPrayer(p, 'prayed'));
+          c.querySelector(`[data-m="${p}"]`).addEventListener('click', () => logPrayer(p, 'missed'));
+        }
         g.appendChild(c);
       });
     }
@@ -1754,7 +2320,7 @@
           const c = document.createElement('div');
           c.className = `flex items-center justify-between gap-2 rounded-2xl border p-3 transition ${done ? 'border-amber-600/40 bg-amber-50' : 'border-stone-200 bg-white'}`;
           const win = getSunnahTimeWindow(sp.id);
-          c.innerHTML = `<div><div class="text-xs font-bold text-emerald-950">${sp.name}</div><div class="mt-0.5 inline-block rounded-md bg-emerald-900/5 px-1.5 py-0.5 font-mono text-[10px] font-bold text-emerald-900">${win}</div><div class="mt-0.5 text-[10px] text-stone-500">${sp.rakat} · ${sp.type} · +${sp.pts}</div></div><button type="button" class="shrink-0 rounded-lg px-2.5 py-1 text-[10px] font-bold ${done ? 'bg-amber-700 text-amber-50' : 'bg-emerald-900 text-amber-200 hover:bg-emerald-800'}">${done ? 'Done' : 'Log'}</button>`;
+          c.innerHTML = `<div><div class="text-xs font-bold text-emerald-950">${sp.name}</div><div class="mt-0.5 inline-block rounded-md bg-emerald-900/5 px-1.5 py-0.5 font-mono text-[10px] font-bold text-emerald-900">${win}</div><div class="mt-0.5 text-[10px] text-stone-500">${sp.rakat} · ${sp.type} · +${sp.pts}</div><div class="mt-0.5 text-[9px] leading-tight text-amber-900">${(sp.id.includes('fajr') && sp.timing==='before') ? 'Better than the world & all in it (Muslim)' : sp.id.includes('witr') ? 'Allah is Witr & loves Witr (Bukhari)' : sp.id.includes('tahajjud') ? 'Closest time to Allah; answered Duas' : (sp.id.includes('duha') || sp.id.includes('ishraq')) ? 'Sadaqah for every joint (Muslim)' : '12 Rawatib daily = house in Jannah (Muslim)'}</div></div><button type="button" class="shrink-0 rounded-lg px-2.5 py-1 text-[10px] font-bold ${done ? 'bg-amber-700 text-amber-50' : 'bg-emerald-900 text-amber-200 hover:bg-emerald-800'}">${done ? 'Done' : 'Log'}</button>`;
           c.querySelector('button').addEventListener('click', () => {
             if (done) return;
             state.sunnahStatus[sp.id] = true;
@@ -1771,6 +2337,7 @@
     }
 
     function logPrayer(name, st) {
+      if (isCycleLocked() && st === 'missed') { showToast('Excused during Hayd / Nifas — zero Sayyi’at logged.'); return; }
       if (state.prayerStatus[name] === st) return;
       state.prayerStatus[name] = st;
       if (st === 'prayed') { playSound('good'); addDeedLog({ category: 'Namaz', title: `${name} Prayer`, choiceLabel: 'Prayed on time', verdict: 'good', ruling: 'Fard', points: 20, reason: `${name} prayer.` }); showToast(`${name} prayed (+20)`); }
@@ -1832,12 +2399,12 @@
     }
     function renderDhikrActive() {
       const d = DHIKR_DATA.find((x) => x.id === state.currentDhikrId) || DHIKR_DATA[0];
-      $('dhikrArabic').textContent = d.arabic; $('dhikrTranslit').textContent = d.label; $('dhikrMeaning').textContent = d.meaning;
+      $('dhikrArabic').textContent = d.arabic; $('dhikrTranslit').textContent = d.label; $('dhikrMeaning').textContent = d.meaning; if ($('dhikrReward')) $('dhikrReward').textContent = d.reward ? `Reward: ${d.reward}` : '';
       $('tasbihCountNum').textContent = state.dhikrCounts[d.id] || 0; $('tasbihTargetText').textContent = `of ${d.target}`;
     }
     function renderDuas() {
       const f = $('duaCategoryFilters'); f.innerHTML = '';
-      ['All','Tawbah','Family','Daily','Protection'].forEach((c) => {
+      ['All','Salawat','Tawbah','Friday Night','Mercy','Family','Daily','Protection'].forEach((c) => {
         const b = document.createElement('button'); b.type = 'button'; b.textContent = c;
         b.className = `rounded-full border px-3 py-1 text-[11px] font-semibold ${state.duaFilter === c ? 'border-emerald-900 bg-emerald-900 text-amber-100' : 'border-stone-300 bg-white text-stone-700'}`;
         b.addEventListener('click', () => { state.duaFilter = c; renderDuas(); }); f.appendChild(b);
@@ -1845,7 +2412,7 @@
       const list = $('duasList'); list.innerHTML = '';
       (state.duaFilter === 'All' ? DUAS_DATA : DUAS_DATA.filter((d) => d.category === state.duaFilter)).forEach((dua) => {
         const c = document.createElement('div'); c.className = 'flex flex-col justify-between rounded-2xl border border-stone-200 bg-white p-4 shadow-sm';
-        c.innerHTML = `<div><div class="flex justify-between"><span class="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-900">${dua.category}</span><span class="text-[11px] font-bold text-emerald-800">+${dua.pts}</span></div><h3 class="mt-1.5 text-sm font-bold text-emerald-950">${dua.title}</h3><p class="arabic-text mt-1 text-right text-xl text-emerald-950">${dua.arabic}</p><p class="mt-1 text-[11px] italic text-amber-900">${dua.translit}</p><p class="mt-1 text-xs text-stone-600">${dua.meaning}</p></div><button type="button" class="mt-3 w-full rounded-xl bg-emerald-900 py-2 text-xs font-bold text-amber-200">Recited (+${dua.pts})</button>`;
+        c.innerHTML = `<div><div class="flex justify-between"><span class="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-900">${dua.category}</span><span class="text-[11px] font-bold text-emerald-800">+${dua.pts}</span></div><h3 class="mt-1.5 text-sm font-bold text-emerald-950">${dua.title}</h3><p class="arabic-text mt-1 text-right text-xl text-emerald-950">${dua.arabic}</p><p class="mt-1 text-[11px] italic text-amber-900">${dua.translit}</p><p class="mt-1 text-xs text-stone-600">${dua.meaning}</p>${dua.reward ? `<p class="mt-2 rounded-xl border border-amber-200 bg-amber-50/80 px-2.5 py-1.5 text-[10px] leading-snug text-amber-950"><strong>Reward:</strong> ${dua.reward}</p>` : ''}</div><button type="button" class="mt-3 w-full rounded-xl bg-emerald-900 py-2 text-xs font-bold text-amber-200">Recited (+${dua.pts})</button>`;
         c.querySelector('button').addEventListener('click', () => { playSound('tawbah'); addDeedLog({ category: 'Dua', title: dua.title, choiceLabel: 'Recited', verdict: 'good', ruling: 'Sunnah', points: dua.pts, reason: dua.meaning }); showToast(`+${dua.pts} Hasanat`); });
         list.appendChild(c);
       });
@@ -1961,7 +2528,7 @@
     function shareMizanApp(includeRoom = false) {
       const t = getTotals();
       const refCode = (includeRoom ? (state.room.code || 'JANNAH1') : ((state.room.single && state.room.single.code) || state.room.code || 'JANNAH1')).toUpperCase();
-      const liveUrl = `https://mammujunior.github.io/mirzan-app/?ref=${encodeURIComponent(refCode)}`;
+      const liveUrl = includeRoom ? `https://mammujunior.github.io/mirzan-app/?ref=${encodeURIComponent(refCode)}&room=${encodeURIComponent(refCode)}` : `https://mammujunior.github.io/mirzan-app/?ref=${encodeURIComponent(refCode)}`;
       const msg = includeRoom
         ? `Join my free Islamic Good-Deeds Circle "${state.room.name}" (Room Code: ${state.room.code}) in Mizan App! My Hasanat today: +${t.good}. Open: ${liveUrl}`
         : `Check out Mizan App (designed by Mammu Jr) — 100% free Islamic daily companion with Namaz, Sunnah, real Azan, full 114-Surah Quran, Dhikr & Tawbah. My Hasanat today: +${t.good}. Open: ${liveUrl}`;
@@ -2174,16 +2741,37 @@
       });
 
       const myPts = getTotals().good;
+      const myUid = window._mirzanUid || null;
+      const adminUid = state.room.adminUid || null;
+      const isAdmin = Boolean(myUid && adminUid && myUid === adminUid);
       const myName = state.profile.name ? `${state.profile.name} (You)` : 'You';
-      const members = [{ name: myName, pts: myPts, isYou: true }, ...(state.room.friends || [])]
+      const remoteList = Array.isArray(state.room.friends) ? state.room.friends : [];
+      const members = [{ uid: myUid, name: myName, pts: myPts, isYou: true }, ...remoteList]
         .sort((a, b) => b.pts - a.pts);
+
+      const roleNote = $('roomRoleNote');
+      if (roleNote) {
+        roleNote.textContent = isAdmin
+          ? 'You are the Group Admin — you can remove members anytime.'
+          : 'Share the Room Code or Invite link — members appear here live as they join.';
+      }
 
       const board = $('friendsBoardList');
       board.innerHTML = '';
       members.forEach((m, idx) => {
+        const memberIsAdmin = Boolean(adminUid && m.uid && m.uid === adminUid);
+        const canRemove = Boolean(isAdmin && !m.isYou && m.uid);
         const row = document.createElement('div');
-        row.className = `flex items-center justify-between rounded-xl border px-3.5 py-2 text-xs ${m.isYou ? 'border-emerald-700/40 bg-emerald-50 font-bold text-emerald-950' : 'border-stone-200 bg-stone-50 text-stone-800'}`;
-        row.innerHTML = `<span>#${idx + 1} · ${m.name}</span><span class="font-mono font-bold text-emerald-800">+${m.pts} Hasanat</span>`;
+        row.className = `flex flex-wrap items-center justify-between gap-2 rounded-xl border px-3.5 py-2 text-xs ${m.isYou ? 'border-emerald-700/40 bg-emerald-50 font-bold text-emerald-950' : 'border-stone-200 bg-stone-50 text-stone-800'}`;
+        const adminBadge = memberIsAdmin ? ' <span class="ml-1 rounded-full bg-amber-200 px-2 py-0.5 text-[9px] font-bold uppercase text-amber-950">Admin</span>' : '';
+        row.innerHTML = `<span class="flex items-center">#${idx + 1} · ${m.name}${adminBadge}</span><span class="flex items-center gap-2"><span class="font-mono font-bold text-emerald-800">+${m.pts} Hasanat</span>${canRemove ? `<button type="button" data-rm="${m.uid}" class="rounded-lg border border-rose-300 bg-white px-2 py-0.5 text-[10px] font-bold text-rose-700 hover:bg-rose-50 transition">Remove</button>` : ''}</span>`;
+        if (canRemove) {
+          row.querySelector('[data-rm]').addEventListener('click', () => {
+            if (typeof window._removeRoomMember === 'function') {
+              window._removeRoomMember(m.uid, m.name);
+            }
+          });
+        }
         board.appendChild(row);
       });
 
@@ -2202,7 +2790,7 @@
       $('profWake').value = state.profile.wake; $('profWorkStart').value = state.profile.workStart; $('profWorkEnd').value = state.profile.workEnd; $('profSleep').value = state.profile.sleep;
 
       document.querySelectorAll('.nav-btn').forEach((b) => b.addEventListener('click', () => switchNav(b.dataset.nav)));
-      $('editProfileQuickBtn').addEventListener('click', () => switchNav('profile'));
+      $('editProfileQuickBtn').addEventListener('click', () => { switchNav('profile'); setProfileCondensed(false); });
       $('hudOpenFinalBtn').addEventListener('click', () => switchNav('final'));
       $('finalBackToLiveBtn').addEventListener('click', () => switchNav('prayer'));
       $('finalOpenLogBtn').addEventListener('click', () => switchNav('ledger'));
@@ -2227,19 +2815,24 @@
 
       $('profileForm').addEventListener('submit', (e) => {
         e.preventDefault();
+        const prevCycle = (state.profile && state.profile.cycle) || { status: 'pure', startDate: '', avgDays: 7, ghuslDone: {} };
+        const newGender = ($('profGender') && $('profGender').value) || '';
         state.profile = {
           name: $('profName').value.trim(),
+          gender: newGender,
+          dob: ($('profDob') && $('profDob').value) || '',
           role: $('profRole').value,
           relation: $('profRelation').value,
           wake: $('profWake').value,
           workStart: $('profWorkStart').value,
           workEnd: $('profWorkEnd').value,
           sleep: $('profSleep').value,
-          activities: Array.from(document.querySelectorAll('.routine-cb:checked')).map((c) => c.value)
+          activities: Array.from(document.querySelectorAll('.routine-cb:checked')).map((c) => c.value),
+          cycle: newGender === 'female' ? prevCycle : { status: 'pure', startDate: '', avgDays: 7, ghuslDone: {} }
         };
         state.wakeAlarm.time = state.profile.wake; state.bedAlarm.time = state.profile.sleep;
         $('wakeAlarmTime').value = state.profile.wake; $('bedAlarmTime').value = state.profile.sleep;
-        saveState(); try { localStorage.setItem('mirzan_profile_onboarded', '1'); } catch(e){} if (typeof window._syncProfileFieldsToUI === 'function') window._syncProfileFieldsToUI(); if (typeof window._savePrivateAccountState === 'function') window._savePrivateAccountState(); renderPersonalGuidance(); renderBadHabits(); renderFriendsRoom(); updateClock(); showToast('Profile & routine updated! updated!');
+        saveState(); try { localStorage.setItem('mirzan_profile_onboarded', '1'); } catch(e){} if (typeof window._syncProfileFieldsToUI === 'function') window._syncProfileFieldsToUI(); if (typeof window._savePrivateAccountState === 'function') window._savePrivateAccountState(); renderPersonalGuidance(); renderHomeCycleQuickCard(); renderPrayerCards(); if (state.surahList && state.surahList.length) loadSurahFull(state.currentSurahNum); renderBadHabits(); renderFriendsRoom(); updateClock(); setProfileCondensed(true); showToast('Profile & routine updated!');
       });
 
       $('geoBtn').addEventListener('click', () => {
@@ -2369,13 +2962,24 @@
       }
       $('copyRoomInviteBtn').addEventListener('click', () => shareMizanApp(true));
       if ($('habitIntensitySelect')) $('habitIntensitySelect').addEventListener('change', renderBadHabits);
-      $('saveRoomBtn').addEventListener('click', () => {
+      $('saveRoomBtn').addEventListener('click', async () => {
         const nm = $('roomNameInput').value.trim() || 'Good Deeds Circle';
-        const cd = ($('roomCodeInput').value.trim() || 'JANNAH1').toUpperCase();
-        state.room.name = nm; state.room.code = cd;
-        saveState(); renderFriendsRoom(); if (window._attachFirebaseListeners) window._attachFirebaseListeners(); if (window._syncHasanatToFirebase) window._syncHasanatToFirebase(0, '');
-        showToast(`Room "${nm}" (${cd}) saved!`);
+        const cd = ($('roomCodeInput').value.trim() || 'JANNAH1').toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+        if (!cd) { showToast('Please enter a valid room code (letters/numbers).'); return; }
+        const changed = state.room.code !== cd;
+        state.room.name = nm;
+        state.room.code = cd;
+        if (changed) { state.room.friends = []; state.room.adminUid = null; }
+        saveState();
+        renderFriendsRoom();
+        if (window._ensureRoomAndSync) await window._ensureRoomAndSync(cd, nm);
+        else showToast(`Room "${nm}" (${cd}) saved!`);
       });
+      if ($('leaveRoomBtn')) {
+        $('leaveRoomBtn').addEventListener('click', () => {
+          if (window._leaveCurrentRoom) window._leaveCurrentRoom();
+        });
+      }
       $('addFriendForm').addEventListener('submit', (e) => {
         e.preventDefault();
         const nm = $('addFriendName').value.trim(); if (!nm) return;
@@ -2451,6 +3055,8 @@
         $('welcomeProfileForm').addEventListener('submit', (e) => {
           e.preventDefault();
           state.profile.name = ($('wpName') && $('wpName').value.trim()) || '';
+          state.profile.gender = ($('wpGender') && $('wpGender').value) || '';
+          state.profile.dob = ($('wpDob') && $('wpDob').value) || '';
           state.profile.role = ($('wpRole') && $('wpRole').value) || 'Working Professional';
           state.profile.relation = ($('wpRelation') && $('wpRelation').value) || 'single';
           state.profile.wake = ($('wpWake') && $('wpWake').value) || '05:15';
@@ -2463,17 +3069,101 @@
           state.bedAlarm.time = state.profile.sleep;
           if ($('wakeAlarmTime')) $('wakeAlarmTime').value = state.profile.wake;
           if ($('bedAlarmTime')) $('bedAlarmTime').value = state.profile.sleep;
+          if (!state.profile.cycle) {
+            state.profile.cycle = { status: 'pure', startDate: '', avgDays: 7, cycleLengthDays: 28, lastHaydStart: '', lastHaydEnd: '', lastReminderDate: '', maxHaydDays: 10, maxNifasDays: 40, autoFrom: '', autoDate: '', ghuslDone: {} };
+          }
+          try {
+            localStorage.setItem('mirzan_profile_onboarded', '1');
+            if (state.profile.gender && state.profile.dob) {
+              localStorage.setItem('mirzan_upgrade_gd_dismissed', '1');
+            }
+          } catch (err) {}
           saveState();
           if (typeof window._syncProfileFieldsToUI === 'function') window._syncProfileFieldsToUI();
           if (typeof window._savePrivateAccountState === 'function') window._savePrivateAccountState();
+          setProfileCondensed(true);
           renderPersonalGuidance();
+          renderHomeCycleQuickCard();
+          renderPrayerCards();
+          if (state.surahList && state.surahList.length) loadSurahFull(state.currentSurahNum);
           renderBadHabits();
           renderFriendsRoom();
           updateClock();
           closeWelcomeProfilePopup();
-          showToast(`Welcome${state.profile.name ? ', ' + state.profile.name : ''}! Profile updated.`);
+          showToast(`Welcome${state.profile.name ? ', ' + state.profile.name : ''}! Profile saved.`);
         });
       }
+
+      // One-time prompt for existing users who onboarded before Gender & DOB were added
+      function checkProfileUpgradePrompt() {
+        const alreadyOnboarded = (() => { try { return localStorage.getItem('mirzan_profile_onboarded') === '1'; } catch (e) { return false; } })();
+        if (!alreadyOnboarded) return; // new users see full welcome modal instead
+        const dismissed = (() => { try { return localStorage.getItem('mirzan_upgrade_gd_dismissed') === '1'; } catch (e) { return false; } })();
+        const pr = state.profile || {};
+        const missingGender = !pr.gender;
+        const missingDob = !pr.dob;
+        if (!missingGender && !missingDob) return;
+        if (dismissed) return;
+        const modal = $('profileUpgradeModal');
+        if (!modal) return;
+        if ($('upgGenderWrap')) $('upgGenderWrap').classList.toggle('hidden', !missingGender);
+        if ($('upgDobWrap')) $('upgDobWrap').classList.toggle('hidden', !missingDob);
+        if ($('upgGender')) $('upgGender').value = pr.gender || '';
+        if ($('upgDob')) $('upgDob').value = pr.dob || '';
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeUpgradeModal(markDismissed) {
+        const modal = $('profileUpgradeModal');
+        if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+        if (markDismissed) { try { localStorage.setItem('mirzan_upgrade_gd_dismissed', '1'); } catch (e) {} }
+      }
+
+      if ($('closeUpgradeModalBtn')) $('closeUpgradeModalBtn').addEventListener('click', () => closeUpgradeModal(true));
+      if ($('skipUpgradeModalBtn')) $('skipUpgradeModalBtn').addEventListener('click', () => closeUpgradeModal(true));
+      if ($('profileUpgradeForm')) {
+        $('profileUpgradeForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const pr = state.profile || {};
+          if ($('upgGender') && !pr.gender && $('upgGender').value) {
+            state.profile.gender = $('upgGender').value;
+          }
+          if ($('upgDob') && !pr.dob && $('upgDob').value) {
+            state.profile.dob = $('upgDob').value;
+          }
+          if (!state.profile.cycle) {
+            state.profile.cycle = { status: 'pure', startDate: '', avgDays: 7, cycleLengthDays: 28, lastHaydStart: '', lastHaydEnd: '', lastReminderDate: '', maxHaydDays: 10, maxNifasDays: 40, autoFrom: '', autoDate: '', ghuslDone: {} };
+          }
+          saveState();
+          try {
+            localStorage.setItem('mirzan_profile_onboarded', '1');
+            localStorage.setItem('mirzan_upgrade_gd_dismissed', '1');
+          } catch (err) {}
+          if (typeof window._syncProfileFieldsToUI === 'function') window._syncProfileFieldsToUI();
+          if (typeof window._savePrivateAccountState === 'function') window._savePrivateAccountState();
+          setProfileCondensed(true);
+          renderPersonalGuidance();
+          renderHomeCycleQuickCard();
+          renderPrayerCards();
+          if (state.surahList && state.surahList.length) loadSurahFull(state.currentSurahNum);
+          closeUpgradeModal(true);
+          showToast('Profile updated with your new details!');
+        });
+      }
+
+      setTimeout(checkProfileUpgradePrompt, 1200);
+
+      if ($('editProfileExpandBtn')) {
+        $('editProfileExpandBtn').addEventListener('click', () => setProfileCondensed(false));
+      }
+      // Start profile condensed if user already saved previously
+      try {
+        if (localStorage.getItem('mirzan_profile_onboarded') === '1' && (state.profile.name || state.profile.gender)) {
+          setProfileCondensed(true);
+        }
+      } catch (e) {}
+      renderHomeCycleQuickCard();
 
       if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
@@ -2718,6 +3408,99 @@
           ));
         }
 
+        // Add Thursday Night (Laylatul Jumu'ah / Friday Night) & Friday Jumu'ah reminders for the next 30 days
+        for (let i = 0; i < 30; i++) {
+          const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i, 0, 0, 0);
+          const dow = d.getDay(); // 4 = Thursday, 5 = Friday
+          if (dow === 4) {
+            events.push(makeEvent(
+              `fri-night-istighfar-${d.getFullYear()}${pad2(d.getMonth()+1)}${pad2(d.getDate())}`,
+              '✨ Friday Night (Laylatul Jumu’ah) — Istighfar & Salawat',
+              'After Thursday Maghrib begins the blessed night of Jumu’ah. Increase Istighfar, Durood/Salawat, Duas, and prepare Surah Al-Kahf.',
+              new Date(d.getFullYear(), d.getMonth(), d.getDate(), 20, 0, 0),
+              false
+            ));
+          }
+          if (dow === 5) {
+            const isMale = state.profile && state.profile.gender === 'male';
+            events.push(makeEvent(
+              `jumuah-${d.getFullYear()}${pad2(d.getMonth()+1)}${pad2(d.getDate())}`,
+              isMale ? '🕌 Jumu’ah Checklist — Ghusl, Al-Kahf & Early Masjid' : '🌿 Friday Blessing — Surah Al-Kahf, Salawat & Duas',
+              isMale ? 'Ghusl, clean clothes, Miswak, Surah Al-Kahf, arrive early for Khutbah, and send abundant Salawat.' : 'Recite/listen to Surah Al-Kahf, send abundant Salawat, and make heartfelt Duas (especially in the last hour before Maghrib).',
+              new Date(d.getFullYear(), d.getMonth(), d.getDate(), 9, 0, 0),
+              false
+            ));
+          }
+        }
+
+        // Private Female Cycle Reminders (only written into her own downloaded .ics file)
+        if (typeof isCycleApplicable === 'function' && isCycleApplicable()) {
+          const cyc = (state.profile && state.profile.cycle) || {};
+          if (cyc.lastHaydStart) {
+            const start = new Date(cyc.lastHaydStart + 'T00:00:00');
+            if (!isNaN(start.getTime())) {
+              const len = Math.max(21, Math.min(45, Number(cyc.cycleLengthDays) || 28));
+              const expected = new Date(start.getTime() + len * 86400000);
+              if (cyc.lastHaydEnd) {
+                const end = new Date(cyc.lastHaydEnd + 'T00:00:00');
+                if (!isNaN(end.getTime())) {
+                  const minNext = new Date(end.getTime() + 15 * 86400000);
+                  if (expected < minNext) expected.setTime(minNext.getTime());
+                }
+              }
+              const remind2 = new Date(expected.getTime() - 2 * 86400000);
+              const lateMax = new Date(expected.getTime() + 7 * 86400000);
+              const day0 = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0);
+              const horizon = new Date(day0.getTime() + 45 * 86400000);
+              if (remind2 >= day0 && remind2 <= horizon) {
+                events.push(makeEvent(
+                  `mizan-cycle-soon-${remind2.getFullYear()}${pad2(remind2.getMonth()+1)}${pad2(remind2.getDate())}`,
+                  '🤍 Private Mizan Reminder — Expected Cycle in 2 Days',
+                  'Open Mizan App -> Today & Azan to start Hayd when it begins. Prayers are excused with zero Sayyi’at; Dhikr, Duas & Quran Audio stay open.',
+                  new Date(remind2.getFullYear(), remind2.getMonth(), remind2.getDate(), 8, 30, 0),
+                  false
+                ));
+              }
+              if (expected >= day0 && expected <= horizon) {
+                events.push(makeEvent(
+                  `mizan-cycle-exp-${expected.getFullYear()}${pad2(expected.getMonth()+1)}${pad2(expected.getDate())}`,
+                  '🤍 Private Mizan Reminder — Expected Hayd Day',
+                  'Check your cycle in Mizan App -> Today & Azan. Remember Islamic min Tuhr (purity) is 15 days.',
+                  new Date(expected.getFullYear(), expected.getMonth(), expected.getDate(), 8, 30, 0),
+                  false
+                ));
+              }
+              if (lateMax >= day0 && lateMax <= horizon) {
+                events.push(makeEvent(
+                  `mizan-cycle-late-${lateMax.getFullYear()}${pad2(lateMax.getMonth()+1)}${pad2(lateMax.getDate())}`,
+                  '⚠️ Private Mizan Check-in — Cycle Past Expected Window',
+                  '7 days past your expected date. Log in Mizan App if started, or consider a check-up if unusually delayed.',
+                  new Date(lateMax.getFullYear(), lateMax.getMonth(), lateMax.getDate(), 9, 0, 0),
+                  false
+                ));
+              }
+            }
+          }
+          // If currently in Hayd or Nifas, also add the auto-Istihadah transition reminder date
+          if ((cyc.status === 'hayd' || cyc.status === 'nifas') && cyc.startDate) {
+            const cStart = new Date(cyc.startDate + 'T00:00:00');
+            const maxD = typeof getCycleMaxDays === 'function' ? getCycleMaxDays(cyc.status) : (cyc.status === 'nifas' ? 40 : 10);
+            if (!isNaN(cStart.getTime()) && maxD) {
+              const autoDate = new Date(cStart.getTime() + maxD * 86400000);
+              const day0 = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0);
+              if (autoDate >= day0) {
+                events.push(makeEvent(
+                  `mizan-auto-istihadah-${autoDate.getFullYear()}${pad2(autoDate.getMonth()+1)}${pad2(autoDate.getDate())}`,
+                  '🔓 Private Mizan Reminder — Max Limit Reached (Check Istihadah)',
+                  `You have passed the ${maxD}-day ${cyc.status === 'nifas' ? 'Nifas' : 'Hayd'} limit. If still bleeding, Mizan switches to Istihadah automatically — Salah & Quran unlock with fresh Wudu per prayer.`,
+                  new Date(autoDate.getFullYear(), autoDate.getMonth(), autoDate.getDate(), 8, 0, 0),
+                  false
+                ));
+              }
+            }
+          }
+        }
+
         const ics = [
           'BEGIN:VCALENDAR',
           'VERSION:2.0',
@@ -2838,12 +3621,19 @@
         const params = new URLSearchParams(window.location.search);
         const refParam = (params.get('ref') || '').trim().toUpperCase();
         const pairParam = (params.get('pair') || '').trim().toUpperCase();
+        const roomParam = (params.get('room') || '').trim().toUpperCase();
         if (refParam && !localStorage.getItem('mirzan_ref_inviter')) {
           localStorage.setItem('mirzan_ref_inviter', refParam);
         }
-        if (pairParam && state.room) {
+        if (roomParam && state.room) {
+          state.room.code = roomParam;
+          state.room.mode = 'group';
+          state.room.friends = [];
+          saveState();
+        } else if (pairParam && state.room) {
           if (!state.room.single) state.room.single = { name: 'Friend', relation: 'Best Friend', code: pairParam, pts: 0, deedsDone: {} };
           state.room.single.code = pairParam;
+          state.room.mode = 'single';
           saveState();
         }
       } catch (e) {}
@@ -2860,7 +3650,7 @@
         const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(firebaseConfig);
         db = firebase.firestore();
         const curU = firebase.auth().currentUser; (curU ? Promise.resolve({ user: curU }) : firebase.auth().signInAnonymously()).then((cred) => {
-          uid = cred.user.uid;
+          uid = cred.user.uid; window._mirzanUid = uid;
           setBadge('Live Sync: On (Hasanat Only)', true);
 
           // Increment anonymous global community user count once per device
@@ -2903,6 +3693,8 @@
         const pr = state.profile || {};
         const setVal = (id, v) => { const el = document.getElementById(id); if (el && v !== undefined && v !== null) el.value = v; };
         setVal('profName', pr.name || '');
+        setVal('profGender', pr.gender || '');
+        setVal('profDob', pr.dob || '');
         setVal('profRole', pr.role || 'Working Professional');
         setVal('profRelation', pr.relation || 'single');
         setVal('profWake', pr.wake || '05:15');
@@ -2910,6 +3702,8 @@
         setVal('profWorkEnd', pr.workEnd || '18:00');
         setVal('profSleep', pr.sleep || '22:30');
         setVal('wpName', pr.name || '');
+        setVal('wpGender', pr.gender || '');
+        setVal('wpDob', pr.dob || '');
         setVal('wpRole', pr.role || 'Working Professional');
         setVal('wpRelation', pr.relation || 'single');
         setVal('wpWake', pr.wake || '05:15');
@@ -3148,10 +3942,79 @@
         }
       };
 
+      window._ensureRoomAndSync = async function (roomCode, roomName) {
+        if (!db || !uid) { showToast(`Room "${roomName}" (${roomCode}) saved locally.`); return; }
+        window._mirzanUid = uid;
+        try {
+          const roomRef = db.collection('rooms').doc(roomCode);
+          const snap = await roomRef.get();
+          if (!snap.exists) {
+            await roomRef.set({
+              name: roomName,
+              adminUid: uid,
+              createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+            state.room.adminUid = uid;
+            state.room.name = roomName;
+            showToast(`Created "${roomName}" (${roomCode}) — you are Admin!`);
+          } else {
+            const d = snap.data() || {};
+            state.room.adminUid = d.adminUid || null;
+            if (d.name) state.room.name = d.name;
+            showToast(`Joined "${state.room.name}" (${roomCode})!`);
+          }
+          saveState();
+          renderFriendsRoom();
+          window._attachFirebaseListeners();
+          window._syncHasanatToFirebase(0, '');
+        } catch (err) {
+          showToast('Could not sync room right now — check your connection.');
+        }
+      };
+
+      window._removeRoomMember = async function (targetUid, targetName) {
+        if (!db || !uid || !targetUid) return;
+        const roomCode = ((state.room && state.room.code) || 'JANNAH1').toUpperCase();
+        if (state.room.adminUid !== uid) { showToast('Only the Group Admin can remove members.'); return; }
+        try {
+          await db.collection('rooms').doc(roomCode).collection('members').doc(targetUid).delete();
+          state.room.friends = (state.room.friends || []).filter((f) => f.uid !== targetUid);
+          saveState();
+          renderFriendsRoom();
+          showToast(`Removed ${targetName} from the group.`);
+        } catch (err) {
+          showToast('Could not remove member — check Firestore rules.');
+        }
+      };
+
+      window._leaveCurrentRoom = async function () {
+        const roomCode = ((state.room && state.room.code) || 'JANNAH1').toUpperCase();
+        if (db && uid) {
+          try { await db.collection('rooms').doc(roomCode).collection('members').doc(uid).delete(); } catch (e) {}
+        }
+        state.room.friends = [];
+        state.room.adminUid = null;
+        saveState();
+        renderFriendsRoom();
+        showToast(`You left room ${roomCode}.`);
+      };
+
       window._attachFirebaseListeners = function () {
         if (!db || !uid) return;
+        window._mirzanUid = uid;
         const roomCode = ((state.room && state.room.code) || 'JANNAH1').toUpperCase();
         const pairCode = ((state.room && state.room.single && state.room.single.code) || 'BUDDY1').toUpperCase();
+
+        // Load room metadata (name + adminUid)
+        db.collection('rooms').doc(roomCode).get().then((doc) => {
+          if (doc.exists) {
+            const d = doc.data() || {};
+            if (d.adminUid) state.room.adminUid = d.adminUid;
+            if (d.name) state.room.name = d.name;
+            saveState();
+            renderFriendsRoom();
+          }
+        }).catch(() => {});
 
         if (unsubRoom) unsubRoom();
         unsubRoom = db.collection('rooms').doc(roomCode).collection('members').onSnapshot((snap) => {
@@ -3159,13 +4022,12 @@
           snap.forEach((doc) => {
             if (doc.id !== uid) {
               const d = doc.data() || {};
-              remote.push({ name: d.name || 'Friend', pts: Number(d.hasanat) || 0 });
+              remote.push({ uid: doc.id, name: d.name || 'Friend', pts: Number(d.hasanat) || 0 });
             }
           });
-          if (remote.length > 0) {
-            state.room.friends = remote;
-            renderFriendsRoom();
-          }
+          // Always update (even when empty) so old room members never get stuck!
+          state.room.friends = remote;
+          renderFriendsRoom();
         }, () => {});
 
         if (unsubPair) unsubPair();
