@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mizan: Live — Personal Islamic Companion</title>
+  <title>Mizan App — designed by Mammu Jr</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <style>
     * { box-sizing: border-box; }
@@ -235,7 +235,7 @@
           <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v18M5 7h14M6 7l-2.5 6h5L6 7zm12 0l-2.5 6h5L18 7zM8 21h8" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </div>
         <div>
-          <h1 id="appTitle" class="serif-display whitespace-nowrap text-lg font-bold text-amber-200 leading-tight">Mizan: Live</h1>
+          <h1 id="appTitle" class="serif-display whitespace-nowrap text-lg font-bold text-amber-200 leading-tight">Mizan App</h1>
           <p id="headerLiveClock" class="whitespace-nowrap text-[11px] text-emerald-200/80">--:--:--</p>
         </div>
       </div>
@@ -467,7 +467,7 @@
         </div>
 
         <p class="mt-2.5 rounded-xl bg-amber-50 border border-amber-200/80 px-3 py-2 text-[11px] text-amber-950">
-          <strong>Sound tip:</strong> Click <strong>🔔 Alerts</strong> in the top bar once to unlock audio &amp; notifications. Inside embedded preview frames, some browsers block background OS notifications until opened in a standalone tab or installed on Android.
+          <strong>Sound tip:</strong> Click <strong>🔔 Alerts</strong> in the top bar once to unlock audio &amp; notifications. Tap More ▾ → Enable Alerts &amp; Azan once after opening to allow prayer-time audio and reminders on your device.
         </p>
 
         <h3 class="mt-4 text-xs font-bold uppercase tracking-wider text-emerald-900">Fard Prayers</h3>
@@ -505,6 +505,44 @@
                 <input id="bedAlarmEnabled" type="checkbox" checked class="h-4 w-4 accent-amber-700" />
                 <button id="testBedAlarmBtn" type="button" class="rounded-lg bg-amber-700 px-2.5 py-1.5 text-[11px] font-bold text-amber-50">Test</button>
                 <button id="logBedBtn" type="button" class="rounded-lg border border-amber-700/30 bg-amber-50 px-2.5 py-1.5 text-[11px] font-semibold text-amber-900">+12</button>
+              </div>
+            </div>
+            <div class="rounded-2xl border border-emerald-700/25 bg-emerald-50/70 p-3 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div class="text-xs font-bold text-emerald-950">Hourly “It’s time for Allah” Reminder</div>
+                  <div class="text-[10px] text-stone-600">Speaks aloud &amp; reminds Dhikr / Quran / good deed</div>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <input id="hourlyRemEnabled" type="checkbox" checked class="h-4 w-4 accent-emerald-800" />
+                  <button id="testHourlyRemBtn" type="button" class="rounded-lg bg-emerald-900 px-2.5 py-1.5 text-[11px] font-bold text-amber-200 hover:bg-emerald-800 transition">Test Voice</button>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <select id="hourlyRemInterval" class="rounded-lg border border-emerald-900/20 bg-white px-2 py-1 text-[11px] font-semibold text-stone-900">
+                  <option value="60">Every 1 Hour</option>
+                  <option value="30">Every 30 Minutes</option>
+                  <option value="120">Every 2 Hours</option>
+                </select>
+                <select id="hourlyRemFocus" class="rounded-lg border border-emerald-900/20 bg-white px-2 py-1 text-[11px] font-semibold text-stone-900">
+                  <option value="mix">Dhikr + Quran + Deed</option>
+                  <option value="dhikr">Dhikr Only</option>
+                  <option value="quran">Quran Only</option>
+                </select>
+              </div>
+            </div>
+            <div class="rounded-2xl border border-amber-500/35 bg-amber-50/80 p-3 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div class="text-xs font-bold text-emerald-950">Locked-Screen Phone Alerts (30-Day Exact Schedule)</div>
+                  <div class="text-[10px] text-stone-600">Re-download once every month for exact Namaz shifts, or anytime you travel to another city.</div>
+                </div>
+                <button id="exportIcsBtn" type="button" class="rounded-xl bg-amber-600 px-3 py-2 text-[11px] font-bold text-white hover:bg-amber-700 transition">
+                  📅 Download 30-Day Alarms
+                </button>
+              </div>
+              <div id="icsCountdownNote" class="rounded-lg bg-white/85 px-2.5 py-1.5 text-[10px] font-semibold text-emerald-950 border border-amber-500/25">
+                Not exported yet — tap above to save 30 days of exact Namaz + Wake + Bed + Hourly reminders.
               </div>
             </div>
           </div>
@@ -661,17 +699,14 @@
       </div>
 
       <!-- Android APK Info Card -->
-      <div class="card-light rounded-3xl p-5 sm:p-6">
-        <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-emerald-800">Android App (.APK) Guide</p>
-        <h3 class="serif-display text-lg font-bold text-emerald-950">How to Package This as an Installable APK</h3>
-        <p class="mt-1 text-xs leading-relaxed text-stone-700">
-          This preview cannot compile or sign a native Android <code>.apk</code> file directly. To turn this exact app into a downloadable APK on your own computer:
-        </p>
-        <ol class="mt-2.5 list-decimal pl-5 space-y-1 text-xs text-stone-700">
-          <li>Download this HTML file (<code>index.html</code>) and host it on any free HTTPS page (e.g., GitHub Pages or Netlify) with a simple <code>manifest.json</code>.</li>
-          <li>Paste the HTTPS URL into <strong>PWABuilder</strong> to generate a ready-to-install signed Android package, <em>or</em> wrap it locally using <strong>Capacitor</strong> (<code>npx cap add android</code> → build in Android Studio).</li>
-          <li>On Android Chrome, you can also tap <strong>Menu → Add to Home screen</strong> for an instant app-like icon with zero setup.</li>
-        </ol>
+      <div class="rounded-2xl border border-emerald-700/25 bg-emerald-50/70 p-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold text-emerald-950">Install Mizan App on Your Phone</h3>
+            <p class="mt-0.5 text-xs text-stone-600">Download the free Android APK or add Mizan App to your iPhone Home Screen in seconds.</p>
+          </div>
+          <button type="button" onclick="document.getElementById('openDownloadAppBtn')?.click()" class="rounded-xl bg-emerald-900 px-3.5 py-2 text-xs font-bold text-amber-200 hover:bg-emerald-800 transition">📲 Install App</button>
+        </div>
       </div>
     </section>
 
@@ -752,7 +787,7 @@
                 <p id="singlePartnerRelBadge" class="text-[10px] font-bold uppercase tracking-wider text-amber-800">Best Friend</p>
                 <p id="singlePartnerName" class="mt-0.5 text-sm font-bold text-emerald-950">Ameen</p>
                 <p id="singlePartnerPts" class="mt-1 font-mono text-2xl font-bold text-amber-800">+0</p>
-                <p class="text-[11px] text-amber-900/70">Updated today (local preview)</p>
+                <p class="text-[11px] text-amber-900/70">Updated today</p>
               </div>
               <button id="logPartnerCheckinBtn" type="button" class="rounded-xl bg-amber-600 px-2.5 py-1.5 text-[11px] font-bold text-white hover:bg-amber-700 transition">+10 Check-in</button>
             </div>
@@ -814,7 +849,7 @@
           <!-- Circle Members Board -->
           <div class="rounded-2xl border border-amber-500/30 bg-white p-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <h3 class="text-sm font-bold text-emerald-950">Circle Leaderboard (Local Preview)</h3>
+              <h3 class="text-sm font-bold text-emerald-950">Circle Leaderboard</h3>
               <form id="addFriendForm" class="flex gap-1.5">
                 <input id="addFriendName" type="text" placeholder="Add friend's name…" class="rounded-lg border border-stone-300 px-2.5 py-1 text-xs text-stone-900" />
                 <button type="submit" class="rounded-lg bg-emerald-900 px-3 py-1 text-xs font-bold text-amber-200">+ Add</button>
@@ -832,7 +867,7 @@
               <h3 class="mt-1 text-sm font-bold text-emerald-950">Good Deeds Inspired Through You</h3>
               <p class="text-[11px] text-stone-600">When a friend you invited does a good deed inside the app, only their positive <strong>Hasanat</strong> echo updates here—never their Sayyi'at.</p>
             </div>
-            <button id="simRippleBtn" type="button" class="rounded-xl bg-amber-600 px-3 py-1.5 text-[11px] font-bold text-white hover:bg-amber-700 transition">Preview Friend Deed (+15)</button>
+            <button id="simRippleBtn" type="button" class="rounded-xl bg-amber-600 px-3 py-1.5 text-[11px] font-bold text-white hover:bg-amber-700 transition">Log Friend Deed (+15)</button>
           </div>
           <div class="mt-3 grid grid-cols-3 gap-2 text-center">
             <div class="rounded-xl border border-emerald-900/10 bg-white/90 p-2.5">
@@ -848,13 +883,13 @@
               <div class="text-[10px] font-semibold text-stone-500">Echo Hasanat</div>
             </div>
           </div>
-          <p id="impactLastNote" class="mt-2 text-[11px] text-emerald-900/80">Ready for Firebase: each invite uses your code (<code>?ref=CODE</code>) to sync <em>Hasanat-only</em> updates in real time.</p>
+          <p id="impactLastNote" class="mt-2 text-[11px] text-emerald-900/80">Share your invite link with friends—whenever they complete a good deed in the app, only their positive Hasanat echo updates here.</p>
         </div>
 
         <div class="mt-3 rounded-2xl border border-emerald-700/25 bg-emerald-50/80 px-3.5 py-2.5 text-[11px] text-emerald-950">
           <strong>Privacy (Satr) Guarantee:</strong> Only your <strong>Hasanat</strong> (good deeds) are ever shown to others in Single Friend, Group Circle, or Share invites. Your <strong>Sayyi'at</strong> (bad deeds), bad-habit logs, and Tawbah stay strictly private on your device between you and Allah.
         </div>
-        <p class="mt-2 text-[11px] text-stone-500">Note: Both Single Friend and Group Circle modes save locally on this device so the app stays 100% free with zero server cost. Live syncing across different phones requires connecting a free backend (like Firebase) when hosting the app.</p>
+        <p class="mt-2 text-[11px] text-stone-500">Mizan App is 100% free forever with no ads or subscriptions. Your private logs stay on your device, and only your Hasanat sync securely with invited friends.</p>
       </div>
     </section>
 
@@ -1331,7 +1366,7 @@
       currentDhikrId: 'subhan', dhikrCounts: {}, dhikrTotalTaps: 0, duaFilter: 'All',
       dayIndex: 0, momentIndex: 0, journeyStarted: false, answeredCurrent: false, lastLogEntryId: null,
       ledgerFilter: 'all', logs: [], nextId: 1, tawbahTargetId: null, alarmActionType: null, alarmPrayerName: null,
-      room: { mode: 'single', name: 'Good Deeds Circle', code: 'JANNAH1', friends: [{ name: 'Ameen (Sample)', pts: 85 }, { name: 'Fatima (Sample)', pts: 110 }], challengesDone: {}, single: { name: 'Ameen', relation: 'Best Friend', code: 'BUDDY1', pts: 65, deedsDone: {} } }
+      room: { mode: 'single', name: 'Good Deeds Circle', code: 'JANNAH1', friends: [{ name: 'Ameen', pts: 85 }, { name: 'Fatima', pts: 110 }], challengesDone: {}, single: { name: 'Ameen', relation: 'Best Friend', code: 'BUDDY1', pts: 65, deedsDone: {} } }
     };
 
     const $ = (id) => document.getElementById(id);
@@ -1835,7 +1870,7 @@
       state.shareRewardsToday[kind] = true;
       if (!state.room.impact) state.room.impact = { invited: 0, acts: 0, hasanat: 0, lastNote: '' };
       state.room.impact.invited = (state.room.impact.invited || 0) + 1;
-      state.room.impact.lastNote = `Latest: ${label} (Code ready for ?ref= sync on Firebase).`;
+      state.room.impact.lastNote = `Latest: ${label} `;
       playSound('good');
       addDeedLog({
         category: kind === 'app_share' ? 'Sadaqah Jariyah' : "Ad-Dall 'ala al-Khayr",
@@ -1859,13 +1894,13 @@
         ? `Join my free Islamic Good-Deeds Circle "${state.room.name}" (Room Code: ${state.room.code}) in Mizan App! My Hasanat today: +${t.good}. Open: ${liveUrl}`
         : `Check out Mizan App (designed by Mammu Jr) — 100% free Islamic daily companion with Namaz, Sunnah, real Azan, full 114-Surah Quran, Dhikr & Tawbah. My Hasanat today: +${t.good}. Open: ${liveUrl}`;
       const rewardKind = includeRoom ? 'group_invite' : 'app_share';
-      const rewardLabel = includeRoom ? `Invited friends to "${state.room.name}"` : 'Shared Mizan: Live (free app)';
+      const rewardLabel = includeRoom ? `Invited friends to "${state.room.name}"` : 'Shared Mizan App (free app)';
       const onDone = (fallbackText) => {
         const rewarded = awardShareHasanat(rewardKind, rewardLabel);
         showToast(rewarded ? `${fallbackText} (+10 Hasanat · Sadaqah Jariyah!)` : fallbackText);
       };
       if (navigator.share) {
-        navigator.share({ title: 'Mizan: Live — Free Islamic Companion', text: msg })
+        navigator.share({ title: 'Mizan App — Free Islamic Companion', text: msg })
           .then(() => onDone('Shared!'))
           .catch(() => copyTextSafe(msg).then(() => onDone('Invite copied to clipboard!')));
       } else {
@@ -2229,7 +2264,7 @@
           showToast(rewarded ? `${txt} (+10 Hasanat!)` : txt);
         };
         if (navigator.share) {
-          navigator.share({ title: 'Mizan: Live — 1-on-1 Invite', text: msg }).then(() => onSingleDone('1-on-1 invite shared!')).catch(() => copyTextSafe(msg).then(() => onSingleDone('1-on-1 invite copied!')));
+          navigator.share({ title: 'Mizan App — 1-on-1 Invite', text: msg }).then(() => onSingleDone('1-on-1 invite shared!')).catch(() => copyTextSafe(msg).then(() => onSingleDone('1-on-1 invite copied!')));
         } else {
           copyTextSafe(msg).then(() => onSingleDone('1-on-1 invite copied!'));
         }
@@ -2249,7 +2284,7 @@
           addDeedLog({
             category: "Ad-Dall 'ala al-Khayr",
             title: `Good deed inspired via ${buddy}`,
-            choiceLabel: "Sadaqah Jariyah echo (local preview)",
+            choiceLabel: "Sadaqah Jariyah echo",
             verdict: 'good',
             ruling: 'Mustahabb',
             points: 15,
@@ -2257,7 +2292,7 @@
           });
           saveState();
           renderFriendsRoom();
-          showToast(`+15 Ad-Dall 'ala al-Khayr echo (local preview)!`);
+          showToast(`+15 Ad-Dall 'ala al-Khayr echo!`);
         });
       }
       $('copyRoomInviteBtn').addEventListener('click', () => shareMizanApp(true));
@@ -2361,6 +2396,278 @@
       }
     });
   
+    // ---- Hourly "It's time for Allah" Spoken Reminder ----
+    (function initHourlyAllahReminder() {
+      const STORAGE_REM = 'mirzan_hourly_rem_v1';
+      let cfg = { enabled: true, interval: 60, focus: 'mix' };
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_REM) || 'null');
+        if (saved) cfg = { ...cfg, ...saved };
+      } catch (e) {}
+
+      const elEn = document.getElementById('hourlyRemEnabled');
+      const elInt = document.getElementById('hourlyRemInterval');
+      const elFoc = document.getElementById('hourlyRemFocus');
+      const elTest = document.getElementById('testHourlyRemBtn');
+
+      if (elEn) elEn.checked = Boolean(cfg.enabled);
+      if (elInt) elInt.value = String(cfg.interval || 60);
+      if (elFoc) elFoc.value = cfg.focus || 'mix';
+
+      const saveCfg = () => {
+        try { localStorage.setItem(STORAGE_REM, JSON.stringify(cfg)); } catch (e) {}
+      };
+
+      const PROMPTS = {
+        mix: [
+          "It's time for Allah. Pause for 10 seconds and say SubhanAllah, Alhamdulillah, Allahu Akbar.",
+          "It's time for Allah. Read even one ayah of the Quran and reflect on it.",
+          "It's time for Allah. Renew your intention and send Salawat upon the Prophet.",
+          "It's time for Allah. Say Astaghfirullah al-Azim and make a quick dua for your family."
+        ],
+        dhikr: [
+          "It's time for Allah. Say SubhanAllah wa bihamdihi 10 times.",
+          "It's time for Allah. Say La ilaha illallah from the heart.",
+          "It's time for Allah. Say Alhamdulillah for today's blessings."
+        ],
+        quran: [
+          "It's time for Allah. Open the Quran tab and recite one ayah with meaning.",
+          "It's time for Allah. Recite Surah Al-Ikhlas three times right now."
+        ]
+      };
+
+      function speakAllahReminder() {
+        const list = PROMPTS[cfg.focus] || PROMPTS.mix;
+        const text = list[Math.floor(Math.random() * list.length)];
+        playSound('good');
+        try {
+          if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(text);
+            utter.lang = 'en-US';
+            utter.rate = 0.92;
+            utter.pitch = 1.0;
+            utter.volume = 1.0;
+            window.speechSynthesis.speak(utter);
+          }
+        } catch (e) {}
+        try {
+          if ('Notification' in window && Notification.permission === 'granted') {
+            new Notification("It's time for Allah", { body: text, icon: 'icon-192.png' });
+          }
+        } catch (e) {}
+        if (typeof showToast === 'function') showToast(text);
+      }
+
+      let lastSlot = null;
+      setInterval(() => {
+        if (!cfg.enabled) return;
+        const now = new Date();
+        const minsSinceMidnight = now.getHours() * 60 + now.getMinutes();
+        const interval = Math.max(15, Number(cfg.interval) || 60);
+        if (minsSinceMidnight % interval === 0) {
+          const slotKey = `${now.toDateString()}-${minsSinceMidnight}`;
+          if (lastSlot !== slotKey) {
+            lastSlot = slotKey;
+            speakAllahReminder();
+          }
+        }
+      }, 20000);
+
+      if (elEn) elEn.addEventListener('change', (e) => { cfg.enabled = e.target.checked; saveCfg(); });
+      if (elInt) elInt.addEventListener('change', (e) => { cfg.interval = Number(e.target.value) || 60; saveCfg(); });
+      if (elFoc) elFoc.addEventListener('change', (e) => { cfg.focus = e.target.value; saveCfg(); });
+      if (elTest) elTest.addEventListener('click', speakAllahReminder);
+    })();
+
+    // ---- 30-Day Exact Calendar Alarm Export (.ics) + Monthly Countdown ----
+    (function initIcsExport() {
+      const btn = document.getElementById('exportIcsBtn');
+      const note = document.getElementById('icsCountdownNote');
+      if (!btn) return;
+      const META_KEY = 'mirzan_ics_meta_v1';
+
+      function pad2(n) { return String(n).padStart(2, '0'); }
+
+      function renderCountdown() {
+        if (!note) return;
+        let meta = null;
+        try { meta = JSON.parse(localStorage.getItem(META_KEY) || 'null'); } catch (e) {}
+        if (!meta || !meta.ts) {
+          note.textContent = 'Not exported yet — tap above to save 30 days of exact Namaz + Wake + Bed + Hourly reminders.';
+          note.className = 'rounded-lg bg-white/85 px-2.5 py-1.5 text-[10px] font-semibold text-emerald-950 border border-amber-500/25';
+          return;
+        }
+        const curLoc = (state.location && state.location.label) || 'your city';
+        const daysLeft = Math.ceil((meta.ts + 30 * 86400000 - Date.now()) / 86400000);
+        const moved = meta.loc && curLoc && meta.loc !== curLoc;
+        if (moved) {
+          note.textContent = `Location changed (${meta.loc} → ${curLoc}) — please re-download your 30-day alarms now!`;
+          note.className = 'rounded-lg bg-rose-50 px-2.5 py-1.5 text-[10px] font-bold text-rose-900 border border-rose-300';
+        } else if (daysLeft <= 0) {
+          note.textContent = `30-day schedule finished — tap above to download this month's fresh Namaz times!`;
+          note.className = 'rounded-lg bg-rose-50 px-2.5 py-1.5 text-[10px] font-bold text-rose-900 border border-rose-300';
+        } else if (daysLeft <= 3) {
+          note.textContent = `Next monthly download due in ${daysLeft} day${daysLeft === 1 ? '' : 's'} (saved for ${meta.loc || curLoc}). Re-export anytime you travel!`;
+          note.className = 'rounded-lg bg-amber-100 px-2.5 py-1.5 text-[10px] font-bold text-amber-950 border border-amber-400';
+        } else {
+          note.textContent = `Next monthly download in ${daysLeft} days (saved for ${meta.loc || curLoc}). Re-download if you travel to another city.`;
+          note.className = 'rounded-lg bg-emerald-50 px-2.5 py-1.5 text-[10px] font-semibold text-emerald-950 border border-emerald-600/25';
+        }
+      }
+
+      function fmtDt(d) {
+        return `${d.getFullYear()}${pad2(d.getMonth() + 1)}${pad2(d.getDate())}T${pad2(d.getHours())}${pad2(d.getMinutes())}00`;
+      }
+
+      function makeEvent(uid, title, desc, startDate, repeatDaily) {
+        const end = new Date(startDate.getTime() + 10 * 60 * 1000);
+        const clean = (s) => String(s || '').replace(/\r?\n/g, '\\n').replace(/,/g, '\\,');
+        const lines = [
+          'BEGIN:VEVENT',
+          `UID:${uid}@mizanapp`,
+          `DTSTAMP:${fmtDt(new Date())}`,
+          `DTSTART:${fmtDt(startDate)}`,
+          `DTEND:${fmtDt(end)}`
+        ];
+        if (repeatDaily) lines.push('RRULE:FREQ=DAILY');
+        lines.push(
+          `SUMMARY:${clean(title)}`,
+          `DESCRIPTION:${clean(desc)}`,
+          'BEGIN:VALARM',
+          'TRIGGER:PT0M',
+          'ACTION:DISPLAY',
+          `DESCRIPTION:${clean(title)}`,
+          'END:VALARM',
+          'END:VEVENT'
+        );
+        return lines.join('\r\n');
+      }
+
+      async function fetchMonthCalendar(year, month) {
+        const { lat, lng } = state.location || { lat: 25.2532, lng: 55.2972 };
+        const method = state.method || 16;
+        const school = state.school || 0;
+        const url = `https://api.aladhan.com/v1/calendar/${year}/${month}?latitude=${encodeURIComponent(lat)}&longitude=${encodeURIComponent(lng)}&method=${method}&school=${school}`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('HTTP');
+        const json = await res.json();
+        return Array.isArray(json.data) ? json.data : [];
+      }
+
+      btn.addEventListener('click', async () => {
+        const origText = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = 'Preparing 30 days…';
+        const now = new Date();
+        const loc = (state.location && state.location.label) || 'your city';
+        const events = [];
+
+        // Fetch 30 exact upcoming days from Aladhan monthly calendar (falls back to daily repeating if offline)
+        let exactCount = 0;
+        try {
+          const y1 = now.getFullYear(), m1 = now.getMonth() + 1;
+          const nextM = new Date(y1, now.getMonth() + 1, 1);
+          const y2 = nextM.getFullYear(), m2 = nextM.getMonth() + 1;
+          const [curMonthData, nextMonthData] = await Promise.all([
+            fetchMonthCalendar(y1, m1),
+            fetchMonthCalendar(y2, m2)
+          ]);
+          const allDays = [...curMonthData, ...nextMonthData];
+          const todayKey = `${pad2(now.getDate())}-${pad2(m1)}-${y1}`;
+          let startIdx = allDays.findIndex((d) => d && d.date && d.date.gregorian && d.date.gregorian.date === todayKey);
+          if (startIdx < 0) startIdx = now.getDate() - 1;
+          const slice30 = allDays.slice(startIdx, startIdx + 30);
+
+          slice30.forEach((dayObj, i) => {
+            const tm = dayObj && dayObj.timings;
+            const gDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i, 0, 0, 0);
+            if (!tm) return;
+            ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'].forEach((p) => {
+              const raw = String(tm[p] || '').slice(0, 5);
+              if (!raw.includes(':')) return;
+              const [hh, mm] = raw.split(':').map(Number);
+              const dt = new Date(gDate.getFullYear(), gDate.getMonth(), gDate.getDate(), hh, mm, 0);
+              events.push(makeEvent(
+                `namaz-${p.toLowerCase()}-${dt.getFullYear()}${pad2(dt.getMonth()+1)}${pad2(dt.getDate())}`,
+                `🕌 ${p} Namaz Time`,
+                `Exact ${p} time for ${loc}. Open Mizan App to log Fard & Sunnah.`,
+                dt,
+                false
+              ));
+            });
+            exactCount++;
+          });
+        } catch (e) {}
+
+        if (exactCount === 0) {
+          const pt = state.prayerTimes || { Fajr: '05:37', Dhuhr: '12:18', Asr: '15:24', Maghrib: '17:38', Isha: '18:56' };
+          ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'].forEach((p) => {
+            const [hh, mm] = pt[p].split(':').map(Number);
+            events.push(makeEvent(
+              `namaz-${p.toLowerCase()}-daily`,
+              `🕌 ${p} Namaz Time`,
+              `Time for ${p} prayer (${loc}). Re-download monthly or when traveling.`,
+              new Date(now.getFullYear(), now.getMonth(), now.getDate(), hh, mm, 0),
+              true
+            ));
+          });
+        }
+
+        // Daily repeating Wake-Up, Bedtime & Hourly "It's time for Allah"
+        const wakeTime = (state.wakeAlarm && state.wakeAlarm.time) || '05:15';
+        const bedTime = (state.bedAlarm && state.bedAlarm.time) || '22:30';
+        const [wh, wm] = wakeTime.split(':').map(Number);
+        const [bh, bm] = bedTime.split(':').map(Number);
+        events.push(makeEvent('wake-alarm', '🌅 Wake Up — Fajr & Waking Dua', 'Start your day with Wudu, Alhamdulillah, and Fajr.', new Date(now.getFullYear(), now.getMonth(), now.getDate(), wh, wm, 0), true));
+        events.push(makeEvent('bed-alarm', '🌙 Sunnah Bedtime — Adhkar & Al-Mulk', 'Wudu, Ayat al-Kursi, 3 Quls, and sleep in peace.', new Date(now.getFullYear(), now.getMonth(), now.getDate(), bh, bm, 0), true));
+
+        const wakeHr = Math.max(4, Math.min(10, wh || 6));
+        const bedHr = Math.max(19, Math.min(23, bh || 22));
+        for (let h = wakeHr + 1; h < bedHr; h++) {
+          events.push(makeEvent(
+            `allah-hr-${h}`,
+            "🤍 It's time for Allah — Dhikr / Quran",
+            'Pause for 10 seconds: SubhanAllah, Alhamdulillah, Allahu Akbar, or 1 ayah of Quran.',
+            new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, 0, 0),
+            true
+          ));
+        }
+
+        const ics = [
+          'BEGIN:VCALENDAR',
+          'VERSION:2.0',
+          'PRODID:-//Mizan App//Mammu Jr//EN',
+          'CALSCALE:GREGORIAN',
+          'METHOD:PUBLISH',
+          'X-WR-CALNAME:Mizan App 30-Day Alarms',
+          ...events.filter(Boolean),
+          'END:VCALENDAR'
+        ].join('\r\n');
+
+        const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'mizan-30day-alarms.ics';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+
+        try { localStorage.setItem(META_KEY, JSON.stringify({ ts: Date.now(), loc })); } catch (e) {}
+        renderCountdown();
+        btn.disabled = false;
+        btn.textContent = origText;
+        if (typeof showToast === 'function') {
+          showToast(exactCount > 0 ? `Downloaded 30 exact days for ${loc}!` : 'Downloaded daily alarms (offline mode).');
+        }
+      });
+
+      renderCountdown();
+      setInterval(renderCountdown, 60000);
+    })();
+
     // ---- Download App Device Chooser (Android / iPhone) ----
     (function initDownloadChooser() {
       const modal = document.getElementById('downloadAppModal');
@@ -2458,7 +2765,7 @@
       } catch (e) {}
 
       if (typeof firebase === 'undefined' || !firebase.initializeApp) {
-        setBadge('Offline (Local Mode)', false);
+        setBadge('Offline Mode', false);
         return;
       }
 
@@ -2501,9 +2808,9 @@
 
           window._attachFirebaseListeners();
           window._syncHasanatToFirebase(0, '');
-        }).catch(() => setBadge('Local Mode (Enable Auth)', false));
+        }).catch(() => setBadge('Offline Mode', false));
       } catch (e) {
-        setBadge('Offline (Local Mode)', false);
+        setBadge('Offline Mode', false);
         return;
       }
 
