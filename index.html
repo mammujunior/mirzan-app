@@ -892,10 +892,6 @@
             </div>
             <div class="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-12">
               <div class="sm:col-span-4">
-                <label class="block text-[11px] font-semibold text-stone-600 mb-1" for="singleFriendNameInput">Friend's Name</label>
-                <input id="singleFriendNameInput" type="text" placeholder="e.g., Ameen" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs text-stone-900" />
-              </div>
-              <div class="sm:col-span-3">
                 <label class="block text-[11px] font-semibold text-stone-600 mb-1" for="singleFriendRelationSelect">Relationship</label>
                 <select id="singleFriendRelationSelect" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs text-stone-900">
                   <option value="Best Friend">Best Friend</option>
@@ -905,13 +901,17 @@
                   <option value="Colleague">Colleague</option>
                 </select>
               </div>
-              <div class="sm:col-span-3">
-                <label class="block text-[11px] font-semibold text-stone-600 mb-1" for="singleFriendCodeInput">1-on-1 Code</label>
-                <input id="singleFriendCodeInput" type="text" maxlength="10" placeholder="e.g., BUDDY7" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-mono font-bold uppercase text-emerald-950" />
+              <div class="sm:col-span-4">
+                <label class="block text-[11px] font-semibold text-stone-600 mb-1" for="singleFriendCodeInput">1-on-1 Pair Code</label>
+                <div class="flex gap-1.5">
+                  <input id="singleFriendCodeInput" type="text" maxlength="10" placeholder="Enter or Generate" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-mono font-bold uppercase text-emerald-950" />
+                  <button id="genPairCodeBtn" type="button" class="shrink-0 rounded-xl border border-emerald-900/25 bg-emerald-50 px-2.5 py-2 text-[10px] font-bold text-emerald-900 hover:bg-emerald-100">New</button>
+                </div>
               </div>
-              <div class="flex items-end sm:col-span-2">
-                <button id="saveSingleFriendBtn" type="button" class="w-full rounded-xl bg-amber-600 px-3 py-2 text-xs font-bold text-white hover:bg-amber-700 transition">Save Pair</button>
+              <div class="flex items-end sm:col-span-4">
+                <button id="saveSingleFriendBtn" type="button" class="w-full rounded-xl bg-amber-600 px-3 py-2 text-xs font-bold text-white hover:bg-amber-700 transition">Connect / Save Pair</button>
               </div>
+              <p class="sm:col-span-12 text-[10px] text-stone-500">Your friend's real name &amp; Hasanat appear automatically once they join using your Pair Code or Invite link. You can also connect 1-on-1 with any approved member from your Groups.</p>
             </div>
           </div>
 
@@ -925,12 +925,11 @@
             </div>
             <div class="rounded-2xl border border-amber-500/35 bg-amber-50 p-4 flex items-start justify-between gap-2">
               <div>
-                <p id="singlePartnerRelBadge" class="text-[10px] font-bold uppercase tracking-wider text-amber-800">Best Friend</p>
-                <p id="singlePartnerName" class="mt-0.5 text-sm font-bold text-emerald-950">Ameen</p>
-                <p id="singlePartnerPts" class="mt-1 font-mono text-2xl font-bold text-amber-800">+0</p>
-                <p class="text-[11px] text-amber-900/70">Updated today</p>
+                <p id="singlePartnerRelBadge" class="text-[10px] font-bold uppercase tracking-wider text-amber-800">Waiting for Friend</p>
+                <p id="singlePartnerName" class="mt-0.5 text-sm font-bold text-emerald-950">No friend joined yet</p>
+                <p id="singlePartnerPts" class="mt-1 font-mono text-2xl font-bold text-amber-800">—</p>
+                <p id="singlePartnerNote" class="text-[11px] text-amber-900/70">Share your Invite link or connect from a group</p>
               </div>
-              <button id="logPartnerCheckinBtn" type="button" class="rounded-xl bg-amber-600 px-2.5 py-1.5 text-[11px] font-bold text-white hover:bg-amber-700 transition">+10 Check-in</button>
             </div>
           </div>
 
@@ -938,7 +937,7 @@
           <div class="rounded-2xl border border-emerald-900/15 bg-white p-4">
             <div class="flex items-center justify-between gap-2">
               <h3 class="text-sm font-bold text-emerald-950">Daily 1-on-1 Mutual Deeds</h3>
-              <span id="singleCodeBadge" class="rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-mono font-bold text-amber-900">Code: BUDDY1</span>
+              <span id="singleCodeBadge" class="rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-mono font-bold text-amber-900">No Code Yet</span>
             </div>
             <div id="singleDeedsList" class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2"></div>
           </div>
@@ -953,53 +952,84 @@
           </div>
         </div>
 
-        <!-- PANEL 2: GROUP CIRCLE -->
+        <!-- PANEL 2: GROUP CIRCLE (Multiple Labeled Groups + Admin Approval) -->
         <div id="friendsGroupPane" class="hidden mt-5 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-emerald-900/15 bg-white p-4">
+          <!-- Create / Join Group Form -->
+          <div class="rounded-2xl border border-emerald-900/15 bg-white p-4 space-y-3">
             <div>
-              <h3 class="text-sm font-bold text-emerald-950">Group Suhbah Circle</h3>
-              <p class="text-[11px] text-stone-500">Create a group room for family, masjid friends, or study circles.</p>
+              <h3 class="text-sm font-bold text-emerald-950">Create or Join a Group Room</h3>
+              <p class="text-[11px] text-stone-500">Every group is saved separately in <strong>My Group Rooms</strong> below. Joining with a code requires <strong>Admin approval</strong>.</p>
             </div>
-            <div class="flex flex-wrap items-center gap-1.5">
-              <button id="copyRoomInviteBtn" type="button" class="rounded-xl bg-emerald-900 px-3.5 py-2 text-xs font-bold text-amber-200 hover:bg-emerald-800 transition">Invite to Group</button>
-              <button id="leaveRoomBtn" type="button" class="rounded-xl border border-rose-300 bg-white px-3 py-2 text-xs font-bold text-rose-800 hover:bg-rose-50 transition">Leave Room</button>
-            </div>
-          </div>
-
-          <!-- Room Setup -->
-          <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-12">
-            <div class="sm:col-span-5">
-              <label class="block text-[11px] font-semibold text-stone-600 mb-1" for="roomNameInput">Room Name</label>
-              <input id="roomNameInput" type="text" placeholder="e.g., Brothers Fajr Circle" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs text-stone-900" />
-            </div>
-            <div class="sm:col-span-4">
-              <label class="block text-[11px] font-semibold text-stone-600 mb-1" for="roomCodeInput">Room Code</label>
-              <input id="roomCodeInput" type="text" maxlength="10" placeholder="e.g., JANNAH7" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-mono font-bold uppercase text-emerald-950" />
-            </div>
-            <div class="flex items-end sm:col-span-3">
-              <button id="saveRoomBtn" type="button" class="w-full rounded-xl bg-amber-600 px-3 py-2 text-xs font-bold text-white hover:bg-amber-700 transition">Create / Join</button>
+            <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-12">
+              <div class="sm:col-span-5">
+                <label class="block text-[11px] font-semibold text-stone-600 mb-1" for="roomNameInput">Group Name</label>
+                <input id="roomNameInput" type="text" placeholder="e.g., Family Circle" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs text-stone-900" />
+              </div>
+              <div class="sm:col-span-4">
+                <label class="block text-[11px] font-semibold text-stone-600 mb-1" for="roomCodeInput">Room Code</label>
+                <div class="flex gap-1.5">
+                  <input id="roomCodeInput" type="text" maxlength="10" placeholder="Enter or Generate" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-mono font-bold uppercase text-emerald-950" />
+                  <button id="genRoomCodeBtn" type="button" class="shrink-0 rounded-xl border border-emerald-900/25 bg-emerald-50 px-2.5 py-2 text-[10px] font-bold text-emerald-900 hover:bg-emerald-100">New</button>
+                </div>
+              </div>
+              <div class="flex items-end sm:col-span-3">
+                <button id="saveRoomBtn" type="button" class="w-full rounded-xl bg-amber-600 px-3 py-2 text-xs font-bold text-white hover:bg-amber-700 transition">Create / Join</button>
+              </div>
             </div>
           </div>
 
-          <!-- Shared Daily Good-Deeds Challenge -->
-          <div class="rounded-2xl border border-emerald-900/15 bg-white p-4">
+          <!-- MY GROUP ROOMS LIST -->
+          <div id="myGroupsListCard" class="rounded-2xl border border-emerald-900/15 bg-white p-4">
             <div class="flex items-center justify-between gap-2">
-              <h3 class="text-sm font-bold text-emerald-950">Shared Daily Challenge</h3>
-              <span id="roomCodeBadge" class="rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-mono font-bold text-amber-900">Code: JANNAH1</span>
+              <h3 class="text-sm font-bold text-emerald-950">My Group Rooms</h3>
+              <span id="myGroupsCountBadge" class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[10px] font-bold text-emerald-900">0 Groups</span>
             </div>
-            <div id="roomChallengesList" class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2"></div>
+            <div id="myGroupsList" class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2"></div>
           </div>
 
-          <!-- Circle Members Board -->
-          <div class="rounded-2xl border border-amber-500/30 bg-white p-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
+          <!-- OPENED GROUP DETAILS (Members, Pending Requests, Challenges) -->
+          <div id="activeGroupView" class="hidden space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-emerald-700/25 bg-emerald-50/70 p-4">
               <div>
-                <h3 class="text-sm font-bold text-emerald-950">Circle Leaderboard</h3>
-                <p id="roomRoleNote" class="text-[10px] text-stone-500">Share the Room Code or Invite link — members appear here live as they join.</p>
+                <button id="backToGroupsBtn" type="button" class="mb-1 inline-flex items-center gap-1 rounded-lg border border-emerald-900/20 bg-white px-2.5 py-1 text-[10px] font-bold text-emerald-900 hover:bg-emerald-50">← All Groups</button>
+                <h3 id="activeGroupTitle" class="text-base font-bold text-emerald-950">Group</h3>
+                <span id="roomCodeBadge" class="mt-0.5 inline-block rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-mono font-bold text-amber-900">Code: —</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button id="copyRoomInviteBtn" type="button" class="rounded-xl bg-emerald-900 px-3.5 py-2 text-xs font-bold text-amber-200 hover:bg-emerald-800 transition">Invite to Group</button>
+                <button id="leaveRoomBtn" type="button" class="rounded-xl border border-rose-300 bg-white px-3 py-2 text-xs font-bold text-rose-800 hover:bg-rose-50 transition">Leave Group</button>
+              </div>
+            </div>
+
+            <!-- Waiting for Approval Banner (shown only to pending members) -->
+            <div id="pendingSelfBanner" class="hidden rounded-2xl border border-amber-300 bg-amber-50 p-3.5 text-xs text-amber-950">
+              <strong>Waiting for Admin Approval:</strong> Your join request has been sent. Once the Group Admin approves you, you will appear on the live leaderboard.
+            </div>
+
+            <!-- Admin Pending Requests Panel -->
+            <div id="pendingRequestsCard" class="hidden rounded-2xl border border-amber-400/50 bg-amber-50/70 p-4">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-sm font-bold text-amber-950">Pending Join Requests (Admin Only)</h3>
+                <span id="pendingCountBadge" class="rounded-full bg-amber-200 px-2 py-0.5 text-[10px] font-bold text-amber-950">0</span>
+              </div>
+              <div id="pendingRequestsList" class="mt-2.5 space-y-2"></div>
+            </div>
+
+            <!-- Circle Members Board -->
+            <div class="rounded-2xl border border-amber-500/30 bg-white p-4">
+              <div>
+                <h3 class="text-sm font-bold text-emerald-950">Group Members &amp; Leaderboard</h3>
+                <p id="roomRoleNote" class="text-[10px] text-stone-500">Approved members appear here live (Hasanat only — Satr-safe).</p>
               </div>
               <form id="addFriendForm" class="hidden"></form>
+              <div id="friendsBoardList" class="mt-3 space-y-2"></div>
             </div>
-            <div id="friendsBoardList" class="mt-3 space-y-2"></div>
+
+            <!-- Shared Daily Good-Deeds Challenge -->
+            <div class="rounded-2xl border border-emerald-900/15 bg-white p-4">
+              <h3 class="text-sm font-bold text-emerald-950">Shared Daily Challenge</h3>
+              <div id="roomChallengesList" class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2"></div>
+            </div>
           </div>
         </div>
 
@@ -1547,7 +1577,7 @@
       currentDhikrId: 'subhan', dhikrCounts: {}, dhikrTotalTaps: 0, duaFilter: 'All',
       dayIndex: 0, momentIndex: 0, journeyStarted: false, answeredCurrent: false, lastLogEntryId: null,
       ledgerFilter: 'all', logs: [], nextId: 1, tawbahTargetId: null, alarmActionType: null, alarmPrayerName: null,
-      room: { mode: 'single', name: 'Good Deeds Circle', code: 'JANNAH1', friends: [], adminUid: null, challengesDone: {}, single: { name: 'Ameen', relation: 'Best Friend', code: 'BUDDY1', pts: 65, deedsDone: {} } }
+      room: { mode: 'single', name: '', code: '', activeGroupOpen: false, groups: [], friends: [], pendingFriends: [], myStatus: 'approved', adminUid: null, challengesDone: {}, single: { name: '', partnerUid: '', relation: 'Best Friend', code: '', pts: 0, deedsDone: {} } }
     };
 
     const $ = (id) => document.getElementById(id);
@@ -2533,7 +2563,7 @@
 
     function shareMizanApp(includeRoom = false) {
       const t = getTotals();
-      const refCode = (includeRoom ? (state.room.code || 'JANNAH1') : ((state.room.single && state.room.single.code) || state.room.code || 'JANNAH1')).toUpperCase();
+      const refCode = (includeRoom ? (state.room.code || genCleanCode(6)) : ((state.room.single && state.room.single.code) || state.room.code || genCleanCode(6))).toUpperCase();
       const liveUrl = includeRoom ? `https://mammujunior.github.io/mirzan-app/?ref=${encodeURIComponent(refCode)}&room=${encodeURIComponent(refCode)}` : `https://mammujunior.github.io/mirzan-app/?ref=${encodeURIComponent(refCode)}`;
       const msg = includeRoom
         ? `Join my free Islamic Good-Deeds Circle "${state.room.name}" (Room Code: ${state.room.code}) in Mizan App! My Hasanat today: +${t.good}. Open: ${liveUrl}`
@@ -2675,9 +2705,53 @@
       });
     }
 
-    function renderFriendsRoom() {
-      if (!state.room.single) state.room.single = { name: 'Ameen', relation: 'Best Friend', code: 'BUDDY1', pts: 65, deedsDone: {} };
+    function genCleanCode(len = 6) {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let out = '';
+      for (let i = 0; i < len; i++) out += chars[Math.floor(Math.random() * chars.length)];
+      return out;
+    }
+
+    function ensureRoomGroupsState() {
+      if (!Array.isArray(state.room.groups)) state.room.groups = [];
+      if (state.room.code && state.room.groups.length === 0) {
+        state.room.groups.push({ code: state.room.code.toUpperCase(), name: state.room.name || state.room.code, isAdmin: Boolean(window._mirzanUid && state.room.adminUid === window._mirzanUid), joinedAt: TODAY_KEY });
+      }
+      if (!state.room.single) state.room.single = { name: '', partnerUid: '', relation: 'Best Friend', code: '', pts: 0, deedsDone: {} };
       if (!state.room.mode) state.room.mode = 'single';
+    }
+
+    function upsertSavedGroup(code, name, isAdmin) {
+      ensureRoomGroupsState();
+      const clean = String(code || '').toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+      if (!clean) return;
+      const existing = state.room.groups.find((g) => g.code === clean);
+      if (existing) {
+        if (name) existing.name = name;
+        if (isAdmin !== undefined) existing.isAdmin = Boolean(existing.isAdmin || isAdmin);
+      } else {
+        state.room.groups.push({ code: clean, name: name || clean, isAdmin: Boolean(isAdmin), joinedAt: TODAY_KEY });
+      }
+    }
+
+    function openGroupRoom(code) {
+      ensureRoomGroupsState();
+      const g = state.room.groups.find((x) => x.code === code);
+      if (!g) return;
+      state.room.code = g.code;
+      state.room.name = g.name;
+      state.room.activeGroupOpen = true;
+      state.room.friends = [];
+      state.room.pendingFriends = [];
+      state.room.adminUid = null;
+      state.room.myStatus = g.isAdmin ? 'approved' : 'pending';
+      saveState();
+      renderFriendsRoom();
+      if (typeof window._attachFirebaseListeners === 'function') window._attachFirebaseListeners();
+    }
+
+    function renderFriendsRoom() {
+      ensureRoomGroupsState();
 
       const isSingle = state.room.mode === 'single';
       $('friendsSinglePane').classList.toggle('hidden', !isSingle);
@@ -2689,17 +2763,23 @@
         ? 'rounded-xl bg-emerald-900 px-3.5 py-1.5 text-xs font-bold text-amber-200 transition'
         : 'rounded-xl px-3.5 py-1.5 text-xs font-bold text-emerald-950 hover:bg-white/70 transition';
 
-      // Render Single Friend (1-on-1)
+      // Render Single Friend (1-on-1 — NO self-typed name!)
       const s = state.room.single;
-      $('singleFriendNameInput').value = s.name || 'Ameen';
-      $('singleFriendRelationSelect').value = s.relation || 'Best Friend';
-      $('singleFriendCodeInput').value = s.code || 'BUDDY1';
-      $('singleCodeBadge').textContent = `Code: ${s.code || 'BUDDY1'}`;
-      $('singleYouName').textContent = state.profile.name ? `${state.profile.name} (You)` : 'You';
-      $('singleYouPts').textContent = `+${getTotals().good}`;
-      $('singlePartnerRelBadge').textContent = s.relation || 'Best Friend';
-      $('singlePartnerName').textContent = s.name || 'Friend';
-      $('singlePartnerPts').textContent = `+${s.pts || 0}`;
+      if ($('singleFriendRelationSelect')) $('singleFriendRelationSelect').value = s.relation || 'Best Friend';
+      if ($('singleFriendCodeInput')) $('singleFriendCodeInput').value = s.code || '';
+      if ($('singleCodeBadge')) $('singleCodeBadge').textContent = s.code ? `Code: ${s.code}` : 'No Code Yet';
+      if ($('singleYouName')) $('singleYouName').textContent = state.profile.name ? `${state.profile.name} (You)` : 'You';
+      if ($('singleYouPts')) $('singleYouPts').textContent = `+${getTotals().good}`;
+      // Guard: never display yourself inside the friend slot
+      const myUidNow = window._mirzanUid || null;
+      if (myUidNow && s.partnerUid && s.partnerUid === myUidNow) {
+        s.name = ''; s.partnerUid = ''; s.pts = 0;
+      }
+      const hasPartner = Boolean(s.name && s.code);
+      if ($('singlePartnerRelBadge')) $('singlePartnerRelBadge').textContent = hasPartner ? (s.relation || 'Friend') : 'Waiting for Friend';
+      if ($('singlePartnerName')) $('singlePartnerName').textContent = hasPartner ? s.name : 'No friend joined yet';
+      if ($('singlePartnerPts')) $('singlePartnerPts').textContent = hasPartner ? `+${s.pts || 0}` : '—';
+      if ($('singlePartnerNote')) $('singlePartnerNote').textContent = hasPartner ? 'Synced live (Hasanat only)' : 'Share your Invite link or tap 1-on-1 on a group member';
 
       const sWrap = $('singleDeedsList');
       sWrap.innerHTML = '';
@@ -2713,7 +2793,7 @@
           s.deedsDone[d.id] = e.target.checked;
           if (e.target.checked) {
             playSound('good');
-            addDeedLog({ category: 'Single Friend', title: d.label, choiceLabel: `1-on-1 with ${s.name}`, verdict: 'good', ruling: 'Good Deed', points: d.pts, reason: 'Completed 1-on-1 accountability deed.' });
+            addDeedLog({ category: 'Single Friend', title: d.label, choiceLabel: s.name ? `1-on-1 with ${s.name}` : '1-on-1 accountability', verdict: 'good', ruling: 'Good Deed', points: d.pts, reason: 'Completed 1-on-1 accountability deed.' });
             showToast(`1-on-1 deed done (+${d.pts} Hasanat)!`);
           }
           saveState(); renderFriendsRoom();
@@ -2721,10 +2801,35 @@
         sWrap.appendChild(lbl);
       });
 
-      // Render Group Circle
-      $('roomNameInput').value = state.room.name || 'Good Deeds Circle';
-      $('roomCodeInput').value = state.room.code || 'JANNAH1';
-      $('roomCodeBadge').textContent = `Code: ${state.room.code}`;
+      // Render Multiple Group Rooms List
+      const groups = state.room.groups || [];
+      if ($('myGroupsCountBadge')) $('myGroupsCountBadge').textContent = `${groups.length} Group${groups.length === 1 ? '' : 's'}`;
+      const gList = $('myGroupsList');
+      if (gList) {
+        gList.innerHTML = '';
+        if (!groups.length) {
+          gList.innerHTML = '<div class="sm:col-span-2 rounded-xl border border-dashed border-stone-300 bg-stone-50 p-4 text-center text-xs text-stone-500">No groups yet — create your first group or enter a friend’s code above.</div>';
+        } else {
+          groups.forEach((g) => {
+            const isSelected = state.room.activeGroupOpen && state.room.code === g.code;
+            const c = document.createElement('button');
+            c.type = 'button';
+            c.className = `text-left rounded-2xl border p-3.5 transition ${isSelected ? 'border-emerald-800 bg-emerald-50 ring-2 ring-emerald-700/20' : 'border-stone-200 bg-white hover:bg-stone-50'}`;
+            c.innerHTML = `<div class="flex items-center justify-between gap-2"><span class="text-xs font-bold text-emerald-950">${g.name}</span>${g.isAdmin ? '<span class="rounded-full bg-amber-200 px-2 py-0.5 text-[9px] font-bold uppercase text-amber-950">Admin</span>' : ''}</div><div class="mt-1 flex items-center justify-between text-[10px] text-stone-500"><span class="font-mono font-bold text-emerald-900">${g.code}</span><span>Tap to open members →</span></div>`;
+            c.addEventListener('click', () => openGroupRoom(g.code));
+            gList.appendChild(c);
+          });
+        }
+      }
+
+      // Show/Hide Opened Group View
+      const showActive = Boolean(state.room.activeGroupOpen && state.room.code);
+      if ($('activeGroupView')) $('activeGroupView').classList.toggle('hidden', !showActive);
+      if ($('myGroupsListCard')) $('myGroupsListCard').classList.toggle('hidden', showActive);
+      if (!showActive) return;
+
+      if ($('activeGroupTitle')) $('activeGroupTitle').textContent = state.room.name || state.room.code;
+      if ($('roomCodeBadge')) $('roomCodeBadge').textContent = `Code: ${state.room.code}`;
 
       const chWrap = $('roomChallengesList');
       chWrap.innerHTML = '';
@@ -2750,6 +2855,30 @@
       const myUid = window._mirzanUid || null;
       const adminUid = state.room.adminUid || null;
       const isAdmin = Boolean(myUid && adminUid && myUid === adminUid);
+      const myStatus = isAdmin ? 'approved' : (state.room.myStatus || 'approved');
+      if ($('pendingSelfBanner')) $('pendingSelfBanner').classList.toggle('hidden', myStatus !== 'pending');
+
+      // Admin Pending Requests Panel
+      const pendList = Array.isArray(state.room.pendingFriends) ? state.room.pendingFriends : [];
+      if ($('pendingRequestsCard')) $('pendingRequestsCard').classList.toggle('hidden', !(isAdmin && pendList.length > 0));
+      if ($('pendingCountBadge')) $('pendingCountBadge').textContent = String(pendList.length);
+      const pWrap = $('pendingRequestsList');
+      if (pWrap) {
+        pWrap.innerHTML = '';
+        pendList.forEach((p) => {
+          const row = document.createElement('div');
+          row.className = 'flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs';
+          row.innerHTML = `<span class="font-bold text-emerald-950">${p.name || 'Member'} <span class="font-normal text-stone-500">wants to join</span></span><span class="flex items-center gap-1.5"><button type="button" data-app="${p.uid}" class="rounded-lg bg-emerald-900 px-2.5 py-1 text-[10px] font-bold text-amber-200 hover:bg-emerald-800">Approve</button><button type="button" data-dec="${p.uid}" class="rounded-lg border border-rose-300 bg-white px-2.5 py-1 text-[10px] font-bold text-rose-700 hover:bg-rose-50">Decline</button></span>`;
+          row.querySelector('[data-app]').addEventListener('click', () => {
+            if (typeof window._approveRoomMember === 'function') window._approveRoomMember(p.uid, p.name);
+          });
+          row.querySelector('[data-dec]').addEventListener('click', () => {
+            if (typeof window._removeRoomMember === 'function') window._removeRoomMember(p.uid, p.name);
+          });
+          pWrap.appendChild(row);
+        });
+      }
+
       const myName = state.profile.name ? `${state.profile.name} (You)` : 'You';
       const remoteList = Array.isArray(state.room.friends) ? state.room.friends : [];
       const members = [{ uid: myUid, name: myName, pts: myPts, isYou: true }, ...remoteList]
@@ -2758,8 +2887,8 @@
       const roleNote = $('roomRoleNote');
       if (roleNote) {
         roleNote.textContent = isAdmin
-          ? 'You are the Group Admin — you can remove members anytime.'
-          : 'Share the Room Code or Invite link — members appear here live as they join.';
+          ? 'You are the Group Admin — approve pending requests, remove members, or tap 1-on-1.'
+          : 'Approved members appear here live (Hasanat only — Satr-safe).';
       }
 
       const board = $('friendsBoardList');
@@ -2767,15 +2896,26 @@
       members.forEach((m, idx) => {
         const memberIsAdmin = Boolean(adminUid && m.uid && m.uid === adminUid);
         const canRemove = Boolean(isAdmin && !m.isYou && m.uid);
+        const canOneOnOne = Boolean(!m.isYou && m.uid);
         const row = document.createElement('div');
         row.className = `flex flex-wrap items-center justify-between gap-2 rounded-xl border px-3.5 py-2 text-xs ${m.isYou ? 'border-emerald-700/40 bg-emerald-50 font-bold text-emerald-950' : 'border-stone-200 bg-stone-50 text-stone-800'}`;
         const adminBadge = memberIsAdmin ? ' <span class="ml-1 rounded-full bg-amber-200 px-2 py-0.5 text-[9px] font-bold uppercase text-amber-950">Admin</span>' : '';
-        row.innerHTML = `<span class="flex items-center">#${idx + 1} · ${m.name}${adminBadge}</span><span class="flex items-center gap-2"><span class="font-mono font-bold text-emerald-800">+${m.pts} Hasanat</span>${canRemove ? `<button type="button" data-rm="${m.uid}" class="rounded-lg border border-rose-300 bg-white px-2 py-0.5 text-[10px] font-bold text-rose-700 hover:bg-rose-50 transition">Remove</button>` : ''}</span>`;
+        row.innerHTML = `<span class="flex items-center">#${idx + 1} · ${m.name}${adminBadge}</span><span class="flex items-center gap-1.5"><span class="font-mono font-bold text-emerald-800">+${m.pts} Hasanat</span>${canOneOnOne ? `<button type="button" data-p11="${m.uid}" class="rounded-lg border border-emerald-700/30 bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-900 hover:bg-emerald-100">1-on-1</button>` : ''}${canRemove ? `<button type="button" data-rm="${m.uid}" class="rounded-lg border border-rose-300 bg-white px-2 py-0.5 text-[10px] font-bold text-rose-700 hover:bg-rose-50 transition">Remove</button>` : ''}</span>`;
+        if (canOneOnOne) {
+          row.querySelector('[data-p11]').addEventListener('click', () => {
+            state.room.single.name = m.name;
+            state.room.single.partnerUid = m.uid;
+            state.room.single.pts = m.pts || 0;
+            if (!state.room.single.code) state.room.single.code = genCleanCode(6);
+            state.room.mode = 'single';
+            saveState();
+            renderFriendsRoom();
+            showToast(`Viewing ${m.name} in 1-on-1!`);
+          });
+        }
         if (canRemove) {
           row.querySelector('[data-rm]').addEventListener('click', () => {
-            if (typeof window._removeRoomMember === 'function') {
-              window._removeRoomMember(m.uid, m.name);
-            }
+            if (typeof window._removeRoomMember === 'function') window._removeRoomMember(m.uid, m.name);
           });
         }
         board.appendChild(row);
@@ -2911,27 +3051,52 @@
       $('shareProfileBtn').addEventListener('click', () => shareMizanApp(false));
       $('friendsTabSingleBtn').addEventListener('click', () => { state.room.mode = 'single'; saveState(); renderFriendsRoom(); });
       $('friendsTabGroupBtn').addEventListener('click', () => { state.room.mode = 'group'; saveState(); renderFriendsRoom(); });
+      if ($('genPairCodeBtn')) {
+        $('genPairCodeBtn').addEventListener('click', () => {
+          const nc = genCleanCode(6);
+          if ($('singleFriendCodeInput')) $('singleFriendCodeInput').value = nc;
+          showToast(`Generated Pair Code: ${nc}`);
+        });
+      }
+      if ($('genRoomCodeBtn')) {
+        $('genRoomCodeBtn').addEventListener('click', () => {
+          const nc = genCleanCode(6);
+          if ($('roomCodeInput')) $('roomCodeInput').value = nc;
+          showToast(`Generated Room Code: ${nc}`);
+        });
+      }
+      if ($('backToGroupsBtn')) {
+        $('backToGroupsBtn').addEventListener('click', () => {
+          state.room.activeGroupOpen = false;
+          saveState();
+          renderFriendsRoom();
+        });
+      }
       $('saveSingleFriendBtn').addEventListener('click', () => {
-        if (!state.room.single) state.room.single = { name: 'Ameen', relation: 'Best Friend', code: 'BUDDY1', pts: 65, deedsDone: {} };
-        state.room.single.name = $('singleFriendNameInput').value.trim() || 'Friend';
+        ensureRoomGroupsState();
+        const code = ($('singleFriendCodeInput').value.trim() || genCleanCode(6)).toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+        if (!code) { showToast('Enter or generate a valid Pair Code.'); return; }
+        const changed = state.room.single.code !== code;
         state.room.single.relation = $('singleFriendRelationSelect').value;
-        state.room.single.code = ($('singleFriendCodeInput').value.trim() || 'BUDDY1').toUpperCase();
-        saveState(); renderFriendsRoom(); if (window._attachFirebaseListeners) window._attachFirebaseListeners(); if (window._syncHasanatToFirebase) window._syncHasanatToFirebase(0, '');
-        showToast(`1-on-1 pair with ${state.room.single.name} saved!`);
-      });
-      $('logPartnerCheckinBtn').addEventListener('click', () => {
-        if (!state.room.single) state.room.single = { name: 'Ameen', relation: 'Best Friend', code: 'BUDDY1', pts: 0, deedsDone: {} };
-        state.room.single.pts = (state.room.single.pts || 0) + 10;
+        state.room.single.code = code;
+        if (changed) { state.room.single.name = ''; state.room.single.partnerUid = ''; state.room.single.pts = 0; }
         saveState(); renderFriendsRoom();
-        showToast(`Updated ${state.room.single.name}'s check-in (+10).`);
+        if (window._attachFirebaseListeners) window._attachFirebaseListeners();
+        if (window._syncHasanatToFirebase) window._syncHasanatToFirebase(0, '');
+        showToast(`1-on-1 Pair Code ${code} active — invite your friend!`);
       });
       $('copySingleInviteBtn').addEventListener('click', () => {
-        const s = state.room.single || { name: 'Friend', code: 'BUDDY1' };
-        const pCode = (s.code || 'BUDDY1').toUpperCase();
+        ensureRoomGroupsState();
+        if (!state.room.single.code) {
+          state.room.single.code = genCleanCode(6);
+          saveState();
+          renderFriendsRoom();
+        }
+        const pCode = state.room.single.code.toUpperCase();
         const pairUrl = `https://mammujunior.github.io/mirzan-app/?ref=${encodeURIComponent(pCode)}&pair=${encodeURIComponent(pCode)}`;
         const msg = `Assalamu Alaikum! Join me 1-on-1 on Mizan App (100% free Islamic companion). Pair Code: ${pCode} — let's keep each other consistent on Salah & good deeds! Open: ${pairUrl}`;
         const onSingleDone = (txt) => {
-          const rewarded = awardShareHasanat('single_invite', `Invited ${s.name || 'a friend'} 1-on-1`);
+          const rewarded = awardShareHasanat('single_invite', 'Invited a friend 1-on-1');
           showToast(rewarded ? `${txt} (+10 Hasanat!)` : txt);
         };
         if (navigator.share) {
@@ -2950,7 +3115,7 @@
           state.room.impact.acts = (state.room.impact.acts || 0) + 1;
           state.room.impact.hasanat = (state.room.impact.hasanat || 0) + 15;
           const buddy = (state.room.single && state.room.single.name) || 'An invited friend';
-          state.room.impact.lastNote = `Preview: ${buddy} completed a good deed (Hasanat only) → +15 Ad-Dall 'ala al-Khayr echo.`;
+          state.room.impact.lastNote = `${buddy} completed a good deed (Hasanat only) → +15 Ad-Dall 'ala al-Khayr echo.`;
           playSound('good');
           addDeedLog({
             category: "Ad-Dall 'ala al-Khayr",
@@ -2966,20 +3131,30 @@
           showToast(`+15 Ad-Dall 'ala al-Khayr echo!`);
         });
       }
-      $('copyRoomInviteBtn').addEventListener('click', () => shareMizanApp(true));
+      $('copyRoomInviteBtn').addEventListener('click', () => {
+        if (!state.room.code) { showToast('Open or create a group first.'); return; }
+        shareMizanApp(true);
+      });
       if ($('habitIntensitySelect')) $('habitIntensitySelect').addEventListener('change', renderBadHabits);
       $('saveRoomBtn').addEventListener('click', async () => {
-        const nm = $('roomNameInput').value.trim() || 'Good Deeds Circle';
-        const cd = ($('roomCodeInput').value.trim() || 'JANNAH1').toUpperCase().replace(/[^A-Z0-9_-]/g, '');
-        if (!cd) { showToast('Please enter a valid room code (letters/numbers).'); return; }
-        const changed = state.room.code !== cd;
-        state.room.name = nm;
+        const nm = $('roomNameInput').value.trim();
+        let cd = ($('roomCodeInput').value.trim()).toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+        if (!cd && !nm) { showToast('Enter a Group Name (or a Room Code to join).'); return; }
+        if (!cd) cd = genCleanCode(6);
+        const groupLabel = nm || `Group ${cd}`;
+        state.room.name = groupLabel;
         state.room.code = cd;
-        if (changed) { state.room.friends = []; state.room.adminUid = null; }
+        state.room.activeGroupOpen = true;
+        state.room.friends = [];
+        state.room.pendingFriends = [];
+        state.room.adminUid = null;
+        upsertSavedGroup(cd, groupLabel, false);
+        $('roomNameInput').value = '';
+        $('roomCodeInput').value = '';
         saveState();
         renderFriendsRoom();
-        if (window._ensureRoomAndSync) await window._ensureRoomAndSync(cd, nm);
-        else showToast(`Room "${nm}" (${cd}) saved!`);
+        if (window._ensureRoomAndSync) await window._ensureRoomAndSync(cd, groupLabel);
+        else showToast(`Group "${groupLabel}" (${cd}) saved!`);
       });
       if ($('leaveRoomBtn')) {
         $('leaveRoomBtn').addEventListener('click', () => {
@@ -3984,18 +4159,23 @@
         if (!db || !uid) return;
         const myName = (state.profile && state.profile.name) ? state.profile.name : 'Friend';
         const myHasanat = getTotals().good; // ONLY Hasanat! Never Sayyi'at!
-        const roomCode = ((state.room && state.room.code) || 'JANNAH1').toUpperCase();
-        const pairCode = ((state.room && state.room.single && state.room.single.code) || 'BUDDY1').toUpperCase();
+        const roomCode = (state.room && state.room.code) ? state.room.code.toUpperCase() : '';
+        const pairCode = (state.room && state.room.single && state.room.single.code) ? state.room.single.code.toUpperCase() : '';
 
-        // Update Group Circle leaderboard (Hasanat only)
-        db.collection('rooms').doc(roomCode).collection('members').doc(uid).set({
-          name: myName, hasanat: myHasanat, updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-        }, { merge: true }).catch(() => {});
+        // Update active Group Circle member (only when user has joined/created a group)
+        if (roomCode) {
+          const statusToWrite = (state.room.adminUid === uid) ? 'approved' : (state.room.myStatus || 'pending');
+          db.collection('rooms').doc(roomCode).collection('members').doc(uid).set({
+            name: myName, hasanat: myHasanat, status: statusToWrite, updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true }).catch(() => {});
+        }
 
-        // Update Single Friend 1-on-1 pair (Hasanat only)
-        db.collection('pairs').doc(pairCode).collection('members').doc(uid).set({
-          name: myName, hasanat: myHasanat, updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-        }, { merge: true }).catch(() => {});
+        // Update Single Friend 1-on-1 pair (only when pair code exists)
+        if (pairCode) {
+          db.collection('pairs').doc(pairCode).collection('members').doc(uid).set({
+            name: myName, hasanat: myHasanat, updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true }).catch(() => {});
+        }
 
         // Anonymous global community Hasanat counter (NEVER Sayyi'at!)
         if (deltaPts > 0) {
@@ -4018,7 +4198,8 @@
       };
 
       window._ensureRoomAndSync = async function (roomCode, roomName) {
-        if (!db || !uid) { showToast(`Room "${roomName}" (${roomCode}) saved locally.`); return; }
+        if (!roomCode) return;
+        if (!db || !uid) { showToast(`Group "${roomName}" (${roomCode}) saved locally.`); return; }
         window._mirzanUid = uid;
         try {
           const roomRef = db.collection('rooms').doc(roomCode);
@@ -4031,12 +4212,26 @@
             });
             state.room.adminUid = uid;
             state.room.name = roomName;
+            state.room.myStatus = 'approved';
+            upsertSavedGroup(roomCode, roomName, true);
             showToast(`Created "${roomName}" (${roomCode}) — you are Admin!`);
           } else {
             const d = snap.data() || {};
             state.room.adminUid = d.adminUid || null;
             if (d.name) state.room.name = d.name;
-            showToast(`Joined "${state.room.name}" (${roomCode})!`);
+            const amAdmin = state.room.adminUid === uid;
+            state.room.myStatus = amAdmin ? 'approved' : 'pending';
+            upsertSavedGroup(roomCode, state.room.name, amAdmin);
+            // Check if already approved previously
+            if (!amAdmin) {
+              const myDoc = await roomRef.collection('members').doc(uid).get();
+              if (myDoc.exists && myDoc.data().status === 'approved') {
+                state.room.myStatus = 'approved';
+              }
+            }
+            showToast(state.room.myStatus === 'approved'
+              ? `Opened "${state.room.name}" (${roomCode})!`
+              : `Join request sent for "${state.room.name}" — waiting for Admin approval.`);
           }
           saveState();
           renderFriendsRoom();
@@ -4047,13 +4242,29 @@
         }
       };
 
+      window._approveRoomMember = async function (targetUid, targetName) {
+        if (!db || !uid || !targetUid || !state.room.code) return;
+        const roomCode = state.room.code.toUpperCase();
+        if (state.room.adminUid !== uid) { showToast('Only the Group Admin can approve members.'); return; }
+        try {
+          await db.collection('rooms').doc(roomCode).collection('members').doc(targetUid).set({
+            status: 'approved',
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true });
+          showToast(`Approved ${targetName}!`);
+        } catch (err) {
+          showToast('Could not approve — please update Firestore rules.');
+        }
+      };
+
       window._removeRoomMember = async function (targetUid, targetName) {
-        if (!db || !uid || !targetUid) return;
-        const roomCode = ((state.room && state.room.code) || 'JANNAH1').toUpperCase();
+        if (!db || !uid || !targetUid || !state.room.code) return;
+        const roomCode = state.room.code.toUpperCase();
         if (state.room.adminUid !== uid) { showToast('Only the Group Admin can remove members.'); return; }
         try {
           await db.collection('rooms').doc(roomCode).collection('members').doc(targetUid).delete();
           state.room.friends = (state.room.friends || []).filter((f) => f.uid !== targetUid);
+          state.room.pendingFriends = (state.room.pendingFriends || []).filter((f) => f.uid !== targetUid);
           saveState();
           renderFriendsRoom();
           showToast(`Removed ${targetName} from the group.`);
@@ -4063,60 +4274,84 @@
       };
 
       window._leaveCurrentRoom = async function () {
-        const roomCode = ((state.room && state.room.code) || 'JANNAH1').toUpperCase();
-        if (db && uid) {
+        const roomCode = (state.room && state.room.code) ? state.room.code.toUpperCase() : '';
+        if (roomCode && db && uid) {
           try { await db.collection('rooms').doc(roomCode).collection('members').doc(uid).delete(); } catch (e) {}
         }
+        if (roomCode && Array.isArray(state.room.groups)) {
+          state.room.groups = state.room.groups.filter((g) => g.code !== roomCode);
+        }
+        state.room.code = '';
+        state.room.name = '';
+        state.room.activeGroupOpen = false;
         state.room.friends = [];
+        state.room.pendingFriends = [];
         state.room.adminUid = null;
         saveState();
         renderFriendsRoom();
-        showToast(`You left room ${roomCode}.`);
+        showToast(roomCode ? `Left group ${roomCode}.` : 'Left group.');
       };
 
       window._attachFirebaseListeners = function () {
         if (!db || !uid) return;
         window._mirzanUid = uid;
-        const roomCode = ((state.room && state.room.code) || 'JANNAH1').toUpperCase();
-        const pairCode = ((state.room && state.room.single && state.room.single.code) || 'BUDDY1').toUpperCase();
+        const roomCode = (state.room && state.room.code) ? state.room.code.toUpperCase() : '';
+        const pairCode = (state.room && state.room.single && state.room.single.code) ? state.room.single.code.toUpperCase() : '';
 
-        // Load room metadata (name + adminUid)
-        db.collection('rooms').doc(roomCode).get().then((doc) => {
-          if (doc.exists) {
-            const d = doc.data() || {};
-            if (d.adminUid) state.room.adminUid = d.adminUid;
-            if (d.name) state.room.name = d.name;
-            saveState();
-            renderFriendsRoom();
-          }
-        }).catch(() => {});
-
-        if (unsubRoom) unsubRoom();
-        unsubRoom = db.collection('rooms').doc(roomCode).collection('members').onSnapshot((snap) => {
-          const remote = [];
-          snap.forEach((doc) => {
-            if (doc.id !== uid) {
+        if (unsubRoom) { unsubRoom(); unsubRoom = null; }
+        if (roomCode) {
+          db.collection('rooms').doc(roomCode).get().then((doc) => {
+            if (doc.exists) {
               const d = doc.data() || {};
-              remote.push({ uid: doc.id, name: d.name || 'Friend', pts: Number(d.hasanat) || 0 });
-            }
-          });
-          // Always update (even when empty) so old room members never get stuck!
-          state.room.friends = remote;
-          renderFriendsRoom();
-        }, () => {});
-
-        if (unsubPair) unsubPair();
-        unsubPair = db.collection('pairs').doc(pairCode).collection('members').onSnapshot((snap) => {
-          snap.forEach((doc) => {
-            if (doc.id !== uid) {
-              const d = doc.data() || {};
-              if (!state.room.single) state.room.single = { name: 'Friend', relation: 'Best Friend', code: pairCode, pts: 0, deedsDone: {} };
-              if (d.name) state.room.single.name = d.name;
-              state.room.single.pts = Number(d.hasanat) || 0;
+              if (d.adminUid) state.room.adminUid = d.adminUid;
+              if (d.name) state.room.name = d.name;
+              upsertSavedGroup(roomCode, state.room.name, state.room.adminUid === uid);
+              saveState();
               renderFriendsRoom();
             }
-          });
-        }, () => {});
+          }).catch(() => {});
+
+          unsubRoom = db.collection('rooms').doc(roomCode).collection('members').onSnapshot((snap) => {
+            const approved = [];
+            const pending = [];
+            snap.forEach((doc) => {
+              const d = doc.data() || {};
+              const st = d.status || 'approved'; // legacy docs treated as approved
+              if (doc.id === uid) {
+                state.room.myStatus = (state.room.adminUid === uid) ? 'approved' : st;
+                return;
+              }
+              const entry = { uid: doc.id, name: d.name || 'Friend', pts: Number(d.hasanat) || 0, status: st };
+              if (st === 'pending' && doc.id !== state.room.adminUid) pending.push(entry);
+              else approved.push(entry);
+            });
+            state.room.friends = approved;
+            state.room.pendingFriends = pending;
+            renderFriendsRoom();
+          }, () => {});
+        }
+
+        if (unsubPair) { unsubPair(); unsubPair = null; }
+        if (pairCode) {
+          unsubPair = db.collection('pairs').doc(pairCode).collection('members').onSnapshot((snap) => {
+            let found = false;
+            snap.forEach((doc) => {
+              if (doc.id !== uid) {
+                found = true;
+                const d = doc.data() || {};
+                if (!state.room.single) state.room.single = { name: '', partnerUid: '', relation: 'Best Friend', code: pairCode, pts: 0, deedsDone: {} };
+                state.room.single.name = d.name || 'Friend';
+                state.room.single.partnerUid = doc.id;
+                state.room.single.pts = Number(d.hasanat) || 0;
+              }
+            });
+            if (!found && state.room.single) {
+              state.room.single.name = '';
+              state.room.single.pts = 0;
+            }
+            renderFriendsRoom();
+          }, () => {});
+        }
 
         if (unsubRef) unsubRef();
         unsubRef = db.collection('referrals').doc(roomCode).onSnapshot((doc) => {
