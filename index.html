@@ -71,7 +71,10 @@
     @keyframes toastUp { from { opacity: 0; transform: translate(-50%, 14px); } to { opacity: 1; transform: translate(-50%, 0); } }
     .tasbih-btn:active { transform: scale(0.95); }
   </style>
-</head>
+<link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#061d17" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  </head>
 <body class="islamic-pattern antialiased">
 
   <!-- Opening Splash Screen: Mirzan App designed by Mammu Jr -->
@@ -2239,6 +2242,10 @@
           closeWelcomeProfilePopup();
           showToast(`Welcome${state.profile.name ? ', ' + state.profile.name : ''}! Profile updated.`);
         });
+      }
+
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
       }
     });
   </script>
