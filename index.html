@@ -112,26 +112,47 @@
     </div>
   </div>
 
-  <!-- Welcome "Update Your Profile" Popup Modal -->
-  <div id="welcomeProfileModal" class="fixed inset-0 z-[90] hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4">
-    <div class="card-light w-full max-w-md rounded-3xl p-5 sm:p-6 shadow-2xl border border-amber-400/35">
+  <!-- One-Time Opening Onboarding Modal: Account Sign-In + Profile + Daily Routine -->
+  <div id="welcomeProfileModal" class="fixed inset-0 z-[90] hidden items-center justify-center bg-black/70 backdrop-blur-sm p-3 sm:p-4">
+    <div class="card-light w-full max-w-lg max-h-[92vh] overflow-y-auto rounded-3xl p-5 sm:p-6 shadow-2xl border border-amber-400/35">
       <div class="flex items-start justify-between gap-2">
         <div>
-          <span class="inline-block rounded-full bg-emerald-100 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-900">Mizan App · Welcome</span>
-          <h2 class="serif-display mt-1 text-xl font-bold text-emerald-950">Update Your Profile</h2>
-          <p class="mt-0.5 text-xs text-stone-600">Personalize your daily Islamic guidance, alarms, and bad-habit accountability.</p>
+          <span class="inline-block rounded-full bg-emerald-100 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-900">Mizan App · First-Time Setup</span>
+          <h2 class="serif-display mt-1 text-xl font-bold text-emerald-950">Welcome — Set Up Your Account &amp; Routine</h2>
+          <p class="mt-0.5 text-xs text-stone-600">Everything you save here stays synced with Profile &amp; Routine. This popup only appears once.</p>
         </div>
         <button id="closeWelcomeProfileBtn" type="button" aria-label="Close" class="rounded-lg px-2 py-1 text-sm font-bold text-stone-500 hover:bg-stone-200/70">✕</button>
       </div>
 
+      <!-- Step 1: Account Sign-In / Create Account -->
+      <div class="mt-4 rounded-2xl border border-emerald-700/25 bg-emerald-50/75 p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="text-xs font-bold text-emerald-950">1. Sign In or Create Account <span class="font-normal text-stone-500">(optional)</span></div>
+          <span id="wpAuthBadge" class="hidden rounded-full bg-emerald-700 px-2 py-0.5 text-[10px] font-bold text-amber-100">Signed In</span>
+        </div>
+        <button id="wpGoogleBtn" type="button" class="w-full flex items-center justify-center gap-2 rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-bold text-stone-800 hover:bg-stone-50 transition">
+          <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/></svg>
+          <span>Continue with Google</span>
+        </button>
+        <div id="wpEmailWrap" class="grid grid-cols-1 gap-2 sm:grid-cols-12">
+          <input id="wpEmail" type="email" placeholder="Email" class="sm:col-span-5 rounded-xl border border-stone-300 bg-white px-2.5 py-1.5 text-xs text-stone-900" />
+          <input id="wpPass" type="password" placeholder="Password (6+)" class="sm:col-span-3 rounded-xl border border-stone-300 bg-white px-2.5 py-1.5 text-xs text-stone-900" />
+          <button id="wpSignInBtn" type="button" class="sm:col-span-2 rounded-xl bg-emerald-900 px-2 py-1.5 text-[11px] font-bold text-amber-200 hover:bg-emerald-800">Sign In</button>
+          <button id="wpCreateBtn" type="button" class="sm:col-span-2 rounded-xl bg-amber-600 px-2 py-1.5 text-[11px] font-bold text-white hover:bg-amber-700">Create</button>
+        </div>
+        <p id="wpAuthStatus" class="text-[10px] text-stone-600">Optional — signing in connects all your devices so your profile, routine, logs &amp; circles stay synced everywhere.</p>
+      </div>
+
+      <!-- Step 2 & 3: Profile & Daily Routine -->
       <form id="welcomeProfileForm" class="mt-4 space-y-3">
+        <div class="text-xs font-bold text-emerald-950">2. Your Profile</div>
         <div>
           <label for="wpName" class="block text-[11px] font-semibold text-stone-700 mb-1">Your Name</label>
-          <input id="wpName" type="text" placeholder="e.g., Abdullah" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs text-stone-900" />
+          <input id="wpName" type="text" placeholder="e.g., Ameen / Ayesha" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs text-stone-900" />
         </div>
         <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
           <div>
-            <label for="wpRole" class="block text-[11px] font-semibold text-stone-700 mb-1">Your Role</label>
+            <label for="wpRole" class="block text-[11px] font-semibold text-stone-700 mb-1">Daily Role / Stage</label>
             <select id="wpRole" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs text-stone-900">
               <option value="Working Professional">Working Professional</option>
               <option value="Student">Student</option>
@@ -155,20 +176,35 @@
             </select>
           </div>
         </div>
-        <div class="grid grid-cols-2 gap-2.5">
+
+        <div class="pt-1 text-xs font-bold text-emerald-950">3. Daily Routine &amp; Alarms</div>
+        <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
           <div>
-            <label for="wpWake" class="block text-[11px] font-semibold text-stone-700 mb-1">Wake-Up Time</label>
-            <input id="wpWake" type="time" value="05:15" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 font-mono text-xs text-stone-900" />
+            <label for="wpWake" class="block text-[10px] font-semibold text-stone-700 mb-1">Wake-Up</label>
+            <input id="wpWake" type="time" value="05:15" class="w-full rounded-xl border border-stone-300 bg-white px-2.5 py-2 font-mono text-xs text-stone-900" />
           </div>
           <div>
-            <label for="wpSleep" class="block text-[11px] font-semibold text-stone-700 mb-1">Bedtime</label>
-            <input id="wpSleep" type="time" value="22:30" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 font-mono text-xs text-stone-900" />
+            <label for="wpWorkStart" class="block text-[10px] font-semibold text-stone-700 mb-1">Work Start</label>
+            <input id="wpWorkStart" type="time" value="09:00" class="w-full rounded-xl border border-stone-300 bg-white px-2.5 py-2 font-mono text-xs text-stone-900" />
+          </div>
+          <div>
+            <label for="wpWorkEnd" class="block text-[10px] font-semibold text-stone-700 mb-1">Work End</label>
+            <input id="wpWorkEnd" type="time" value="18:00" class="w-full rounded-xl border border-stone-300 bg-white px-2.5 py-2 font-mono text-xs text-stone-900" />
+          </div>
+          <div>
+            <label for="wpSleep" class="block text-[10px] font-semibold text-stone-700 mb-1">Bedtime</label>
+            <input id="wpSleep" type="time" value="22:30" class="w-full rounded-xl border border-stone-300 bg-white px-2.5 py-2 font-mono text-xs text-stone-900" />
           </div>
         </div>
 
-        <div class="pt-1 flex items-center justify-end gap-2">
+        <div>
+          <div class="text-[11px] font-semibold text-stone-700 mb-1.5">What do you usually do each day?</div>
+          <div id="wpRoutineActivities" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-2">
           <button id="skipWelcomeProfileBtn" type="button" class="rounded-xl border border-stone-300 bg-white px-4 py-2 text-xs font-semibold text-stone-700 hover:bg-stone-100 transition">Skip for Now</button>
-          <button type="submit" class="rounded-xl bg-emerald-900 px-4 py-2 text-xs font-bold text-amber-200 hover:bg-emerald-800 transition">Save &amp; Continue</button>
+          <button type="submit" class="rounded-xl bg-emerald-900 px-4 py-2 text-xs font-bold text-amber-200 hover:bg-emerald-800 transition">Save &amp; Start App</button>
         </div>
       </form>
     </div>
@@ -612,7 +648,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 class="text-sm font-bold text-emerald-950">My Account — Access on Any Phone</h3>
-              <p id="accountStatusText" class="text-[11px] text-stone-600">Sign in or create a free account to keep your profile, logs &amp; circles synced privately across all your devices.</p>
+              <p id="accountStatusText" class="text-[11px] text-stone-600">Optional — signing in connects all your devices so your profile, routine, logs &amp; circles stay synced privately everywhere.</p>
             </div>
             <button id="authSignOutBtn" type="button" class="hidden rounded-xl border border-rose-300 bg-white px-3 py-1.5 text-[11px] font-bold text-rose-800 hover:bg-rose-50 transition">Sign Out</button>
           </div>
@@ -1518,6 +1554,17 @@
         lbl.innerHTML = `<input type="checkbox" value="${a.id}" ${checked ? 'checked' : ''} class="routine-cb h-3.5 w-3.5 accent-emerald-800" /><span>${a.label}</span>`;
         wrap.appendChild(lbl);
       });
+      const wpWrap = $('wpRoutineActivities');
+      if (wpWrap) {
+        wpWrap.innerHTML = '';
+        ROUTINE_ACTIVITIES.forEach((a) => {
+          const checked = (state.profile.activities || []).includes(a.id);
+          const lbl = document.createElement('label');
+          lbl.className = `inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold ${checked ? 'border-emerald-700 bg-emerald-50 text-emerald-950' : 'border-stone-300 bg-white text-stone-700'}`;
+          lbl.innerHTML = `<input type="checkbox" value="${a.id}" ${checked ? 'checked' : ''} class="wp-routine-cb h-3.5 w-3.5 accent-emerald-800" /><span>${a.label}</span>`;
+          wpWrap.appendChild(lbl);
+        });
+      }
     }
 
     function updateHUD() {
@@ -2358,6 +2405,9 @@
         if ($('wpRelation')) $('wpRelation').value = pr.relation || 'single';
         if ($('wpWake')) $('wpWake').value = pr.wake || '05:15';
         if ($('wpSleep')) $('wpSleep').value = pr.sleep || '22:30';
+        if ($('wpWorkStart')) $('wpWorkStart').value = pr.workStart || '09:00';
+        if ($('wpWorkEnd')) $('wpWorkEnd').value = pr.workEnd || '18:00';
+        if (typeof renderRoutineChips === 'function') renderRoutineChips();
         wpModal.classList.remove('hidden');
         wpModal.classList.add('flex');
       }
@@ -2405,6 +2455,10 @@
           state.profile.relation = ($('wpRelation') && $('wpRelation').value) || 'single';
           state.profile.wake = ($('wpWake') && $('wpWake').value) || '05:15';
           state.profile.sleep = ($('wpSleep') && $('wpSleep').value) || '22:30';
+          state.profile.workStart = ($('wpWorkStart') && $('wpWorkStart').value) || '09:00';
+          state.profile.workEnd = ($('wpWorkEnd') && $('wpWorkEnd').value) || '18:00';
+          const wpActs = Array.from(document.querySelectorAll('.wp-routine-cb:checked')).map((c) => c.value);
+          if (document.querySelectorAll('.wp-routine-cb').length) state.profile.activities = wpActs;
           state.wakeAlarm.time = state.profile.wake;
           state.bedAlarm.time = state.profile.sleep;
           if ($('wakeAlarmTime')) $('wakeAlarmTime').value = state.profile.wake;
@@ -2860,6 +2914,11 @@
         setVal('wpRelation', pr.relation || 'single');
         setVal('wpWake', pr.wake || '05:15');
         setVal('wpSleep', pr.sleep || '22:30');
+        setVal('wpWorkStart', pr.workStart || '09:00');
+        setVal('wpWorkEnd', pr.workEnd || '18:00');
+        document.querySelectorAll('.wp-routine-cb').forEach((cb) => {
+          cb.checked = Array.isArray(pr.activities) && pr.activities.includes(cb.value);
+        });
         document.querySelectorAll('.routine-cb').forEach((cb) => {
           cb.checked = Array.isArray(pr.activities) && pr.activities.includes(cb.value);
         });
@@ -2880,10 +2939,16 @@
         if (bRow) bRow.classList.toggle('hidden', !signedIn);
         if (outBtn) outBtn.classList.toggle('hidden', !signedIn);
         if (emailLbl) emailLbl.textContent = signedIn ? `Signed in: ${user.email}` : '';
+        const wpBadge = document.getElementById('wpAuthBadge');
+        const wpStatus = document.getElementById('wpAuthStatus');
+        const wpEWrap = document.getElementById('wpEmailWrap');
+        if (wpBadge) wpBadge.classList.toggle('hidden', !signedIn);
+        if (wpEWrap) wpEWrap.classList.toggle('hidden', signedIn);
+        if (wpStatus) wpStatus.textContent = signedIn ? `Signed in as ${user.email} — your account is synced!` : 'Optional — signing in connects all your devices so your profile, routine, logs & circles stay synced everywhere.';
         if (status) {
           status.textContent = signedIn
             ? 'Your profile, routine, logs & circles sync privately across every phone you sign into.'
-            : 'Sign in or create a free account to keep your profile, logs & circles synced privately across all your devices.';
+            : 'Optional — signing in connects all your devices so your profile, routine, logs & circles stay synced privately everywhere.';
         }
       }
 
@@ -3017,6 +3082,26 @@
               showToast((err && err.message) ? err.message.replace('Firebase: ', '') : 'Google sign-in failed.');
             }
           }
+        });
+      }
+      const elWpGoogle = document.getElementById('wpGoogleBtn');
+      const elWpSignIn = document.getElementById('wpSignInBtn');
+      const elWpCreate = document.getElementById('wpCreateBtn');
+      if (elWpGoogle && elGoogle) elWpGoogle.addEventListener('click', () => elGoogle.click());
+      if (elWpSignIn) {
+        elWpSignIn.addEventListener('click', () => {
+          const e1 = document.getElementById('authEmailInput'), p1 = document.getElementById('authPassInput');
+          if (e1) e1.value = (document.getElementById('wpEmail')?.value || '').trim();
+          if (p1) p1.value = (document.getElementById('wpPass')?.value || '').trim();
+          if (elSignIn) elSignIn.click();
+        });
+      }
+      if (elWpCreate) {
+        elWpCreate.addEventListener('click', () => {
+          const e1 = document.getElementById('authEmailInput'), p1 = document.getElementById('authPassInput');
+          if (e1) e1.value = (document.getElementById('wpEmail')?.value || '').trim();
+          if (p1) p1.value = (document.getElementById('wpPass')?.value || '').trim();
+          if (elCreate) elCreate.click();
         });
       }
       if (elSyncNow) {
